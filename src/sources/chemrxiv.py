@@ -8,7 +8,13 @@ import requests
 from triage.taxonomy import COARSE_CHEMISTRY_TERMS, keyword_match
 from sources.dates import PublicationWindow, parse_publication_date
 from sources.outcomes import SourceResult, eligible_result, error_diagnostic
+from sources.acquisition import AcquisitionObservation, ProviderItems
 from collections import Counter
+from sources.chemrxiv_metadata import ChemRxivObservation, plain_text, record_metadata
+from sources.crossref_pagination import (
+    CROSSREF_CAP, CROSSREF_MAX_PAGES, CROSSREF_SORT, CROSSREF_ORDER,
+    CrossrefItems, CrossrefObservation, collect_pages,
+)
 
 
 CHEMRXIV_RSS = "https://chemrxiv.org/engage/chemrxiv/rss"
@@ -61,14 +67,26 @@ def _fetch_feed_xml(url):
     return response.text
 
 
-def _fetch_crossref_items(days_back, rows=200, *, reference_time=None):
+def _fetch_crossref_items(days_back, rows=CROSSREF_CAP, *, reference_time=None):
+    # Historical rows argument remains callable; it now bounds the whole batch.
+    if isinstance(rows, bool) or not isinstance(rows, int) or not 1 <= rows <= CROSSREF_CAP:
+        raise ValueError("Crossref acquisition cap must be between 1 and 200")
     session = _make_session()
     window = PublicationWindow.recent(days_back, reference_time)
+    return collect_pages(lambda offset, size: _fetch_crossref_page(session, window, offset, size), rows)
+
+
+def _fetch_crossref_page(session, window: PublicationWindow, offset: int, rows: int) -> ProviderItems:
+    # Crossref REST /works: documented shallow offset/rows pagination, publication
+    # sort and order. No tie-break/snapshot guarantee is assumed. See audit report.
     today = window.end.date().isoformat()
     from_date = window.start.date().isoformat()
     params = {
         "filter": f"from-pub-date:{from_date},until-pub-date:{today},prefix:10.26434",
         "rows": rows,
+        "offset": offset,
+        "sort": CROSSREF_SORT,
+        "order": CROSSREF_ORDER,
     }
     headers = {
         "User-Agent": "ai-drug-discovery-digest/1.0 (mailto:chemrxiv-fetch@example.com)"
@@ -76,7 +94,12 @@ def _fetch_crossref_items(days_back, rows=200, *, reference_time=None):
     response = session.get(CROSSREF_API_URL, params=params, timeout=30, headers=headers)
     response.raise_for_status()
     payload = response.json()
-    return payload["message"]["items"]
+    message = payload.get("message") if isinstance(payload, dict) else None
+    if not isinstance(message, dict) or not isinstance(message.get("items"), list):
+        raise ValueError("Invalid Crossref response")
+    return ProviderItems(message["items"],
+                         provider_total=message.get("total-results"),
+                         requested_records=rows)
 
 
 def _is_block_page(feed_text):
@@ -132,11 +155,15 @@ def _matches_crossref_target_domain(title, abstract):
     return direct_hits >= 1 and (chemistry_hits >= 1 or "benchmark" in lowered_title)
 
 
-def _parse_feed_entries(feed_text, days_back, chemrxiv_only=False, *, reference_time=None):
+def _parse_feed_entries(feed_text, days_back, chemrxiv_only=False, *, reference_time=None,
+                        observation: AcquisitionObservation | None = None):
+    observation = observation or ChemRxivObservation("chemrxiv.cambridge" if chemrxiv_only else "chemrxiv.rss")
     feed = feedparser.parse(feed_text)
     entries = list(getattr(feed, "entries", []))
     if not getattr(feed, "version", ""):
         raise ValueError("Invalid feed")
+    observation.search_returned_records = len(entries)
+    observation.fetched_records = len(entries)
     errors = ([error_diagnostic("chemrxiv.feed_parse", getattr(feed, "bozo_exception", ValueError()))]
               if getattr(feed, "bozo", False) else [])
     window = PublicationWindow.recent(days_back, reference_time)
@@ -149,24 +176,39 @@ def _parse_feed_entries(feed_text, days_back, chemrxiv_only=False, *, reference_
         link = (getter("link") if getter else getattr(entry, "link", "")) or ""
 
         if not title or not summary or not link:
+            reason = "missing_title" if not title else "missing_abstract" if not summary else "missing_url"
+            observation.metadata_skips[reason] = observation.metadata_skips.get(reason, 0) + 1
             continue
 
         if chemrxiv_only and not _looks_like_chemrxiv_entry(entry):
+            observation.gate_skips["provider_identity_mismatch"] = observation.gate_skips.get("provider_identity_mismatch", 0) + 1
             continue
 
         if not keyword_match(f"{title} {summary}"):
+            observation.gate_skips["topic_mismatch"] = observation.gate_skips.get("topic_mismatch", 0) + 1
             continue
 
+        metadata = record_metadata({key: _entry_value(entry, key) for key in (
+            "DOI", "doi", "prism_doi", "id", "guid", "dc_identifier", "preprint_id", "version", "version_id")},
+            observation.route, False)
+        if isinstance(observation, ChemRxivObservation):
+            observation.note(metadata)
         papers.append({
-            "title": title,
-            "abstract": summary,
+            # Preserve the legacy gate inputs above; normalize only stored text.
+            "title": plain_text(_entry_value(entry, "title") or ""),
+            "abstract": plain_text(_entry_value(entry, "summary") or ""),
             "url": link,
             "source": "chemrxiv",
             "published": _entry_value(entry, "published") or "",
             "updated": _entry_value(entry, "updated") or "",
+            **metadata,
         })
+        observation.parsed_records += 1
 
-    return eligible_result(papers, window, source="chemrxiv", errors=errors, completed=not errors)
+    result = eligible_result(papers, window, source="chemrxiv", errors=errors, completed=not errors,
+                             acquisition=[observation])
+    observation.finish(result)
+    return result
 
 
 def _date_from_parts(parts):
@@ -181,24 +223,26 @@ def _date_from_parts(parts):
         return None
 
 
-def _parse_crossref_entries(days_back, *, reference_time=None):
-    window = PublicationWindow.recent(days_back, reference_time)
-    items = _fetch_crossref_items(days_back, reference_time=window.end)
+def _normalize_crossref_items(items: list[dict], observation: AcquisitionObservation) -> list[dict]:
+    """Keep the existing metadata and scientific gates independent of paging."""
     papers = []
 
     for item in items:
         title = " ".join(item.get("title") or []).strip()
         if not title:
+            observation.metadata_skips["missing_title"] = observation.metadata_skips.get("missing_title", 0) + 1
             continue
 
         published_parts = ((item.get("published") or {}).get("date-parts") or [[]])[0]
         published = _date_from_parts(published_parts)
 
         abstract = _strip_html(item.get("abstract") or "")
+        abstract_missing = not abstract
         if not abstract:
             abstract = title
 
         if not _matches_crossref_target_domain(title, abstract):
+            observation.gate_skips["topic_mismatch"] = observation.gate_skips.get("topic_mismatch", 0) + 1
             continue
 
         resource_url = (
@@ -207,41 +251,96 @@ def _parse_crossref_entries(days_back, *, reference_time=None):
             or ""
         )
         if not resource_url:
+            observation.metadata_skips["missing_url"] = observation.metadata_skips.get("missing_url", 0) + 1
             continue
 
+        metadata = record_metadata(item, observation.route, abstract_missing)
+        if isinstance(observation, ChemRxivObservation):
+            observation.note(metadata)
         papers.append({
-            "title": title,
-            "abstract": abstract,
+            "title": plain_text(title),
+            "abstract": plain_text(title if abstract_missing else item.get("abstract") or ""),
             "url": resource_url,
             "source": "chemrxiv",
             "published": published.date().isoformat() if published else (str(published_parts) if published_parts else ""),
             "publication_date_original": item.get("published"),
             "posted_original": item.get("posted"),
+            **metadata,
         })
+        observation.parsed_records += 1
 
-    return eligible_result(papers, window, source="chemrxiv")
+    return papers
+
+
+def _parse_crossref_entries(days_back, *, reference_time=None,
+                            observation: AcquisitionObservation | None = None):
+    observation = observation or CrossrefObservation("chemrxiv.crossref", record_limit=CROSSREF_CAP)
+    observation.pages_requested = observation.requests_attempted = 1
+    observation.requested_records = CROSSREF_CAP
+    window = PublicationWindow.recent(days_back, reference_time)
+    items = _fetch_crossref_items(days_back, reference_time=window.end)
+    observation.provider_total = getattr(items, "provider_total", None)
+    observation.requested_records = getattr(items, "requested_records", CROSSREF_CAP)
+    observation.record_limit = CROSSREF_CAP
+    observation.search_returned_records = observation.fetched_records = len(items)
+    if isinstance(items, CrossrefItems):
+        observation.record_limit = items.cap
+        observation.page_limit = CROSSREF_MAX_PAGES
+        observation.pages_requested = observation.requests_attempted = items.pages_requested
+        observation.search_returned_records = observation.fetched_records = items.fetched_records
+        if isinstance(observation, CrossrefObservation):
+            observation.observe(items)
+    pages = items.pages if isinstance(items, CrossrefItems) else [items]
+    papers = []
+    errors = list(getattr(items, "errors", []))
+    completed = getattr(items, "completed", True)
+    for page in pages:
+        parsed_before = observation.parsed_records
+        try:
+            # Commit a fully parsed page. A bad later page cannot erase earlier
+            # pages; within a page retain the established all-or-error behavior.
+            papers.extend(_normalize_crossref_items(page, observation))
+        except Exception as error:
+            errors.append(error_diagnostic("chemrxiv.crossref", error))
+            completed = False
+            if isinstance(observation, CrossrefObservation):
+                observation.pagination_stop_reason = "parse_failed"
+                observation.pagination_issues["parse_failed"] = 1
+                observation.normalized_discarded_items += observation.parsed_records - parsed_before
+            break
+    result = eligible_result(papers, window, source="chemrxiv", acquisition=[observation],
+                             errors=errors, completed=completed)
+    observation.finish(result)
+    return result
 
 
 def fetch_chemrxiv_papers(days_back=14, *, reference_time=None):
     window = PublicationWindow.recent(days_back, reference_time)
     errors, rejected = [], Counter()
     completed = False
+    observations = []
     routes = [
-        ("chemrxiv.rss", lambda: _parse_feed_entries(_fetch_feed_xml(CHEMRXIV_RSS), days_back, reference_time=window.end)),
-        ("chemrxiv.crossref", lambda: _parse_crossref_entries(days_back, reference_time=window.end)),
-        ("chemrxiv.cambridge", lambda: _parse_feed_entries(_fetch_feed_xml(CAMBRIDGE_COE_RSS), days_back, chemrxiv_only=True, reference_time=window.end)),
+        ("chemrxiv.rss", lambda observation: _parse_feed_entries(_fetch_feed_xml(CHEMRXIV_RSS), days_back, reference_time=window.end, observation=observation)),
+        ("chemrxiv.crossref", lambda observation: _parse_crossref_entries(days_back, reference_time=window.end, observation=observation)),
+        ("chemrxiv.cambridge", lambda observation: _parse_feed_entries(_fetch_feed_xml(CAMBRIDGE_COE_RSS), days_back, chemrxiv_only=True, reference_time=window.end, observation=observation)),
     ]
     for stage, fetch in routes:
+        observation = (CrossrefObservation(stage, record_limit=CROSSREF_CAP) if stage == "chemrxiv.crossref"
+                       else ChemRxivObservation(stage))
+        observation.pages_requested = observation.requests_attempted = 1
+        observations.append(observation)
         try:
-            papers = fetch()
+            papers = fetch(observation)
             completed = completed or papers.completed
             errors.extend(papers.errors)
             rejected.update(papers.date_rejections)
             if papers:
-                return SourceResult(papers, source="chemrxiv", errors=errors, completed=papers.completed, date_rejections=rejected)
+                return SourceResult(papers, source="chemrxiv", errors=errors, completed=papers.completed,
+                                    date_rejections=rejected, acquisition=observations, successful_route=stage)
         except Exception as error:
             errors.append(error_diagnostic(stage, error))
-    return SourceResult(source="chemrxiv", errors=errors, completed=completed, date_rejections=rejected)
+    return SourceResult(source="chemrxiv", errors=errors, completed=completed, date_rejections=rejected,
+                        acquisition=observations)
 
 
 if __name__ == "__main__":

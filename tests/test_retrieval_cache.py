@@ -3,6 +3,12 @@ from datetime import datetime, timezone
 from digest_core.cache import JsonSourceCache
 from digest_core.logging import NullRunLogger
 from sources.retrieval import LiteratureRetriever, PaperSource
+from sources.cache_policy import RetrievalCachePolicy
+from sources.dates import PublicationWindow
+
+NOW = datetime(2026, 4, 7, tzinfo=timezone.utc)
+CACHE_POLICY = RetrievalCachePolicy("fixture", "offline fixture query")
+CACHE_SIGNATURE = CACHE_POLICY.signature(PublicationWindow.recent(7, NOW), 7, "Fixture")
 
 
 def test_retriever_validates_records_without_caching_partial_results(tmp_path):
@@ -23,7 +29,7 @@ def test_retriever_validates_records_without_caching_partial_results(tmp_path):
         ]
 
     retriever = LiteratureRetriever(
-        [PaperSource("Fixture", fetch, cache_key="fixture")],
+        [PaperSource("Fixture", fetch, cache_key="fixture", cache_policy=CACHE_POLICY)],
         cache=cache,
         reference_time=datetime(2026, 4, 7, tzinfo=timezone.utc),
         logger=NullRunLogger(),
@@ -44,13 +50,13 @@ def test_retriever_uses_stale_cache_after_source_failure(tmp_path):
         "url": "https://example.org/cached",
         "source": "fixture",
         "published": "2026-04-06",
-    }])
+    }], compatibility_signature=CACHE_SIGNATURE)
 
     def fetch():
         raise RuntimeError("network failed")
 
     retriever = LiteratureRetriever(
-        [PaperSource("Fixture", fetch, cache_key="fixture")],
+        [PaperSource("Fixture", fetch, cache_key="fixture", cache_policy=CACHE_POLICY)],
         cache=cache,
         reference_time=datetime(2026, 4, 7, tzinfo=timezone.utc),
         cache_ttl_hours=-1,

@@ -1,0 +1,783 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-11-11",
+  "phase": "3",
+  "title": "Scientific Literature Retrieval Reliability: offline diagnosis",
+  "status": "diagnosis_complete_awaiting_review",
+  "scope": {
+    "production_code_modified": false,
+    "tests_modified": false,
+    "configuration_modified": false,
+    "network_requests": 0,
+    "paid_api_calls": 0,
+    "commits": 0,
+    "pushes": 0,
+    "summarization_components_unchanged": true
+  },
+  "historical_run": {
+    "manifest": "docs/publication.json",
+    "run_id": "8068e0cee89f433a92ca1e1286b48676",
+    "created_at": "2026-11-07T19:21:54.333133+00:00",
+    "retrieval": {
+      "outcome": "partial",
+      "paper_count": 71,
+      "window_start": "2026-10-31T18:57:42.409734+00:00",
+      "window_end": "2026-11-07T18:57:42.409734+00:00",
+      "date_rejected_count": 140,
+      "sources": [
+        {
+          "source": "arXiv",
+          "outcome": "success",
+          "paper_count": 34,
+          "completed": true,
+          "errors": [],
+          "cache_usage": "none",
+          "cache_created_at": null,
+          "date_rejected_count": 41,
+          "date_rejections": {
+            "before_window": 41
+          },
+          "validation_rejected_count": 0
+        },
+        {
+          "source": "PubMed",
+          "outcome": "empty",
+          "paper_count": 0,
+          "completed": true,
+          "errors": [],
+          "cache_usage": "none",
+          "cache_created_at": null,
+          "date_rejected_count": 99,
+          "date_rejections": {
+            "malformed": 26,
+            "after_window": 73
+          },
+          "validation_rejected_count": 0
+        },
+        {
+          "source": "ChemRxiv",
+          "outcome": "partial",
+          "paper_count": 37,
+          "completed": true,
+          "errors": [
+            {
+              "stage": "chemrxiv.rss",
+              "error_type": "HTTPError",
+              "http_status": 403
+            }
+          ],
+          "cache_usage": "none",
+          "cache_created_at": null,
+          "date_rejected_count": 0,
+          "date_rejections": {},
+          "validation_rejected_count": 0
+        }
+      ]
+    },
+    "snapshots": [
+      {
+        "path": "data/raw_papers.json",
+        "sha256": "3c0f6a9d1280ebb84fa81b31da2b66c638a54b1241a7194ef2b6346ec3cdd07d",
+        "manifest_sha256_match": true,
+        "count": 71,
+        "sources": {
+          "arxiv": 34,
+          "chemrxiv": 37
+        }
+      },
+      {
+        "path": "data/filtered_papers.json",
+        "sha256": "ff28d33e1a22acf5189ae9620b5d225d05bff321d5c117ade6feef00fdf7a176",
+        "manifest_sha256_match": true,
+        "count": 48,
+        "sources": {
+          "arxiv": 21,
+          "chemrxiv": 27
+        }
+      },
+      {
+        "path": "data/clustered_papers.json",
+        "sha256": "74289ac621c2721346dd81d02916b2bc912d37b0352f1d39e4768694be71074f",
+        "manifest_sha256_match": true,
+        "count": 48,
+        "sources": {
+          "arxiv": 21,
+          "chemrxiv": 27
+        }
+      }
+    ],
+    "historical_transport_payload_replay_possible": false,
+    "limitations": [
+      "Original ESearch/EFetch and Crossref transport bodies not found in inspected artifacts.",
+      "Current source code plus historical health is not proof of exact historical runtime revision."
+    ]
+  },
+  "pipeline": {
+    "settings": {
+      "days_back": 7,
+      "pubmed_max_results": 100,
+      "arxiv_max_results": 75,
+      "source_cache_ttl_hours": 24,
+      "outer_retry_attempts": 2,
+      "crossref_rows": 200,
+      "chemrxiv_timeout_seconds": 30
+    },
+    "pubmed": {
+      "query_boolean": "direct Title/Abstract terms OR (method Title/Abstract terms AND molecular context Title/Abstract terms)",
+      "query_source": "src/triage/taxonomy.py:714",
+      "search_parameters": [
+        "db",
+        "term",
+        "retmax",
+        "sort"
+      ],
+      "search_sort": "pub date",
+      "pagination": false,
+      "date_bound_request": false,
+      "fetch": "One EFetch XML request for joined returned IDs",
+      "eligibility_date": "first .//PubDate; complete year/month/day",
+      "ignored_dates_for_eligibility": [
+        "ArticleDate",
+        "PubMed history dates",
+        "DateRevised"
+      ]
+    },
+    "chemrxiv": {
+      "routes_in_order": [
+        "https://chemrxiv.org/engage/chemrxiv/rss",
+        "https://api.crossref.org/works",
+        "https://www.cambridge.org/engage/rss/coe"
+      ],
+      "selection": "first route with any eligible papers returns; errors retained; not a union",
+      "crossref_filter": "from-pub-date:<start-day>,until-pub-date:<end-day>,prefix:10.26434",
+      "crossref_pagination": false,
+      "crossref_eligibility_date": "published.date-parts, complete three parts; posted retained only",
+      "session_trust_env": false
+    },
+    "normalization": [
+      "adapter metadata and local keyword gates",
+      "shared UTC publication-window filter",
+      "PaperRecord Pydantic boundary",
+      "publication-window recheck for fresh/cached records",
+      "SourceResult/aggregate health",
+      "exact-URL archive split",
+      "raw snapshot of selected normalized candidates",
+      "semantic/lexical/topic/precision filter",
+      "clustering and later digest"
+    ],
+    "silent_or_incomplete_discards": [
+      "PubMed missing title/abstract/PMID",
+      "ChemRxiv required fields, topic and identity gates",
+      "Crossref missing title/URL and topic gate",
+      "unreported first-page limits",
+      "date-rejected payloads absent although counts survive",
+      "retained-only relevance diagnostics",
+      "URL-only archive handling"
+    ],
+    "health_sources": [
+      "SourceResult.diagnostics",
+      "LiteratureRetriever.last_report",
+      "PipelineRunResult.retrieval",
+      "structured stdout",
+      "successful docs/publication.json metadata"
+    ]
+  },
+  "findings": [
+    {
+      "id": "PM-01",
+      "severity": "high",
+      "confidence": "artifact_confirmed",
+      "title": "PubMed zero is eligible-empty after date exclusions",
+      "evidence": [
+        "docs/publication.json:29-41",
+        "src/sources/pubmed.py:101-112",
+        "src/sources/dates.py:44-57"
+      ],
+      "implication": "99 date-rejection observations: 73 after_window, 26 malformed; no errors, cache use or boundary validation rejections. Downstream filtering/dedup cannot explain the source zero.",
+      "unresolved": [
+        "Original PMID list, ESearch Count and EFetch XML unavailable.",
+        "The exact malformed values and potential 100th result are unknown."
+      ]
+    },
+    {
+      "id": "PM-02",
+      "severity": "high",
+      "confidence": "code_confirmed",
+      "title": "Unbounded-by-date search with one capped ID list risks future-date crowding",
+      "evidence": [
+        "src/sources/pubmed.py:50-79",
+        "src/digest_core/models.py:20-26"
+      ],
+      "implication": "ESearch uses term/retmax/sort only; no date bounds, retstart or page loop. Production max_results=100. Count, warnings and query translation ignored.",
+      "unresolved": [
+        "Whether eligible papers actually existed beyond the historical cap is not established."
+      ]
+    },
+    {
+      "id": "PM-03",
+      "severity": "medium",
+      "confidence": "code_confirmed",
+      "title": "Journal publication date is the only PubMed eligibility date",
+      "evidence": [
+        "src/sources/pubmed.py:29-47",
+        "src/sources/pubmed.py:94-107",
+        "docs/retrieval-health.md"
+      ],
+      "implication": "Year/month/day required; electronic ArticleDate ignored. Unknown/partial dates fail closed under current deliberate policy.",
+      "unresolved": [
+        "Future issue dates versus earlier electronic availability in the actual 73 records.",
+        "Exact malformed date forms in historical 26 records.",
+        "Preferred publication-event policy requires review."
+      ]
+    },
+    {
+      "id": "CR-01",
+      "severity": "medium",
+      "confidence": "artifact_confirmed",
+      "title": "ChemRxiv primary RSS denied access; failure preserved",
+      "evidence": [
+        "docs/publication.json:43-62",
+        "src/sources/chemrxiv.py:14-16",
+        "src/sources/chemrxiv.py:57-61",
+        "src/sources/chemrxiv.py:225-244"
+      ],
+      "implication": "HTTPError 403 at chemrxiv.rss maps to https://chemrxiv.org/engage/chemrxiv/rss. Fallback preserves usable records and marks partial.",
+      "unresolved": [
+        "No server response body or headers: cause of denial unknown.",
+        "No claim about current availability."
+      ]
+    },
+    {
+      "id": "CR-02",
+      "severity": "info",
+      "confidence": "strong_code_artifact_inference",
+      "title": "Historical 37 ChemRxiv records came through Crossref fallback",
+      "evidence": [
+        "data/raw_papers.json",
+        "src/sources/chemrxiv.py:184-222",
+        "src/sources/chemrxiv.py:229-241"
+      ],
+      "implication": "All 37 have Crossref date-parts publication_date_original and posted_original. Primary feed never adds these fields. Current route order returns after nonempty Crossref, before Cambridge.",
+      "unresolved": [
+        "Successful route was not explicitly stored in the report.",
+        "Cambridge route availability was not tested."
+      ]
+    },
+    {
+      "id": "CR-03",
+      "severity": "high",
+      "confidence": "code_confirmed",
+      "title": "Crossref has an unreported first-200-item limit",
+      "evidence": [
+        "src/sources/chemrxiv.py:64-79",
+        "src/sources/chemrxiv.py:225-244"
+      ],
+      "implication": "No cursor/offset/total check, explicit sort or server-side topic query; first nonempty route terminates fallback, not a union.",
+      "unresolved": [
+        "Historical total Crossref works and omitted eligible records unknown."
+      ]
+    },
+    {
+      "id": "OBS-01",
+      "severity": "medium",
+      "confidence": "code_confirmed",
+      "title": "Several exclusion stages lack counts or rejected record evidence",
+      "evidence": [
+        "src/sources/pubmed.py:83-92",
+        "src/sources/chemrxiv.py:151-158",
+        "src/sources/chemrxiv.py:189-210",
+        "src/sources/retrieval.py:59-88",
+        "src/triage/filtering.py:123-170"
+      ],
+      "implication": "Metadata skips and local topic failures are silent; date reasons counted but rejected payloads not saved. Health alone cannot explain complete attrition. No independent durable health manifest for unpublished runs.",
+      "unresolved": []
+    },
+    {
+      "id": "CACHE-01",
+      "severity": "medium",
+      "confidence": "code_confirmed",
+      "title": "Source cache identity does not fingerprint acquisition configuration",
+      "evidence": [
+        "src/sources/retrieval.py:69-120",
+        "src/digest_core/cache.py:19-52"
+      ],
+      "implication": "Provider-name-only keys and accepted lists can reuse insufficient coverage after query/lookback/cap changes and hide original diagnostics. Healthy empty results cache for default 24h.",
+      "unresolved": [
+        "Not the historical failure cause: all sources report cache_usage none."
+      ]
+    },
+    {
+      "id": "ERR-01",
+      "severity": "medium",
+      "confidence": "offline_probe_confirmed",
+      "title": "Entrez urllib HTTP status not recorded",
+      "evidence": [
+        "src/sources/outcomes.py:5-11"
+      ],
+      "implication": "Requests response.status_code supported; urllib HTTPError.code ignored. Mock 429 loses status. Not the cause of error-free historical PubMed zero.",
+      "unresolved": []
+    },
+    {
+      "id": "TOPIC-01",
+      "severity": "medium",
+      "confidence": "code_and_lexical_probe_confirmed",
+      "title": "PubMed explicit vocabulary is narrower for properties and structure-based design",
+      "evidence": [
+        "src/triage/taxonomy.py:227-300",
+        "src/triage/taxonomy.py:599-639",
+        "src/triage/taxonomy.py:710-725"
+      ],
+      "implication": "No direct QSPR, molecular property prediction, bioactivity prediction or structure-based drug design phrase; otherwise covers six requested themes.",
+      "unresolved": [
+        "Offline literal matching is not PubMed phrase/morphology/translation emulation or a population recall estimate."
+      ]
+    },
+    {
+      "id": "TOPIC-02",
+      "severity": "medium",
+      "confidence": "artifact_and_code_confirmed",
+      "title": "Broad chemistry and calibration produce retained scope mismatches",
+      "evidence": [
+        "data/raw_papers.json",
+        "data/filtered_papers.json",
+        "src/triage/taxonomy.py:696-704",
+        "src/triage/filtering.py:99-170",
+        "src/triage/topics.py:65-69"
+      ],
+      "implication": "MALDI lipid calibration, catalyst sintering and membrane inverse-design examples survive filter. Materials and analytical transfer-method scope needs labels; no aggregate precision claimed.",
+      "unresolved": []
+    },
+    {
+      "id": "ID-01",
+      "severity": "medium",
+      "confidence": "code_confirmed",
+      "title": "Provider identity and study deduplication are incomplete",
+      "evidence": [
+        "src/sources/chemrxiv.py:100-111",
+        "src/sources/chemrxiv.py:212-220",
+        "src/pipeline/deduplication.py:18-48"
+      ],
+      "implication": "Cambridge chemistry heuristic can label non-ChemRxiv records; Crossref DOI/type not retained; exact-URL archive split does not dedup within batch, versions or provider aliases.",
+      "unresolved": [
+        "No identical URL duplicates in historical 71; duplicate-study prevalence not measured."
+      ]
+    },
+    {
+      "id": "META-01",
+      "severity": "low",
+      "confidence": "artifact_and_code_confirmed",
+      "title": "Crossref title normalization and sparse metadata are uneven",
+      "evidence": [
+        "src/sources/chemrxiv.py:189-220",
+        "data/raw_papers.json"
+      ],
+      "implication": "Crossref title markup survives (Spontaneous Ferroelectric...); title-as-abstract fallback has no explicit flag. All historical 37 ChemRxiv abstracts differ from title, so title-only fallback did not explain this batch.",
+      "unresolved": []
+    }
+  ],
+  "quality": {
+    "historical_counts": {
+      "raw": {
+        "arxiv": 34,
+        "chemrxiv": 37
+      },
+      "filtered": {
+        "arxiv": 21,
+        "chemrxiv": 27
+      },
+      "duplicate_url_strings": 0,
+      "chemrxiv_crossref_shaped_date_records": 37,
+      "chemrxiv_title_equals_abstract": 0
+    },
+    "examples": [
+      {
+        "title": "Dynamic vacancy redistribution shifts Pd nanoparticle coalescence from orientation-gated to defect-enabled on reduced CeO2(110)",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005781/v3",
+        "topic": "Uncertainty Quantification",
+        "assessment": "Catalyst sintering: scope mismatch for drug discovery; retained UQ classification",
+        "scores": {
+          "semantic_score": 0.2345084398984909,
+          "positive_score": 10.2,
+          "negative_score": 12,
+          "topic_total_score": 9,
+          "relevance_score": 0.7750820255756379,
+          "topic_precision_passed": true
+        }
+      },
+      {
+        "title": "Mimetic tissue models for accurate lipid quantitation in fibrotic mouse heart by MALDI-MSI",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011463/v1",
+        "topic": "Uncertainty Quantification",
+        "assessment": "Assay calibration, not demonstrated molecular-prediction uncertainty",
+        "scores": {
+          "semantic_score": 0.1570061594247818,
+          "positive_score": 4.0,
+          "negative_score": 0,
+          "topic_total_score": 4,
+          "relevance_score": 0.44568147826194765,
+          "topic_precision_passed": true
+        }
+      },
+      {
+        "title": "Machine learning–driven inverse design of nanofiltration membranes for selective Mg2+/Na+ separation",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011431/v1",
+        "topic": "Generative Chemistry & Molecular Design",
+        "assessment": "Desalination membrane design: transfer-method scope question",
+        "scores": {
+          "semantic_score": 0.21747441589832306,
+          "positive_score": 8.0,
+          "negative_score": 4,
+          "topic_total_score": 6,
+          "relevance_score": 0.6521938598155976,
+          "topic_precision_passed": true
+        }
+      },
+      {
+        "title": "Active Learning for Fragment-Based Kinase Inhibitor Discovery using Docking",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011770/v1",
+        "topic": "Bayesian Optimization & Active Learning",
+        "assessment": "Positive active-learning drug-discovery control",
+        "scores": {
+          "semantic_score": 0.6319027543067932,
+          "positive_score": 27.8,
+          "negative_score": 0,
+          "topic_total_score": 7,
+          "relevance_score": 1.5728566610336303,
+          "topic_precision_passed": true
+        }
+      },
+      {
+        "title": "AqSol-Blend: A CPU-Trained Descriptor Ensemble for Aqueous Solubility Prediction",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011460/v1",
+        "topic": "QSAR & ADMET",
+        "assessment": "Positive molecular-property control",
+        "scores": {
+          "semantic_score": 0.39971959590911865,
+          "positive_score": 11.6,
+          "negative_score": 0,
+          "topic_total_score": 4,
+          "relevance_score": 0.7623327030181886,
+          "topic_precision_passed": true
+        }
+      }
+    ],
+    "pubmed_missing_direct_phrases": [
+      "qspr",
+      "molecular property prediction",
+      "bioactivity prediction",
+      "structure-based drug design"
+    ],
+    "lexical_probe_caveat": "Literal term-list checks are not actual PubMed query execution or emulation of phrase mapping/morphology.",
+    "population_precision_estimated": false,
+    "population_recall_estimated": false
+  },
+  "offline_verification": {
+    "existing_tests": {
+      "files": [
+        "tests/test_source_health_and_dates.py",
+        "tests/test_retrieval_cache.py",
+        "tests/test_fetch_chemrxiv.py",
+        "tests/test_fetchers_and_rendering.py",
+        "tests/test_filter_fallback.py",
+        "tests/test_deduplication.py",
+        "tests/test_pipeline_smoke.py",
+        "tests/test_run_pipeline_helpers.py",
+        "tests/test_precision_gates.py"
+      ],
+      "passed": 78,
+      "failed": 0,
+      "elapsed_seconds": 21.32,
+      "network_guard_attempts": 0,
+      "environment": {
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "PYTHONHASHSEED": "0"
+      },
+      "socket_guards": [
+        "socket.socket.connect",
+        "socket.socket.connect_ex",
+        "socket.create_connection",
+        "socket.getaddrinfo"
+      ],
+      "runner": "pytest.main([\"-q\", *files]) in guarded local .venv/Scripts/python.exe process",
+      "runs": [
+        {
+          "passed": 76,
+          "elapsed_seconds": 13.07,
+          "network_guard_attempts": 0
+        },
+        {
+          "files": [
+            "tests/test_precision_gates.py"
+          ],
+          "passed": 2,
+          "elapsed_seconds": 8.25,
+          "network_guard_attempts": 0
+        }
+      ],
+      "elapsed_note": "Sum of pytest-reported durations from two disjoint runs; excludes interpreter startup/shutdown."
+    },
+    "disposable_mock_probes": [
+      {
+        "name": "synthetic_99_candidate_date_rejections",
+        "historical_payload": false,
+        "esearch_count": "1000",
+        "returned_ids": 99,
+        "future_dates": 73,
+        "month_only_dates": 26,
+        "actual_outcome": "empty",
+        "actual_date_rejections": {
+          "after_window": 73,
+          "malformed": 26
+        },
+        "search_calls": 1,
+        "fetch_calls": 1,
+        "search_parameter_names": [
+          "db",
+          "retmax",
+          "sort",
+          "term"
+        ]
+      },
+      {
+        "name": "future_issue_in_window_electronic_date",
+        "actual_outcome": "empty",
+        "actual_date_rejections": {
+          "after_window": 1
+        }
+      },
+      {
+        "name": "urllib_429_error_diagnostic",
+        "actual": {
+          "stage": "pubmed.search",
+          "error_type": "HTTPError"
+        },
+        "http_status_omitted": true
+      },
+      {
+        "name": "primary_exception_crossref_success",
+        "papers": 1,
+        "outcome": "partial",
+        "crossref_calls": 1,
+        "earlier_route_error_preserved": true
+      }
+    ]
+  },
+  "recommendations": [
+    {
+      "id": "S1",
+      "priority": "P1",
+      "title": "Add additive route/candidate/skip/truncation diagnostics and opt-in bounded date audit records",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Explain zero-hit vs zero-eligible and successful fallback origin",
+      "risks": [
+        "Privacy/storage and compatibility; sanitize and bound payloads"
+      ],
+      "regression_tests": [
+        "ESearch empty IDs vs all date rejected",
+        "missing metadata counts",
+        "warning/error list surfaced",
+        "missing totals and caps",
+        "partial fallback",
+        "nonpublishing health persistence",
+        "no credentials or exception text"
+      ]
+    },
+    {
+      "id": "S2",
+      "priority": "P1",
+      "title": "Date-bound PubMed ESearch using current publication policy; keep exact local window gate",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Prevent future records outside request calendar bounds filling budget",
+      "risks": [
+        "Provider indexing/date semantics need documentation verification later",
+        "Calendar-day versus rolling-time differences"
+      ],
+      "regression_tests": [
+        "captured mindate/maxdate/datetype",
+        "future crowding",
+        "boundary/timezone cases",
+        "valid empty",
+        "unchanged local rejection of unknown/future dates"
+      ]
+    },
+    {
+      "id": "S3",
+      "priority": "P1",
+      "title": "Add bounded ESearch/EFetch and Crossref pagination with coverage flags",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Avoid silently treating first page as whole literature pool",
+      "risks": [
+        "More latency/requests",
+        "SDK plus outer retry amplification"
+      ],
+      "regression_tests": [
+        "two pages",
+        "repeated/empty page termination",
+        "duplicate IDs",
+        "configured request/record caps",
+        "missing Count",
+        "later-page failure retains partial data",
+        "no false exhaustive claim"
+      ]
+    },
+    {
+      "id": "S4",
+      "priority": "P2",
+      "title": "Review publication-event policy before prioritizing explicit electronic dates",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Can reflect earlier electronic availability without fabricated dates",
+      "risks": [
+        "Changes intentional eligibility semantics and existing partial-date tests"
+      ],
+      "regression_tests": [
+        "future print plus in-window electronic",
+        "multiple date fields",
+        "missing electronic",
+        "partial/season dates fail closed",
+        "updates never rescue old publication"
+      ]
+    },
+    {
+      "id": "S5",
+      "priority": "P2",
+      "title": "Fingerprint cache coverage and add urllib status plus bounded transport configuration",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Prevent incompatible cached emptiness; diagnose rate limiting/timeouts",
+      "risks": [
+        "Cache migration and freshness tradeoff",
+        "Do not retry permanent 403 indefinitely"
+      ],
+      "regression_tests": [
+        "query/lookback/cap change invalidation",
+        "healthy compatible cache and cached empty",
+        "stale fallback",
+        "urllib HTTP 429/403/500",
+        "timeout",
+        "sanitized errors",
+        "bounded compounded attempts"
+      ]
+    },
+    {
+      "id": "S6",
+      "priority": "P2",
+      "title": "Preserve existing Crossref fallback; verify documented route/provider identity, store route/DOI and normalize titles",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Improve provenance and sparse metadata visibility",
+      "risks": [
+        "Do not infer prefix identity or attempt auth/header workarounds",
+        "Route availability unknown offline"
+      ],
+      "regression_tests": [
+        "primary 403 plus Crossref success; Cambridge uncalled",
+        "all empty versus all failed",
+        "partial feed",
+        "title-only flag",
+        "HTML title escaping/normalization",
+        "non-ChemRxiv Cambridge record",
+        "published vs posted"
+      ]
+    },
+    {
+      "id": "S7",
+      "priority": "P3",
+      "title": "Benchmark narrow query additions and calibration/materials precision context",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Improve six-domain explicit coverage and reduce observed noise",
+      "risks": [
+        "Potential transfer-method false negatives and query flooding"
+      ],
+      "regression_tests": [
+        "six-domain labeled positives",
+        "QSPR/properties/structure-only wording",
+        "assay calibration and materials negatives",
+        "transfer-method exceptions",
+        "strict-empty fallback does not undo approved safeguards"
+      ]
+    },
+    {
+      "id": "S8",
+      "priority": "P3",
+      "title": "Dedup canonical DOI/PMID/URLs within batches and archives with version provenance",
+      "status": "proposed_not_implemented",
+      "expected_benefit": "Avoid duplicate studies consuming capacity",
+      "risks": [
+        "False merges and preprint version policy"
+      ],
+      "regression_tests": [
+        "DOI URL vs PubMed/publisher aliases",
+        "same-title different-DOI",
+        "no DOI",
+        "same-batch repeat",
+        "versions",
+        "seen/new rebuild compatibility"
+      ]
+    }
+  ],
+  "proposed_benchmark": {
+    "status": "not_implemented",
+    "fixed_reference_time": "2026-11-07T18:57:42.409734+00:00",
+    "baseline": "hash-matched normalized snapshots and publication health",
+    "transport_fixtures": "new explicitly synthetic hand-authored ESearch/EFetch, RSS and Crossref pages; never mislabeled historical payloads",
+    "partitions": [
+      "acquisition/date mechanics and caps",
+      "ChemRxiv route isolation and identity",
+      "human-labeled positives/negatives/transfer-method examples across six scientific domains"
+    ],
+    "controls": [
+      "network socket guard",
+      "temporary output/cache/archive",
+      "fixed embedding backend and settings",
+      "fixed hash seed for hashed fallback",
+      "no production pipeline invocation against real output paths"
+    ],
+    "metrics": [
+      "provider/route input and eligible counts",
+      "rejection reasons",
+      "unique study IDs",
+      "labeled fixture recall",
+      "labeled candidate precision",
+      "truncation/coverage flags",
+      "bounded request counts",
+      "cache and health behavior"
+    ],
+    "acceptance": [
+      "no invented date precision",
+      "no silent truncation",
+      "bounded calls",
+      "fallback/error semantics preserved",
+      "no labeled molecular-method regression",
+      "review labels before setting numeric quality thresholds"
+    ]
+  },
+  "unresolved_questions": [
+    "Exact 26 malformed PubMed date values and requested/returned PMID counts?",
+    "Eligible PubMed records outside first capped ID list?",
+    "Preferred publication event: electronic, print, earliest explicit publication, and preprint revisions?",
+    "Why did primary ChemRxiv RSS return 403, and which routes are currently documented/available?",
+    "Historical Crossref total count and omitted candidates?",
+    "Should transferable materials/analytical methods count as target scientific scope?",
+    "Acceptable future request/record caps and cache coverage policy?"
+  ],
+  "review_gate": "Stop after diagnosis. No fixes, live requests, commits or pushes authorized in this stage.",
+  "inspected_source_sha256": {
+    "src/sources/pubmed.py": "54160f5cafba2a100154c83a26b1457311cb1daee7709b76bcf850faf440d31a",
+    "src/sources/chemrxiv.py": "a37b1f6c3c7a8ef224406f6ca02f2bf8add6f54ec87b20fbf60e37fbde7046a0",
+    "src/sources/retrieval.py": "972c0a3b3c43719766cde8519fc9cc457c8c0a0f65c2ddee6644bbf523eac716",
+    "src/sources/outcomes.py": "6b37c3f6afd98953c44f3cd0c8aac30fe4ea925d4223806a2c73d9fc79f5aaec",
+    "src/sources/dates.py": "0b08c2a4635b1b6f23f84088c7cd96aee2c44227995577875d127f805690c796",
+    "src/sources/arxiv.py": "3d08a99def4283c459e2e4a4abd448add24e7450227907e92339760a8d8ca6e6",
+    "src/triage/taxonomy.py": "d29bda54bdd82737781443dc5151a5410909f370274ecb48d5b9397229cb0c62",
+    "src/triage/filtering.py": "b0886b403f7b7d3c772abfde4185ee4f5972342ccbdb58b969b7058465b95c5a",
+    "src/triage/topics.py": "ce665fd2f3e49518b4337b708d3169696a5b1237808c1a900a4812c5ca091d77",
+    "src/pipeline/deduplication.py": "03338989df89406eca34b8ecc1d5ae715181b6115ff0a22272c7f7c10f0184b5",
+    "src/pipeline/research_pipeline.py": "7d84fad07eb41cc416fd22bd9f155b0710891f550d186661b341ae8bc0db7a0f",
+    "src/digest_core/cache.py": "e7393f9880df503f2d295649b890899bc17df8cce1f3ddfd87309102e18d546d",
+    "src/digest_core/models.py": "1cccdf349bb51b51c450cce933c6a5159b8d39974a1e573850f74796d505af9e",
+    "src/run_pipeline.py": "aba36b9e6bf5d508a9c69bdbf0f4054bf35e6bb5f5df6db9c1ea0b324a33b8d9"
+  },
+  "deliverables": [
+    "docs/audit/retrieval-phase3-diagnosis.md",
+    "docs/audit/retrieval-phase3-findings.json"
+  ]
+}

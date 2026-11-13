@@ -21,6 +21,7 @@ from sources.arxiv import fetch_arxiv_papers
 from sources.chemrxiv import fetch_chemrxiv_papers
 from sources.pubmed import fetch_pubmed_papers
 from sources.retrieval import LiteratureRetriever, PaperSource
+from sources.cache_policy import production_cache_policies
 from summarization.llm import summarize_papers
 from summarization.narrative import generate_weekly_narrative
 from web.publishing import DigestPublisher
@@ -98,6 +99,7 @@ def _default_settings():
 def build_pipeline():
     paths = _default_paths()
     settings = _default_settings()
+    cache_policies = production_cache_policies(settings)
     logger = RunLogger()
     embedding_backend = "minilm" if get_embedding_model() is not None else "hashed_fallback"
     if os.getenv("DIGEST_REQUIRE_EMBEDDINGS", "false").lower() == "true" and embedding_backend != "minilm":
@@ -116,6 +118,8 @@ def build_pipeline():
                 ),
                 cache_key="arxiv",
                 accepts_window=True,
+                cache_policy=cache_policies["arxiv"],
+                sdk_retry_error_types=frozenset({"HTTPError", "UnexpectedEmptyPageError", "ConnectionError", "ConnectTimeout"}),
             ),
             PaperSource(
                 "PubMed",
@@ -126,12 +130,15 @@ def build_pipeline():
                 ),
                 cache_key="pubmed",
                 accepts_window=True,
+                cache_policy=cache_policies["pubmed"],
+                sdk_retry_error_types=frozenset({"HTTPError", "URLError"}),
             ),
             PaperSource(
                 "ChemRxiv",
                 lambda window: fetch_chemrxiv_papers(days_back=settings.days_back, reference_time=window.end),
                 cache_key="chemrxiv",
                 accepts_window=True,
+                cache_policy=cache_policies["chemrxiv"],
             ),
         ],
         cache=JsonSourceCache(),

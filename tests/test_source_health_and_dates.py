@@ -10,11 +10,14 @@ from digest_core.models import PipelinePaths, PipelineSettings
 from pipeline.research_pipeline import ResearchDigestPipeline
 from sources.dates import PublicationWindow, parse_publication_date
 from sources.outcomes import SourceResult
+from sources.cache_policy import RetrievalCachePolicy
 from sources.retrieval import LiteratureRetriever, PaperSource
 from sources import arxiv, chemrxiv, pubmed
 
 
 NOW = datetime(2026, 4, 7, 12, tzinfo=timezone.utc)
+CACHE_POLICY = RetrievalCachePolicy("fixture", "offline fixture query")
+CACHE_SIGNATURE = CACHE_POLICY.signature(PublicationWindow.recent(7, NOW), 7, "fixture")
 PAPER = {"title": "Molecular docking benchmark", "abstract": "Drug discovery and virtual screening.",
          "url": "https://example.org/paper", "source": "fixture", "published": "2026-04-06"}
 
@@ -80,7 +83,7 @@ def test_partial_and_total_outage_are_explicit_and_errors_safe():
 @pytest.mark.parametrize("papers", [[], [PAPER]])
 def test_cache_hit_is_not_fresh_fetch_including_empty(tmp_path, papers):
     fetch = Mock(return_value=papers)
-    r = retriever([PaperSource("fixture", fetch)], cache=JsonSourceCache(tmp_path))
+    r = retriever([PaperSource("fixture", fetch, cache_policy=CACHE_POLICY)], cache=JsonSourceCache(tmp_path))
     r.fetch_all()
     r.fetch_all()
     assert fetch.call_count == 1
@@ -93,22 +96,22 @@ def test_cache_hit_is_not_fresh_fetch_including_empty(tmp_path, papers):
 @pytest.mark.parametrize("stale", [False, True])
 def test_cache_records_must_pass_current_window(tmp_path, stale):
     cache = JsonSourceCache(tmp_path)
-    cache.set("fixture", [{**PAPER, "published": "2024-01-01"}])
-    r = retriever([PaperSource("fixture", fail)], cache=cache, cache_ttl_hours=-1 if stale else 24)
+    cache.set("fixture", [{**PAPER, "published": "2024-01-01"}], compatibility_signature=CACHE_SIGNATURE)
+    r = retriever([PaperSource("fixture", fail, cache_policy=CACHE_POLICY)], cache=cache, cache_ttl_hours=-1 if stale else 24)
     assert r.fetch_all() == []
     assert r.last_report["date_rejected_count"] == 1
     assert r.last_report["outcome"] == ("failed" if stale else "empty")
     assert r.last_report["sources"][0]["cache_usage"] == ("stale" if stale else "fresh")
-    assert cache.get_stale("fixture").value[0]["published"] == "2024-01-01"
+    assert cache.get_stale("fixture", compatibility_signature=CACHE_SIGNATURE).value[0]["published"] == "2024-01-01"
 
 
 def test_adapter_failure_is_retried_and_does_not_replace_cache(tmp_path, monkeypatch):
     monkeypatch.setattr("digest_core.cache.time.sleep", lambda _: None)
     cache = JsonSourceCache(tmp_path)
-    cache.set("fixture", [PAPER])
+    cache.set("fixture", [PAPER], compatibility_signature=CACHE_SIGNATURE)
     monkeypatch.setattr(pubmed.Entrez, "esearch", fail)
     fetch = Mock(side_effect=lambda: pubmed.fetch_pubmed_papers(reference_time=NOW))
-    r = LiteratureRetriever([PaperSource("fixture", fetch)], cache=cache,
+    r = LiteratureRetriever([PaperSource("fixture", fetch, cache_policy=CACHE_POLICY)], cache=cache,
                             cache_ttl_hours=-1, reference_time=NOW, retry_attempts=2)
     assert len(r.fetch_all()) == 1
     assert fetch.call_count == 2
@@ -118,7 +121,7 @@ def test_adapter_failure_is_retried_and_does_not_replace_cache(tmp_path, monkeyp
     assert len(source["errors"]) == 2
     assert source["errors"][0]["stage"] == "pubmed.search"
     assert r.last_report["outcome"] == "partial"
-    assert cache.get_stale("fixture").value == [PAPER]
+    assert cache.get_stale("fixture", compatibility_signature=CACHE_SIGNATURE).value == [PAPER]
 
 
 def test_one_window_is_passed_to_all_adapters():
@@ -149,7 +152,7 @@ def test_errorless_failed_adapter_remains_visible_in_partial_batch():
 def test_failed_attempt_date_rejections_survive_retry(monkeypatch):
     monkeypatch.setattr("digest_core.cache.time.sleep", lambda _: None)
     fetch = Mock(side_effect=[SourceResult(completed=False, date_rejections={"before_window": 1}), [PAPER]])
-    r = LiteratureRetriever([PaperSource("fixture", fetch)], reference_time=NOW, retry_attempts=2)
+    r = LiteratureRetriever([PaperSource("fixture", fetch, cache_policy=CACHE_POLICY)], reference_time=NOW, retry_attempts=2)
     r.fetch_all()
     assert r.last_report["date_rejected_count"] == 1
     assert r.last_report["outcome"] == "partial"
