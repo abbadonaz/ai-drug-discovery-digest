@@ -214,3 +214,9 @@ data/pdfs/
 # Private personal relevance judgments
 data/local_feedback.json
 data/local_feedback.json.lock
+
+# Private configuration and local validation reports
+.env.*
+!.env.example
+config/research_interests.local.json
+reports/

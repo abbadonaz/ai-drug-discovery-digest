@@ -286,7 +286,7 @@ def freeze_historical_relevance_backend(monkeypatch):
     from triage import topics
     if os.environ.get("PYTHONHASHSEED") != "0":
         raise AssertionError("Historical replay requires PYTHONHASHSEED=0 at interpreter start")
-    vocabulary = json.loads((ROOT / "tests/fixtures/retrieval/historical-vocabulary.json").read_text(encoding="utf-8"))
+    vocabulary = json.loads((FIXTURES / "historical-vocabulary.json").read_text(encoding="utf-8"))
     freeze_hash_backend(monkeypatch)
     def historical_vector(text):
         vector = np.zeros(embeddings.HASH_DIM, dtype=float)
