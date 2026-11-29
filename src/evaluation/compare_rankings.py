@@ -6,7 +6,8 @@ from pathlib import Path
 from digest_core.models import PipelineSettings, PaperRecord
 from triage import embeddings, filtering
 from triage.clustering import cluster_and_select_papers
-from triage.interest_profile import load_profile, personalize, select_diverse
+from triage.interest_profile import load_profile, personalize, select_diverse, personalize_v1, select_diverse_v1
+from dataclasses import replace
 from evaluation.personalized import ranking_metrics
 from pipeline.deduplication import deduplicate_papers
 
@@ -23,7 +24,10 @@ def compare(cases, annotations, profile, *, budget=6):
     labels = {p["url"]: grades[p["fixture_id"]] for p in papers}
     eligible = deduplicate_papers(filtering.filter_relevant_papers(papers))
     _, legacy = cluster_and_select_papers(eligible, PipelineSettings(max_featured_papers=budget))
+    v1 = replace(profile, version=1, diversity_penalty=.2)
+    original = select_diverse_v1(personalize_v1(legacy, v1), v1, budget)
     personalized = select_diverse(personalize(legacy, profile), profile, budget)
+    assert {p['url'] for p in original} == {p['url'] for p in legacy}
     if {p["url"] for p in legacy} != {p["url"] for p in personalized}:
         raise AssertionError("Personalization changed the eligible candidate set")
     def report(order):
@@ -36,7 +40,7 @@ def compare(cases, annotations, profile, *, budget=6):
     return {"annotated_count": len(papers), "eligible_count": len(eligible), "featured_budget": budget,
             "eligible_ids": [p["fixture_id"] for p in eligible],
             "relevant_rejected": [p["fixture_id"] for p in papers if labels[p["url"]] >= 2 and p["url"] not in {q["url"] for q in eligible}],
-            "legacy": report(legacy), "personalized": report(personalized)}
+            "legacy": report(legacy), "personalized_v1": report(original), "personalized": report(personalized)}
 
 
 def main():
