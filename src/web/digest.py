@@ -1,3 +1,4 @@
+from web.scientific_citations import render_compact_scientific_summary
 from web.evidence_visuals import render_evidence_coverage
 from collections import defaultdict
 from collections.abc import Iterable
@@ -277,7 +278,8 @@ def _render_summary_modes(paper):
 
 
 def _render_topic_card(paper, rank, anchor):
-    scientific_html = render_scientific_summary(paper, render_markdown)
+    compact = paper.get("ranking_version", 0) >= 4 and paper.get("summary_format") == "scientific_sections"
+    scientific_html = render_compact_scientific_summary(paper) if compact else render_scientific_summary(paper, render_markdown)
     summary_html = scientific_html if scientific_html is not None else render_markdown(paper.get("tldr", ""))
     provenance_html = "" if scientific_html is not None else _render_provenance(paper)
     tags = paper.get('topic') if paper.get('topic') in TOPIC_KEYWORDS else 'Other'
@@ -290,19 +292,15 @@ def _render_topic_card(paper, rank, anchor):
     <article class="paper-card-featured" id="{anchor}">
         <div class="paper-rank">#{rank}</div>
         <h4 class="paper-title-featured">{escape(paper['title'])}</h4>
-        <div class="paper-meta-line">
-            <span>{escape(_cluster_name(paper))}</span>
-            <span>digest {_paper_metric(paper, 'score')}</span>
-            <span>selection {_paper_metric(paper, 'selection_score')}</span>
-        </div>
+        <div class="paper-meta-line">{escape(tags)}</div>
         <div class="paper-summary-featured">
-            {interest_html}
-            {_render_summary_modes(paper)}
+            {interest_html if not compact else ""}
+            {_render_summary_modes(paper) if not compact else ""}
             {summary_html}
         </div>
         {provenance_html}
-        {render_evidence_coverage(paper)}
-        {render_analysis_appendix(paper)}
+        {render_evidence_coverage(paper) if not compact else ""}
+        {render_analysis_appendix(paper) if not compact else ""}
         {guide}
         <div class="paper-footer">
             <a href="{escape(paper['url'])}" class="link-read-more">Read paper</a>
@@ -408,6 +406,8 @@ def generate_digest_html(summaries, narrative):
     brief = [paper for paper in summaries if paper.get("brief", False)]
     anchors = featured_anchors(paper["title"] for paper in featured)
 
+    if any(p.get("ranking_version", 0) >= 4 for p in featured):
+        return _render_compact_issue(featured, brief, anchors)
     html = _render_topic_badges(len(featured), len(brief))
     html += _render_research_brief(featured, brief)
     html += _render_cluster_map(featured)
@@ -426,3 +426,21 @@ def generate_digest_html(summaries, narrative):
     html += _render_topic_tabs(featured, brief, anchors)
 
     return html
+
+
+def _render_compact_issue(featured, brief, anchors):
+    contents = "".join(f'<li><a href="#{anchor}">{escape(paper["title"])}</a></li>'
+                       for paper, anchor in zip(featured, anchors, strict=True))
+    cards = "".join(_render_topic_card(paper, rank, anchor)
+                    for rank, (paper, anchor) in enumerate(zip(featured, anchors, strict=True), 1))
+    groups = defaultdict(list)
+    for paper in brief:
+        groups[paper.get("topic") or "Other"].append(paper)
+    radar = "".join(f'<section class="radar-group"><h3>{escape(topic)}</h3><ul>' +
+                    "".join(f'<li><a href="{escape(p["url"], quote=True)}">{escape(p["title"])}</a></li>' for p in papers) +
+                    '</ul></section>' for topic, papers in sorted(groups.items()))
+    return (f'<section class="issue-contents"><h2 class="section-headline">In this issue</h2>'
+            f'<p class="editorial-meta">{len(featured)} research spotlights · {len(brief)} additional references</p><ol>{contents}</ol></section>'
+            '<section class="issue-reading"><h2 class="section-headline">Research spotlights</h2>' + cards +
+            '</section><section class="literature-radar"><h2 class="section-headline">Literature radar</h2>'
+            '<div class="radar-grid">' + radar + '</div></section>')

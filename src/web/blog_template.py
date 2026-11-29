@@ -54,12 +54,6 @@ def render_blog(content_html, publication_date=None, page_title=None, page_tagli
                         <div class="meta-chip">Evidence-aware summarization</div>
                     </div>
                 </div>
-                <aside class="profile-card">
-                    <img src="{GITHUB_AVATAR}" alt="GitHub avatar for abbadonaz">
-                    <strong>abbadonaz</strong>
-                    <span>Maintainer of this automated digest for drug discovery and molecular AI.</span>
-                    <a href="{GITHUB_PROFILE}">View GitHub Profile</a>
-                </aside>
             </div>
         </header>
 

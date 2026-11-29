@@ -126,3 +126,68 @@ def render_analysis_appendix(paper: dict) -> str:
         content = _citation_items(ids, indexed) if ids else '<p>Not detected / not present in the selected evidence.</p>'
         parts.append(f'<details class="evidence-detail"><summary>{escape(label)} ({len(ids)})</summary>{content}</details>')
     return "".join(parts) + "</aside>"
+
+
+def render_compact_scientific_summary(paper: dict) -> str:
+    """Render source-bound text once, preserve explicit citation mappings.
+
+    Only exact saved passage text is rendered. Unknown or foreign IDs are
+    reported, and no new claims or inferred evidence are introduced.
+    """
+    indexed = _evidence_index(paper)
+    sections = paper.get("scientific_sections")
+    if not isinstance(sections, dict):
+        return '<p class="citation-unavailable">Structured evidence unavailable. Consult the original publication.</p>'
+    seen = set()
+    citations = []
+    gaps = []
+    mappings = []
+    groups = []
+    for key, title in SECTION_TITLES.items():
+        entry = sections.get(key)
+        ids = entry.get("passage_ids") if isinstance(entry, dict) else None
+        if not isinstance(ids, list) or not ids:
+            gaps.append(title)
+            continue
+        fresh = []
+        valid = []
+        for pid in ids:
+            if not isinstance(pid, str) or not pid.strip():
+                continue
+            matches = indexed.get(pid, [])
+            if len(matches) != 1 or matches[0].get("paper_id") != paper.get("url") or not isinstance(matches[0].get("text"), str) or not matches[0]["text"].strip():
+                continue
+            valid.append(pid)
+            if pid not in seen:
+                seen.add(pid)
+                citations.append(pid)
+                fresh.append(matches[0])
+        if len(valid) != len(ids):
+            gaps.append(title + " (citation unavailable)")
+        if valid:
+            mappings.append(f'<li>{escape(title)}: {escape(", ".join(valid))}</li>')
+        if fresh:
+            groups.append((key, title, fresh))
+    full_sections = {indexed[pid][0].get("section") for pid in citations
+                     if indexed[pid][0].get("source_type") == "pdf"}
+    expanded = bool(full_sections & {"methods", "model_architecture", "experimental_setup", "training_validation", "datasets"}) and bool(full_sections & {"results", "results_discussion"})
+    parts = ['<p class="evidence-status">' + ('Selected full-text methods and results' if expanded else 'Limited-evidence research note') +
+             ' · Source passages, not independently verified scientific claims.</p>']
+    if not expanded:
+        parts.append('<p class="editorial-meta">The selected evidence does not support a comprehensive methodological review.</p>')
+    for key, title, passages in groups:
+        parts.append(f'<section class="scientific-summary-section" data-summary-section="{key}"><h3>{escape(title)}</h3>')
+        for passage in passages:
+            parts.append(f'<blockquote><p>{escape(passage["text"])}</p></blockquote>')
+        parts.append('</section>')
+    if gaps:
+        parts.append('<p class="evidence-gap">Not established in selected evidence: ' + escape("; ".join(dict.fromkeys(gaps))) + '.</p>')
+    if citations:
+        # Text is already displayed above. The evidence index records identifiers
+        # and source locations, rather than quoting the same passages again.
+        items = []
+        for pid in citations:
+            passage = indexed[pid][0]
+            items.append(f'<li data-passage-id="{escape(pid, quote=True)}" data-citation-status="resolved"><code>{escape(pid)}</code> — {escape(str(passage.get("section_title") or passage.get("section") or "Source section unavailable"))} — {escape(_page_label(passage))}</li>')
+        parts.append('<details class="evidence-detail"><summary>Source evidence and section references</summary><p>Recorded source associations; scientific support remains unverified.</p><ol>' + "".join(items) + '</ol><ul>' + "".join(mappings) + '</ul></details>')
+    return "".join(parts)
