@@ -55,3 +55,7 @@ uv run --no-sync python -m evaluation.feedback evaluate data/clustered_papers.js
 ```
 
 Grades: 0 irrelevant, 1 marginal, 2 useful, 3 must read. Unjudged items count as zero for precision/NDCG; report judgment coverage and label-pool recall, not corpus-wide recall. Feedback does not automatically tune weights.
+
+### Feature-branch validation and extended analysis
+
+Feature CI runs on feature branches and PRs without Pages deployment or write permissions. Run the archived-paper comparison with `uv run --no-sync python -m evaluation.compare_rankings --backend hashed`. The 18 title/abstract judgments are assistant-authored provisional grades, not personal feedback or independent validation. Both selectors use the same current scientific eligibility gate. Comparison measures pre-evidence featured selection, not generated summary scores. MiniLM comparison requires a local model. Historical frozen regression replay retains its previous vocabulary and hash backend; run tests with `PYTHONHASHSEED=0` set before launching Python. Personalized runs request up to 10 selected passages within the configured maximum context budget; the extended source reading section groups saved passages by recorded headings and explicitly marks missing information. It does not introduce new model-generated claims.

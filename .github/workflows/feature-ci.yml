@@ -1,0 +1,52 @@
+name: Feature CI (no deployment)
+
+on:
+  push:
+    branches: ['feature/**']
+  pull_request:
+    branches: [dev_az, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feature-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONHASHSEED: "0"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      OLLAMA_HOST: "http://127.0.0.1:1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev --extra openai
+      - name: Compile source
+        run: uv run --no-sync python -m compileall -q src tests
+      - name: Run full regression suite
+        run: uv run --no-sync python -m pytest -q --junitxml=reports/pytest.xml
+      - name: Compare personalized and legacy selection
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p reports
+          uv run --no-sync python -m evaluation.compare_rankings --backend hashed --output reports/ranking.json
+          cat reports/ranking.json
+      - name: Upload validation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-validation
+          path: reports/
+          if-no-files-found: error

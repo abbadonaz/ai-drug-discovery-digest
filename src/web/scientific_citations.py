@@ -6,6 +6,7 @@ Candidate provenance and the current evidence selector are never consulted.
 from collections import defaultdict
 from collections.abc import Callable
 from html import escape
+from summarization.scientific_analysis import analysis_groups
 
 
 # Display labels for the existing six-section JSON contract. Kept here so the
@@ -109,3 +110,19 @@ stored tldr and an explicit unavailable indicator, never candidate substitutes.
             '<p>Source association only; scientific support remains unverified.</p>'
             f"{_citation_items(ids, indexed)}</details></section>")
     return "".join(parts)
+
+
+def render_analysis_appendix(paper: dict) -> str:
+    if paper.get("analysis_depth") != "extended_v1":
+        return ""
+    indexed = _evidence_index(paper)
+    groups = analysis_groups(paper.get("url"), paper.get("selected_evidence"))
+    if not groups:
+        return ""
+    parts = ['<aside class="scientific-analysis"><h3>Extended source reading</h3>'
+             '<p>Grouped by recorded source section; not independently verified. '
+             'A missing passage is not evidence that the paper omitted the topic.</p>']
+    for label, ids in groups.items():
+        content = _citation_items(ids, indexed) if ids else '<p>Not detected / not present in the selected evidence.</p>'
+        parts.append(f'<details class="evidence-detail"><summary>{escape(label)} ({len(ids)})</summary>{content}</details>')
+    return "".join(parts) + "</aside>"

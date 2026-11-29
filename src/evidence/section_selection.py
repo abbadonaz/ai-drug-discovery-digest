@@ -81,7 +81,8 @@ def near_duplicate(left, right, threshold):
 
 
 def select_passages(paper: dict, settings: SelectionSettings | None = None) -> tuple[list[dict], dict]:
-    settings = settings or SelectionSettings(char_budget=paper.get("evidence_char_budget", EVIDENCE_CHAR_BUDGET))
+    settings = settings or SelectionSettings(char_budget=paper.get("evidence_char_budget", EVIDENCE_CHAR_BUDGET),
+                                              max_passages=paper.get("evidence_max_passages", EVIDENCE_MAX_PASSAGES))
     candidates = paper.get("passages") or abstract_passages(paper)
     ranked, excluded = [], {
         "references": 0, "unsafe": 0, "numeric_block": 0, "font_glyphs": 0,

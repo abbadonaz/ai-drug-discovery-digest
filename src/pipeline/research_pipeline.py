@@ -12,6 +12,7 @@ from triage.scoring import rank_papers
 from triage.interest_profile import PROFILE_FIELDS, personalize, select_diverse
 from digest_core.logging import NullRunLogger
 from digest_core.models import PipelineRunResult
+from digest_core.config import MAX_SUMMARY_CONTEXT_CHARS, EVIDENCE_CHAR_BUDGET, EVIDENCE_MAX_PASSAGES
 
 
 class ResearchDigestPipeline:
@@ -104,6 +105,10 @@ class ResearchDigestPipeline:
         if self.interest_profile is not None:
             selection_input = personalize(selection_input, self.interest_profile)
             selection_input = select_diverse(selection_input, self.interest_profile, self.settings.max_featured_papers)
+            for paper in selection_input:
+                paper.update(analysis_depth='extended_v1',
+                             evidence_char_budget=min(MAX_SUMMARY_CONTEXT_CHARS, max(EVIDENCE_CHAR_BUDGET, 5600)),
+                             evidence_max_passages=max(EVIDENCE_MAX_PASSAGES, 10))
             stage_json(selection_input, self.paths.clustered_papers)
             self.logger.info("personalization", "ranked", count=len(selection_input), profile_version=self.interest_profile.version)
         selection_metadata = {paper["url"]: paper for paper in selection_input}
@@ -144,7 +149,8 @@ class ResearchDigestPipeline:
         stage_json(deduplication.archive_with_seen(summaries), deduplication.ARCHIVE_FILE)
         weekly_post = self.publisher.publish(
             summaries, narrative, artifacts=artifacts, run_id=run_id,
-            metadata={"retrieval": retrieval, **self.runtime_metadata},
+            metadata={"retrieval": retrieval, **self.runtime_metadata,
+                      **({'interest_profile_version': self.interest_profile.version} if self.interest_profile is not None else {})},
         )
         publish_timer.finish(weekly_post=weekly_post)
 
@@ -214,6 +220,8 @@ class ResearchDigestPipeline:
                 original = identity_by_url.get(summary.get("url"), {})
                 summary.update({key: original[key] for key in PROFILE_FIELDS if key in original})
                 summary["score"] = original.get("personal_relevance", 0)
+                if original.get('analysis_depth') and summary.get('summary_format') == 'scientific_sections':
+                    summary['analysis_depth'] = original['analysis_depth']
                 if "selection_score" in original:
                     summary["selection_score"] = original["selection_score"]
             order = {paper["url"]: i for i, paper in enumerate(featured)}

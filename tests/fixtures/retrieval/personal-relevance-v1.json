@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "annotation_status": "Assistant-authored provisional title/abstract judgments; not user labels, independent expert review, or ground truth.",
+  "rubric": "0 outside scope; 1 adjacent or transferable; 2 useful future research; 3 direct high-priority methodological relevance to small-molecule discovery. Archived records only; no synthetic cases included.",
+  "annotations": [
+    {
+      "id": "arch-02",
+      "grade": 1,
+      "rationale": "Peptide-specific low-data transfer is instructive but not the main small-molecule focus."
+    },
+    {
+      "id": "arch-08",
+      "grade": 3,
+      "rationale": "Molecular embeddings directly support reusable property prediction, screening and retrieval."
+    },
+    {
+      "id": "arch-11",
+      "grade": 3,
+      "rationale": "Multimodal representations integrate binding, ADMET and biochemical data; relevant to molecular ML."
+    },
+    {
+      "id": "arch-15",
+      "grade": 1,
+      "rationale": "Hydrated protein potentials are useful background for structure-based modeling, not immediate prioritization."
+    },
+    {
+      "id": "arch-25",
+      "grade": 3,
+      "rationale": "Direct comparison of active-learning virtual screening and chemical diversity at finite budgets."
+    },
+    {
+      "id": "arch-28",
+      "grade": 3,
+      "rationale": "Post-docking hit prioritization, target-held-out validation and false positives match discovery needs."
+    },
+    {
+      "id": "arch-30",
+      "grade": 3,
+      "rationale": "Chemistry-aware validation, gradient boosting, SAR and SHAP are directly useful methodological topics."
+    },
+    {
+      "id": "arch-49",
+      "grade": 2,
+      "rationale": "Error decomposition and reliability in relative binding free energy are useful for future CADD."
+    },
+    {
+      "id": "arch-04",
+      "grade": 0,
+      "rationale": "General agent-harness optimization with no demonstrated molecular task."
+    },
+    {
+      "id": "arch-13",
+      "grade": 1,
+      "rationale": "Screening and experimental false-positive confirmation are relevant context, but not a computational-method study."
+    },
+    {
+      "id": "arch-14",
+      "grade": 0,
+      "rationale": "Conducting-polymer morphology rather than medicinal chemistry or transferable predictive ML."
+    },
+    {
+      "id": "arch-20",
+      "grade": 0,
+      "rationale": "MOF crystallization simulations, no direct drug-discovery method."
+    },
+    {
+      "id": "arch-47",
+      "grade": 0,
+      "rationale": "Publication-count analysis of total synthesis, not molecular design."
+    },
+    {
+      "id": "arch-05",
+      "grade": 1,
+      "rationale": "Potential translational ML context but patient-level modeling, not candidate prioritization."
+    },
+    {
+      "id": "arch-06",
+      "grade": 1,
+      "rationale": "Pairwise modeling of noisy assays may transfer, but target is energetic materials."
+    },
+    {
+      "id": "arch-35",
+      "grade": 0,
+      "rationale": "Lithium electrolyte modeling without a direct discovery application."
+    },
+    {
+      "id": "arch-48",
+      "grade": 1,
+      "rationale": "Automation and Bayesian optimization are transferable but evaluated for batteries."
+    },
+    {
+      "id": "arch-50",
+      "grade": 1,
+      "rationale": "Benchmark qualification and null-result reporting may transfer to optimization, but evaluated on materials."
+    }
+  ]
+}

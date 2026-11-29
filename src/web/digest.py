@@ -6,7 +6,7 @@ import re
 import markdown
 
 from web.markdown_safety import SafeURLExtension
-from web.scientific_citations import render_scientific_summary
+from web.scientific_citations import render_scientific_summary, render_analysis_appendix
 from summarization.reading_guide import reading_questions
 
 
@@ -297,6 +297,7 @@ def _render_topic_card(paper, rank, anchor):
             {summary_html}
         </div>
         {provenance_html}
+        {render_analysis_appendix(paper)}
         {guide}
         <div class="paper-footer">
             <a href="{escape(paper['url'])}" class="link-read-more">Read paper</a>

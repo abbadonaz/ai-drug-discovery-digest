@@ -273,3 +273,31 @@ def evaluate_relevance(cases: list[dict]) -> dict:
         "borderline_retained": [c["id"] for c in cases if c["label"] == "borderline" and c["id"] in selected_ids],
         "relevant_lost_at_featured_budget": [c["id"] for c in cases if c["label"] == "relevant" and c["id"] in selected_ids - featured_ids],
         "decisions": decisions}
+
+
+def freeze_historical_relevance_backend(monkeypatch):
+    """Replay frozen Phase 3.4D ordering using its original vocabulary/hash.
+
+    Only historical replay tests use this adapter. Current acceptance and
+    personalized comparison use the actual stable production fallback.
+    """
+    import os
+    import numpy as np
+    from triage import topics
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        raise AssertionError("Historical replay requires PYTHONHASHSEED=0 at interpreter start")
+    vocabulary = json.loads((ROOT / "tests/fixtures/retrieval/historical-vocabulary.json").read_text(encoding="utf-8"))
+    freeze_hash_backend(monkeypatch)
+    def historical_vector(text):
+        vector = np.zeros(embeddings.HASH_DIM, dtype=float)
+        for token in embeddings.TOKEN_PATTERN.findall((text or "").lower()):
+            vector[hash(token) % embeddings.HASH_DIM] += 1
+        norm = np.linalg.norm(vector)
+        return vector / norm if norm else vector
+    monkeypatch.setattr(embeddings, "_hashed_text_vector", historical_vector)
+    monkeypatch.setattr(topics, "TOPICS", vocabulary["TOPIC_KEYWORDS"])
+    monkeypatch.setattr(topics, "DOMAIN_SIGNAL_TERMS", vocabulary["DOMAIN_SIGNAL_TERMS"])
+    monkeypatch.setattr(filtering, "FIELD_KEYWORDS", vocabulary["FIELD_KEYWORDS"])
+    monkeypatch.setattr(filtering, "COMPUTATIONAL_CONTEXT_TERMS", vocabulary["COMPUTATIONAL_CONTEXT_TERMS"])
+    monkeypatch.setattr(filtering, "INTEREST_TEXT", ", ".join(term for terms in vocabulary["TOPIC_KEYWORDS"].values() for term in terms))
+    filtering.get_interest_embedding.cache_clear()

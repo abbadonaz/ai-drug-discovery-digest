@@ -311,7 +311,9 @@ def test_relevance_baseline_is_repeatable_and_exposes_stage_denominators():
     assert set(first["relevant_lost_at_featured_budget"]).issubset(first["filtered_order"])
 
 
-def test_negative_only_batch_keeps_known_guarded_fallback_limit_visible():
+def test_negative_only_batch_keeps_known_guarded_fallback_limit_visible(monkeypatch):
+    from retrieval_integration_support import freeze_historical_relevance_backend
+    freeze_historical_relevance_backend(monkeypatch)
     cases = [c for c in load_relevance()["cases"] if c["id"] in {"arch-04", "syn-traffic", "syn-biomarker"}]
     result = evaluate_relevance(cases)
     # JIT-Agent passes the preexisting guarded fallback's semantic condition.

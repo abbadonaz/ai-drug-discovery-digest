@@ -744,6 +744,6 @@ _DISCOVERY_TERMS = ["dna-encoded library","dna-encoded libraries","dna encoded l
 for _terms in (FETCH_KEYWORDS, PUBMED_DIRECT_TERMS, ARXIV_DIRECT_TERMS):
     _terms.extend(term for term in _DISCOVERY_TERMS if term not in _terms)
 FIELD_KEYWORDS.update({term: 5 for term in _DISCOVERY_TERMS})
-TOPIC_KEYWORDS['Drug Discovery & Cheminformatics'].extend(_DISCOVERY_TERMS)
+TOPIC_KEYWORDS['Drug Discovery & Cheminformatics'].extend(term for term in _DISCOVERY_TERMS if term not in TOPIC_KEYWORDS['Drug Discovery & Cheminformatics'])
 COMPUTATIONAL_CONTEXT_TERMS.extend(_DISCOVERY_TERMS)
 DOMAIN_SIGNAL_TERMS.extend(_DISCOVERY_TERMS)

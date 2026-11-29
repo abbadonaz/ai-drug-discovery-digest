@@ -15,7 +15,8 @@ from triage import filtering
 from digest_acceptance_support import (
     BAD_NARRATIVE, ROOT, UNRELATED_URL, artifacts, inspect_publication, load_fixture, prepare_case,
 )
-from retrieval_integration_support import evaluate_relevance, freeze_hash_backend, load_relevance
+from retrieval_integration_support import evaluate_relevance, freeze_historical_relevance_backend, load_relevance
+from triage.interest_profile import load_profile
 
 
 @pytest.fixture(autouse=True)
@@ -32,9 +33,12 @@ def no_network(monkeypatch):
     assert not attempts
 
 
+@pytest.mark.parametrize("personalized", [False, True], ids=["legacy", "personalized"])
 @pytest.mark.parametrize("scenario", load_fixture()["scenarios"])
-def test_end_to_end_scenario_matrix(scenario, tmp_path, monkeypatch):
+def test_end_to_end_scenario_matrix(scenario, tmp_path, monkeypatch, personalized):
     case = prepare_case(tmp_path, monkeypatch, scenario)
+    if personalized:
+        case.pipeline.interest_profile = load_profile(ROOT / "config/research_interests.json")
     result = case.pipeline.run()
     if scenario in {"all_empty", "all_failed", "insufficient_evidence", "all_rejected"}:
         assert result.status == ("failed" if scenario == "all_failed" else "no_publication")
@@ -44,6 +48,15 @@ def test_end_to_end_scenario_matrix(scenario, tmp_path, monkeypatch):
     assert result.status == "published"
     audit = inspect_publication(tmp_path, result)
     assert audit["manifest_health_equal"]
+    if personalized:
+        assert (tmp_path / "docs/library.html").is_file()
+        library = json.loads((tmp_path / "docs/research_library.json").read_text(encoding="utf-8"))
+        assert len(library["papers"]) == len(audit["summaries"])
+        assert all("personal_relevance" in p for p in audit["summaries"])
+        assert all(p.get("analysis_depth") == "extended_v1" for p in audit["summaries"] if not p.get("brief"))
+        ranked = json.loads((tmp_path / "data/clustered_papers.json").read_text(encoding="utf-8"))
+        assert all("irrelevant" not in p["url"] for p in ranked)
+        assert [p["url"] for p in audit["summaries"] if not p.get("brief")] == [p["url"] for p in ranked if p["url"] in {s["url"] for s in audit["summaries"] if not s.get("brief")}]
     assert not audit["unresolved_citations"]
     assert not audit["wrong_paper_citations"]
     assert not audit["unsafe_link_schemes"]
@@ -161,8 +174,11 @@ def test_identical_fresh_replays_are_byte_identical(tmp_path, monkeypatch):
     assert snapshots[0] == snapshots[1]
 
 
-def test_publication_failure_rolls_back_archive_and_outputs(tmp_path, monkeypatch):
+@pytest.mark.parametrize('personalized', [False, True])
+def test_publication_failure_rolls_back_archive_and_outputs(tmp_path, monkeypatch, personalized):
     case = prepare_case(tmp_path, monkeypatch, include_irrelevant=False)
+    if personalized:
+        case.pipeline.interest_profile = load_profile(ROOT / 'config/research_interests.json')
     assert case.pipeline.run().status == "published"
     before = artifacts(tmp_path)
     from digest_core import atomic
@@ -180,6 +196,6 @@ def test_publication_failure_rolls_back_archive_and_outputs(tmp_path, monkeypatc
 
 
 def test_frozen_relevance_decisions_and_identities_match_phase34d(monkeypatch):
-    freeze_hash_backend(monkeypatch)
+    freeze_historical_relevance_backend(monkeypatch)
     expected = json.loads((ROOT / "tests/fixtures/retrieval/frozen-selection.json").read_text(encoding="utf-8"))
     assert evaluate_relevance(load_relevance()["cases"]) == expected
