@@ -113,7 +113,9 @@ class ResearchDigestPipeline:
             self.logger.info("personalization", "ranked", count=len(selection_input), profile_version=self.interest_profile.version)
         selection_metadata = {paper["url"]: paper for paper in selection_input}
         evidence_timer = self.logger.timer("evidence")
-        featured, brief = self.evidence_pipeline.prepare(selection_input)
+        featured, brief = (self.evidence_pipeline.prepare(selection_input, prefer_full_text=True)
+                           if self.interest_profile is not None and self.interest_profile.version >= 4
+                           else self.evidence_pipeline.prepare(selection_input))
         self._attach_cluster_overviews(featured, cluster_overviews)
         if self.interest_profile is not None:
             for paper in featured + brief:

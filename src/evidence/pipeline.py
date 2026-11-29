@@ -228,7 +228,9 @@ class EvidencePreparationPipeline:
         self.max_featured_papers = max_featured_papers
         self.max_brief_papers = max_brief_papers
 
-    def prepare(self, papers):
+    def prepare(self, papers, *, prefer_full_text=False):
+        if prefer_full_text:
+            return self._prepare_evidence_first(papers)
         featured_records = []
         brief_records = []
 
@@ -245,3 +247,30 @@ class EvidencePreparationPipeline:
             brief_records.append(make_brief_record(paper))
 
         return featured_records, brief_records
+
+
+    def _prepare_evidence_first(self, papers):
+        """Bound the extra retrieval work; prioritize substantive method/results evidence."""
+        budget = min(len(papers), 2 * self.max_featured_papers)
+        rich, notes = [], []
+        attempted = {}
+        for paper in papers[:budget]:
+            record = self.evidence_builder.build_featured_record(paper)
+            attempted[paper["url"]] = record
+            if record:
+                sections = {p.get("section") for p in record.get("selected_evidence", [])
+                            if p.get("source_type") == "pdf" and p.get("paper_id") == paper["url"]}
+                substantive = bool(sections & {"methods", "model_architecture", "experimental_setup", "training_validation", "datasets"}) and bool(sections & {"results", "results_discussion"})
+                (rich if substantive else notes).append(record)
+            if len(rich) >= self.max_featured_papers:
+                break
+        # Evidence access should not turn routine applications into spotlights
+        # ahead of methods merely because the former have accessible PDFs.
+        featured = sorted(rich + notes, key=lambda p: (
+            next((0 if x.get("contribution_type") in {"method_development", "method_evaluation", "method_candidate"} else 1
+                  for x in papers if x["url"] == p["url"]), 1),
+            0 if p in rich else 1,
+            next(i for i, x in enumerate(papers) if x["url"] == p["url"])))[:self.max_featured_papers]
+        chosen = {p["url"] for p in featured}
+        brief = [make_brief_record(p) for p in papers if p["url"] not in chosen][:self.max_brief_papers]
+        return featured, brief

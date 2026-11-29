@@ -88,12 +88,17 @@ def pmc_routes(paper, fetch=fetch_bytes):
     if not pmcid:
         match = re.search(r"/articles/(PMC\d+)", paper.get("url", ""))
         pmcid = match.group(1) if match else ""
-    if not pmcid and urlsplit(paper.get("url", "")).hostname == "pubmed.ncbi.nlm.nih.gov":
-        pmid = urlsplit(paper["url"]).path.strip("/")
-        if pmid.isdigit():
-            data, _ = fetch("https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/?format=json&ids=" + pmid, 1_000_000)
+    if not pmcid:
+        parsed = urlsplit(paper.get("url", ""))
+        pmid = parsed.path.strip("/") if parsed.hostname == "pubmed.ncbi.nlm.nih.gov" else ""
+        doi = paper.get("doi_identity") or paper.get("doi") or ""
+        identifier = pmid if pmid.isdigit() else doi if isinstance(doi, str) and re.fullmatch(r"10\.\d{4,9}/[^\s]+", doi) else ""
+        if identifier:
+            id_type = "pmid" if pmid.isdigit() else "doi"
+            data, _ = fetch("https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?format=json&idtype=" + id_type + "&ids=" + quote(identifier, safe=""), 1_000_000)
             records = json.loads(data).get("records", [])
-            pmcid = records[0].get("pmcid", "") if records else ""
+            matches = [record for record in records if str(record.get(id_type, "")).casefold() == identifier.casefold()]
+            pmcid = matches[0].get("pmcid", "") if len(matches) == 1 else ""
     if not re.fullmatch(r"PMC\d+", pmcid):
         return []
     base = "https://pmc-oa-opendata.s3.amazonaws.com/"
@@ -104,7 +109,11 @@ def pmc_routes(paper, fetch=fetch_bytes):
             raw, _ = fetch(base + quote(node.text, safe="/"), 1_000_000)
             record = json.loads(raw)
             if record.get("pdf_url") and record.get("license_code"):
-                metadata.append(record)
+                pdf = urlsplit(record["pdf_url"])
+                if (pdf.scheme == "https" and pdf.hostname == "pmc-oa-opendata.s3.amazonaws.com"
+                        and re.fullmatch(r"/" + pmcid + r"\.\d+/" + pmcid + r"\.\d+\.pdf", pdf.path)
+                        and pdf.path.split("/")[1] == pdf.path.split("/")[2].removesuffix(".pdf")):
+                    metadata.append(record)
     # Prefer an explicitly identified published article over a manuscript. Do
     # not assume a higher PMC version means a newer/preferred published article.
     metadata.sort(key=lambda m: (str(m.get("is_manuscript", "yes")).lower() != "no", str(m.get("version", ""))))
