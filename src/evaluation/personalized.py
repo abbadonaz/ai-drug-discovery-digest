@@ -3,7 +3,7 @@ import math
 
 
 def ranking_metrics(ranked_urls, labels, k=10):
-    if k < 1 or any(not isinstance(v, int) or not 0 <= v <= 3 for v in labels.values()):
+    if k < 1 or any(type(v) is not int or not 0 <= v <= 3 for v in labels.values()):
         raise ValueError("Expected positive k and integer relevance labels from 0 to 3")
     ranked = list(dict.fromkeys(ranked_urls))[:k]
     relevant = {url for url, grade in labels.items() if grade >= 2}

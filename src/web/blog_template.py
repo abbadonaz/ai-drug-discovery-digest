@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from html import escape
 
 
 GITHUB_PROFILE = "https://github.com/abbadonaz"
@@ -21,7 +22,8 @@ def _format_publication_date(value=None):
 def render_blog(content_html, publication_date=None, page_title=None, page_tagline=None):
     title = page_title or "AI Drug Discovery Digest"
     tagline = page_tagline or "Weekly literature intelligence for drug discovery, cheminformatics, and molecular AI"
-    publication_label = _format_publication_date(publication_date)
+    title, tagline = escape(title), escape(tagline)
+    publication_label = escape(_format_publication_date(publication_date))
 
     return f"""
 <!DOCTYPE html>
@@ -864,6 +866,14 @@ def render_blog(content_html, publication_date=None, page_title=None, page_tagli
         .topic-panel-grid .papers-grid {{ grid-template-columns: minmax(0,1fr); }}
         .topic-tab-panel:target {{ display: block; }}
         .interest-tags {{ color: #255e51; font-size: .9rem; }}
+        .hero::before {{ display: none; }}
+        .eyebrow, .meta-chip {{ background: transparent; border: 0; padding: 0; }}
+        .profile-card {{ background: transparent; border: 0; box-shadow: none; }}
+        .reading-guide {{ border-left: 2px solid #255e51; padding: 0 16px; margin: 24px 0; }}
+        .library-entry {{ border-bottom: 1px solid var(--line); padding: 16px 0; }}
+        #library-query {{ display: block; width: 100%; max-width: 38rem; padding: 12px; font: inherit; border: 1px solid var(--line); background: white; }}
+        .paper-card-featured:target {{ outline: 2px solid var(--teal); outline-offset: 4px; }}
+        .topic-tab-panel:has(.paper-card-featured:target) {{ display: block; }}
     </style>
 </head>
 <body>

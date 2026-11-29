@@ -210,3 +210,7 @@ data/source_cache/
 data/pdfs/
 # Isolated local scientific replay checkpoints (including source PDFs).
 .evaluation-runs/
+
+# Private personal relevance judgments
+data/local_feedback.json
+data/local_feedback.json.lock

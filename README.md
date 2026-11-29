@@ -44,3 +44,14 @@ The GitHub Actions workflow validates the current run before deploying `docs/` t
 ## Personalized pipeline (experimental)
 
 Set `DIGEST_PERSONALIZED=true` before `digest-run` to enable multi-interest ranking and soft diversity selection. `DIGEST_INTEREST_PROFILE` optionally points to a JSON profile (default `config/research_interests.json`). Legacy mode remains the default pending regression and ranking evaluation. Selection uses title/abstract signals, not generated summaries. Scores are preferences, not probabilities or evidence quality. Profile weights are initial hypotheses; evaluate with manually graded relevance labels using `evaluation.personalized.ranking_metrics`. Existing evidence, citation and publication gates remain in place. No deployment credentials or provider settings are changed.
+
+Personalized runs also publish `docs/library.html` and `docs/research_library.json` in the existing manifest/rollback transaction. Coverage starts with new publications; older issue HTML is not silently reinterpreted. Keep the JSON history between runs (ephemeral CI runners need an explicit persistence strategy before enabling this mode in production). Critical-reading prompts are editorial questions, not evidence claims. The source-passages-only scientific summary policy is unchanged.
+
+Record private feedback and evaluate a ranked candidate list:
+
+```powershell
+uv run --no-sync python -m evaluation.feedback label https://example.org/paper 3
+uv run --no-sync python -m evaluation.feedback evaluate data/clustered_papers.json --k 10
+```
+
+Grades: 0 irrelevant, 1 marginal, 2 useful, 3 must read. Unjudged items count as zero for precision/NDCG; report judgment coverage and label-pool recall, not corpus-wide recall. Feedback does not automatically tune weights.

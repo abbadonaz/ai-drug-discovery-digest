@@ -98,11 +98,13 @@ class ResearchDigestPipeline:
             clustered, selection_input = self.cluster_selector(selection_input, self.settings)
             cluster_overviews = build_cluster_overviews(clustered)
             cluster_timer.finish(cluster_count=len(cluster_overviews), selected_count=min(len(selection_input), self.settings.max_featured_papers))
-            stage_json(clustered, self.paths.clustered_papers)
+            if self.interest_profile is None:
+                stage_json(clustered, self.paths.clustered_papers)
 
         if self.interest_profile is not None:
             selection_input = personalize(selection_input, self.interest_profile)
             selection_input = select_diverse(selection_input, self.interest_profile, self.settings.max_featured_papers)
+            stage_json(selection_input, self.paths.clustered_papers)
             self.logger.info("personalization", "ranked", count=len(selection_input), profile_version=self.interest_profile.version)
         selection_metadata = {paper["url"]: paper for paper in selection_input}
         evidence_timer = self.logger.timer("evidence")
@@ -212,6 +214,8 @@ class ResearchDigestPipeline:
                 original = identity_by_url.get(summary.get("url"), {})
                 summary.update({key: original[key] for key in PROFILE_FIELDS if key in original})
                 summary["score"] = original.get("personal_relevance", 0)
+                if "selection_score" in original:
+                    summary["selection_score"] = original["selection_score"]
             order = {paper["url"]: i for i, paper in enumerate(featured)}
             summaries.sort(key=lambda paper: order.get(paper["url"], len(order)))
         else:

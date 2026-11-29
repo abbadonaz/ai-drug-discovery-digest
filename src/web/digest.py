@@ -7,6 +7,7 @@ import markdown
 
 from web.markdown_safety import SafeURLExtension
 from web.scientific_citations import render_scientific_summary
+from summarization.reading_guide import reading_questions
 
 
 def clean_llm_output(text):
@@ -279,6 +280,8 @@ def _render_topic_card(paper, rank, anchor):
     provenance_html = "" if scientific_html is not None else _render_provenance(paper)
     tags = ', '.join(paper.get('interest_tags', []))
     interest_html = f'<p class="interest-tags">Research interests: {escape(tags)}</p>' if tags else ''
+    questions = reading_questions(paper.get('interest_tags', []))
+    guide = ('<aside class="reading-guide"><h5>Questions for critical reading</h5><p>Editorial prompts, not findings of this paper.</p><ul>' + ''.join(f'<li>{escape(q)}</li>' for q in questions) + '</ul></aside>') if questions else ''
     return f"""
     <article class="paper-card-featured" id="{anchor}">
         <div class="paper-rank">#{rank}</div>
@@ -294,6 +297,7 @@ def _render_topic_card(paper, rank, anchor):
             {summary_html}
         </div>
         {provenance_html}
+        {guide}
         <div class="paper-footer">
             <a href="{escape(paper['url'])}" class="link-read-more">Read paper</a>
         </div>
@@ -385,6 +389,7 @@ def _render_topic_tabs(featured, brief, anchors):
             <p class="section-subtitle">Switch categories to compare expanded summaries, cluster context, and additional references without losing the weekly overview.</p>
         </div>
         <div class="topic-tabs">
+            <style>{''.join(f'.topic-tab-controls:has(#topic-tab-{i}:checked) ~ .topic-tab-panels #topic-panel-{i} {{ display:block; }}' for i in range(len(topic_names)))}</style>
             <div class="topic-tab-controls">{controls}</div>
             <div class="topic-tab-panels">{panels}</div>
         </div>

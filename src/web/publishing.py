@@ -11,6 +11,7 @@ from html import escape
 
 from web.blog_template import render_blog
 from web.digest import featured_anchors, generate_digest_html
+from web.research_library import load_library, merge_library, render_library
 
 
 class DigestPublisher:
@@ -32,10 +33,11 @@ class DigestPublisher:
     def save_latest_post(self, html):
         atomic_write_text(self.paths.index, html)
 
-    def build_navigation_index(self, summaries, latest_post_filename):
+    def build_navigation_index(self, summaries, latest_post_filename, *, library_enabled=False):
         featured = [paper for paper in summaries if not paper.get("brief", False)]
         brief = [paper for paper in summaries if paper.get("brief", False)]
         latest_post_name = os.path.basename(latest_post_filename)
+        library_link = '<a href="library.html" class="btn-secondary">Research library</a>' if library_enabled else ''
 
         featured_links = ""
         visible_featured = featured[:12]
@@ -81,6 +83,7 @@ class DigestPublisher:
                     <div class="must-read-action">
                         <a href="posts/{latest_post_name}" class="btn-primary">Open latest digest</a>
                         <a href="archive.html" class="btn-secondary">Browse archive</a>
+                        {library_link}
                     </div>
                 </article>
             </section>
@@ -159,7 +162,8 @@ class DigestPublisher:
         filename = f"{self.paths.posts_dir}/{date.today().isoformat()}.html"
         content_html = generate_digest_html(summaries, narrative)
         page = render_blog(content_html, publication_date=date.today())
-        navigation = self.build_navigation_index(summaries, filename)
+        library_enabled = bool((metadata or {}).get('interest_profile_version'))
+        navigation = self.build_navigation_index(summaries, filename, library_enabled=True) if library_enabled else self.build_navigation_index(summaries, filename)
         archive = self.build_archive(filename)
         if f"posts/{Path(filename).name}" not in navigation or f"posts/{Path(filename).name}" not in archive:
             raise ValueError("Navigation does not reference the staged post")
@@ -169,6 +173,15 @@ class DigestPublisher:
         outputs[Path(self.paths.index)] = navigation
         outputs[Path(self.paths.archive)] = archive
         manifest_path = Path(self.paths.index).parent / "publication.json"
+        if library_enabled:
+            library_path = manifest_path.parent / "research_library.json"
+            library_page = manifest_path.parent / "library.html"
+            library = merge_library(load_library(library_path), summaries, Path(filename).stem)
+            for target, content in ((library_path, json.dumps(library, indent=2, ensure_ascii=False)),
+                                    (library_page, render_library(library))):
+                if target.resolve() in {path.resolve() for path in outputs} or target.resolve() == manifest_path.resolve():
+                    raise ValueError("Library output path conflicts with publication artifacts")
+                outputs[target] = content
         required_paths = [filename, self.paths.index, self.paths.archive, self.paths.summaries, manifest_path]
         if len({Path(path).resolve() for path in required_paths}) != len(required_paths):
             raise ValueError("Publication paths must be distinct")
