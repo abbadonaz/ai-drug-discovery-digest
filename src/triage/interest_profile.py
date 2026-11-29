@@ -10,7 +10,7 @@ from triage import embeddings
 from triage.methodological_contribution import assess_contribution
 
 DEFAULT_PROFILE = Path("config/research_interests.json")
-PROFILE_FIELDS = ("interest_scores", "interest_tags", "interest_group", "personal_relevance", "interest_profile_version", "scientific_relevance", "hybrid_relevance", "scope_class", "ranking_version")
+PROFILE_FIELDS = ("interest_scores", "interest_tags", "interest_group", "personal_relevance", "interest_profile_version", "scientific_relevance", "hybrid_relevance", "scope_class", "ranking_version", "contribution_type", "methodological_score", "transferability_score", "contribution_signals")
 
 
 @dataclass(frozen=True)

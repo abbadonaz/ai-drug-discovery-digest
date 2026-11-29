@@ -63,3 +63,7 @@ Feature CI runs on feature branches and PRs without Pages deployment or write pe
 ### Private credentials
 
 Copy `.env.example` to `.env` locally. Select `SUMMARY_PROVIDER=openai` and populate your own `OPENAI_API_KEY` only if using OpenAI. Run `uv run --env-file .env --no-sync digest-run`. Each user's API project pays for their own requests. Do not commit the populated file. See SECURITY.md for the reachable-history audit and incident handling. Feature CI and credential scanning do not deploy or require OpenAI credentials.
+
+### Method-first profile (version 3)
+
+The experimental profile ranks generalizable methods and methodological evaluations ahead of routine applications, using deterministic title/abstract signals. Contribution labels are triage heuristics, not independently verified novelty or scientific quality. The existing comparison includes the previous V2 algorithm on the same current candidate pool. Public analysis uses standard scientific categories and source-grounded, impersonal language. Keep private profiles, ranking diagnostics and local data out of published artifacts and Git commits. Historical published HTML is not automatically rewritten. The scientific summary evidence policy remains unchanged.

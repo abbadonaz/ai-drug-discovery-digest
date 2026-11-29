@@ -9,6 +9,7 @@ import markdown
 from web.markdown_safety import SafeURLExtension
 from web.scientific_citations import render_scientific_summary, render_analysis_appendix
 from summarization.reading_guide import reading_questions
+from triage.taxonomy import TOPIC_KEYWORDS
 
 
 def clean_llm_output(text):
@@ -279,9 +280,11 @@ def _render_topic_card(paper, rank, anchor):
     scientific_html = render_scientific_summary(paper, render_markdown)
     summary_html = scientific_html if scientific_html is not None else render_markdown(paper.get("tldr", ""))
     provenance_html = "" if scientific_html is not None else _render_provenance(paper)
-    tags = str(paper.get('topic') or '')
+    tags = paper.get('topic') if paper.get('topic') in TOPIC_KEYWORDS else 'Other'
     interest_html = f'<p class="interest-tags">Research category: {escape(tags)}</p>' if tags else ''
-    questions = reading_questions([paper.get('topic', '')])
+    questions = reading_questions([tags])
+    if not questions:
+        questions = ['Assess whether the method can generalize across datasets and chemical series. Distinguish demonstrated transfer from proposed integration.']
     guide = ('<aside class="reading-guide"><h5>Questions for critical reading</h5><p>Editorial prompts, not findings of this paper.</p><ul>' + ''.join(f'<li>{escape(q)}</li>' for q in questions) + '</ul></aside>') if questions else ''
     return f"""
     <article class="paper-card-featured" id="{anchor}">

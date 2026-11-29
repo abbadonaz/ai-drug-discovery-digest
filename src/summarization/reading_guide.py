@@ -23,4 +23,4 @@ def reading_questions(tags):
                "Structure-Based Modeling & Docking": "Structure-based modeling",
                "Drug Discovery & Cheminformatics": "Hit-to-lead & medicinal chemistry"}
     selected = [QUESTIONS[aliases.get(tag, tag)] for tag in dict.fromkeys(tags) if aliases.get(tag, tag) in QUESTIONS]
-    return (selected + ["Assess whether the method can generalize across chemical series, targets or datasets; distinguish demonstrated transfer from prospective workflow integration."])[:3]
+    return (selected + ["Assess whether the method can generalize across chemical series, targets or datasets; distinguish demonstrated transfer from prospective workflow integration."])[:3] if selected else []

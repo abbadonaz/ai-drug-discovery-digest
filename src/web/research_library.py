@@ -7,6 +7,9 @@ from urllib.parse import urlsplit
 
 from pipeline.deduplication import normalize_doi
 from web.blog_template import render_blog
+from triage.taxonomy import TOPIC_KEYWORDS
+
+PUBLIC_TOPICS = set(TOPIC_KEYWORDS) | {"Other"}
 
 
 def safe_url(value):
@@ -43,7 +46,8 @@ def load_library(path):
 def merge_library(previous, summaries, issue):
     if not valid_issue(issue):
         raise ValueError("Expected ISO issue date")
-    records = dict(previous["papers"])
+    records = {key: {**item, "tags": [tag for tag in item["tags"] if tag in PUBLIC_TOPICS] or ["Other"]}
+               for key, item in previous["papers"].items()}
     for paper in summaries:
         url = paper.get("url")
         if not safe_url(url):
@@ -54,7 +58,7 @@ def merge_library(previous, summaries, issue):
         aliases = records.pop("url:" + url, {}) if doi else {}
         records[key] = {
             "title": str(paper["title"]), "url": url, "doi": doi,
-            "tags": sorted(set(old.get("tags", [])) | set(aliases.get("tags", [])) | set([paper.get("topic") or "Other"])),
+            "tags": sorted(set(old.get("tags", [])) | set(aliases.get("tags", [])) | {paper.get("topic") if paper.get("topic") in PUBLIC_TOPICS else "Other"}),
             "issues": sorted(set(old.get("issues", [])) | set(aliases.get("issues", [])) | {issue}),
             "featured": bool(old.get("featured") or aliases.get("featured") or not paper.get("brief")),
         }

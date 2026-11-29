@@ -26,6 +26,8 @@ def compare(cases, annotations, profile, *, budget=6):
     _, legacy = cluster_and_select_papers(eligible, PipelineSettings(max_featured_papers=budget))
     v1 = replace(profile, version=1, diversity_penalty=.2)
     original = select_diverse_v1(personalize_v1(legacy, v1), v1, budget)
+    v2 = replace(profile, version=2, diversity_window=.12)
+    hybrid = select_diverse(personalize(legacy, v2), v2, budget)
     personalized = select_diverse(personalize(legacy, profile), profile, budget)
     assert {p['url'] for p in original} == {p['url'] for p in legacy}
     if {p["url"] for p in legacy} != {p["url"] for p in personalized}:
@@ -40,7 +42,7 @@ def compare(cases, annotations, profile, *, budget=6):
     return {"annotated_count": len(papers), "eligible_count": len(eligible), "featured_budget": budget,
             "eligible_ids": [p["fixture_id"] for p in eligible],
             "relevant_rejected": [p["fixture_id"] for p in papers if labels[p["url"]] >= 2 and p["url"] not in {q["url"] for q in eligible}],
-            "legacy": report(legacy), "personalized_v1": report(original), "personalized": report(personalized)}
+            "legacy": report(legacy), "personalized_v1": report(original), "personalized_v2": report(hybrid), "personalized": report(personalized)}
 
 
 def main():
