@@ -1,0 +1,2 @@
+# Reviewed synthetic redaction fixture only; see SECURITY.md.
+544e236fd63f2353d4e323b6516d1b737f2f7081:tests/test_acquisition_observability.py:generic-api-key:24
