@@ -1,11 +1,11 @@
 {
-  "version": 1,
+  "version": 2,
   "allocation": {
     "core": 0.5,
     "future": 0.35,
     "emerging": 0.15
   },
-  "diversity_penalty": 0.2,
+  "diversity_penalty": 0.1,
   "topics": [
     {
       "group": "core",
@@ -151,5 +151,11 @@
         "chemogenomics"
       ]
     }
-  ]
+  ],
+  "ranking": {
+    "scientific_weight": 0.65,
+    "hashed_semantic_weight": 0.15,
+    "diversity_window": 0.12,
+    "transfer_multiplier": 0.65
+  }
 }

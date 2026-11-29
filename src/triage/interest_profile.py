@@ -6,9 +6,10 @@ import math
 import re
 
 from triage.embeddings import encode_texts, cosine_similarity
+from triage import embeddings
 
 DEFAULT_PROFILE = Path("config/research_interests.json")
-PROFILE_FIELDS = ("interest_scores", "interest_tags", "interest_group", "personal_relevance", "interest_profile_version")
+PROFILE_FIELDS = ("interest_scores", "interest_tags", "interest_group", "personal_relevance", "interest_profile_version", "scientific_relevance", "hybrid_relevance", "scope_class", "ranking_version")
 
 
 @dataclass(frozen=True)
@@ -25,6 +26,10 @@ class Profile:
     allocation: dict[str, float]
     diversity_penalty: float
     topics: tuple[Interest, ...]
+    scientific_weight: float = .65
+    hashed_semantic_weight: float = .15
+    diversity_window: float = .12
+    transfer_multiplier: float = .65
 
 
 def load_profile(path=DEFAULT_PROFILE):
@@ -38,14 +43,18 @@ def load_profile(path=DEFAULT_PROFILE):
         raise ValueError("Invalid interest profile")
     if any(t.group not in allocation or not 0 < t.weight <= 1 or not t.name or not t.terms or any(not isinstance(term, str) or not term.strip() for term in t.terms) for t in topics):
         raise ValueError("Invalid interest topic")
-    return Profile(int(raw["version"]), allocation, penalty, topics)
+    profile = Profile(int(raw["version"]), allocation, penalty, topics, **raw.get("ranking", {}))
+    for value in (profile.scientific_weight, profile.hashed_semantic_weight, profile.diversity_window, profile.transfer_multiplier):
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError("Invalid ranking weight")
+    return profile
 
 
 def matches(term, text):
     return bool(re.search(r"(?<!\w)" + re.escape(term.casefold()) + r"(?!\w)", text.casefold()))
 
 
-def personalize(papers, profile, *, encoder=encode_texts):
+def personalize_v1(papers, profile, *, encoder=encode_texts):
     """Score already eligible candidates using bounded semantic and lexical signals."""
     if not papers:
         return []
@@ -70,7 +79,7 @@ def personalize(papers, profile, *, encoder=encode_texts):
     return sorted(enriched, key=lambda p: (-p["personal_relevance"], p.get("url", "")))
 
 
-def select_diverse(papers, profile, limit):
+def select_diverse_v1(papers, profile, limit):
     """Soft group balancing and tag redundancy penalty; never add rejected papers."""
     remaining = list(papers)
     chosen = []
@@ -89,3 +98,85 @@ def select_diverse(papers, profile, limit):
         group = best.get("interest_group")
         counts[group] = counts.get(group, 0) + 1
     return chosen + sorted(remaining, key=lambda p: (-p["personal_relevance"], p.get("url", "")))
+
+
+DIRECT_CONTEXT = ("drug discovery", "drug design", "cheminformatics", "virtual screening",
+                  "protein-ligand", "binding affinity", "binding free energy", "medicinal chemistry",
+                  "small-molecule", "qsar", "admet", "bioactivity", "dna-encoded", "dna encoded",
+                  "lead optimization", "molecular property prediction", "molecular representation",
+                  "molecular embedding", "structure-activity", "biomolecular", "hit identification")
+TRANSFER_METHODS = ("active learning", "bayesian optimization", "uncertainty quantification",
+                    "conformal prediction", "machine learning", "differential learning",
+                    "neural network", "benchmark", "self-driving lab")
+OUTSIDE_CONTEXT = ("battery", "batteries", "electrolytes", "energetic materials",
+                   "conducting polymers", "mof crystallization", "materials optimization",
+                   "zeolitic imidazolate", "patient-level", "patient representation")
+
+
+def scope_class(paper):
+    text = f"{paper.get('title', '')} {paper.get('abstract', '')}"
+    if any(matches(t, text) for t in DIRECT_CONTEXT) and not any(matches(t, text) for t in OUTSIDE_CONTEXT):
+        return "direct"
+    return "transfer" if any(matches(t, text) for t in TRANSFER_METHODS) else "uncertain"
+
+
+def personalize(papers, profile, *, encoder=encode_texts, backend=None):
+    """Rank eligible papers without interpreting topical scores as evidence quality."""
+    if not papers:
+        return []
+    if backend is None:
+        backend = "hashed" if embeddings.get_embedding_model() is None else "minilm"
+    if backend not in {"hashed", "minilm"}:
+        raise ValueError("Unknown embedding backend")
+    weight = profile.hashed_semantic_weight if backend == "hashed" else .45
+    texts = [f"{p.get('title', '')} {p.get('abstract', '')}" for p in papers]
+    vectors = encoder([", ".join(t.terms) for t in profile.topics] + texts)
+    references = vectors[:len(profile.topics)]
+    enriched = []
+    for paper, text, vector in zip(papers, texts, vectors[len(profile.topics):], strict=True):
+        scores = {}
+        for topic, reference in zip(profile.topics, references, strict=True):
+            hits = sum(matches(term, text) for term in topic.terms)
+            title_hits = sum(matches(term, paper.get("title", "")) for term in topic.terms)
+            lexical = min(1., (hits + title_hits)/4)
+            semantic = max(0., min(1., cosine_similarity(vector, reference)))
+            if backend == "hashed" and not hits:
+                semantic = 0.
+            scores[topic.name] = round(topic.weight*((1-weight)*lexical + weight*semantic), 6)
+        ranked = sorted(profile.topics, key=lambda t: (-scores[t.name], t.name))
+        best = ranked[0]
+        tags = [t.name for t in ranked if scores[t.name] >= max(.18, .55*scores[best.name])]
+        scope = scope_class(paper)
+        raw = max(0., float(paper.get("relevance_score", 0)))
+        scientific = raw/(1+raw)
+        hybrid = profile.scientific_weight*scientific + (1-profile.scientific_weight)*scores[best.name]
+        if scope != "direct":
+            hybrid *= profile.transfer_multiplier if scope == "transfer" else profile.transfer_multiplier**2
+        enriched.append({**paper, "interest_scores": scores, "interest_tags": tags,
+                         "interest_group": best.group if tags else "unclassified",
+                         "personal_relevance": scores[best.name], "scientific_relevance": scientific,
+                         "hybrid_relevance": round(hybrid, 6), "scope_class": scope,
+                         "ranking_version": 2, "interest_profile_version": profile.version})
+    return sorted(enriched, key=lambda p: (-p["hybrid_relevance"], p.get("url", "")))
+
+
+def select_diverse(papers, profile, limit):
+    def score(p):
+        return p.get("hybrid_relevance", p["personal_relevance"])
+    remaining = list(papers)
+    chosen, counts = [], {}
+    while remaining and len(chosen) < limit:
+        highest = max(score(p) for p in remaining)
+        pool = [p for p in remaining if highest-score(p) <= profile.diversity_window]
+        def utility(p):
+            group = p.get("interest_group")
+            deficit = max(0., profile.allocation.get(group, 0)-counts.get(group, 0)/max(1,len(chosen)))
+            tags = set(p.get("interest_tags", []))
+            overlap = max((len(tags & set(q.get("interest_tags", [])))/max(1,len(tags | set(q.get("interest_tags", [])))) for q in chosen), default=0.)
+            return score(p) + .05*deficit - profile.diversity_penalty*overlap
+        best = min(pool, key=lambda p: (-utility(p), -score(p), p.get("url", "")))
+        remaining.remove(best)
+        chosen.append(best)
+        group = best.get("interest_group")
+        counts[group] = counts.get(group, 0)+1
+    return chosen + sorted(remaining, key=lambda p: (-score(p), p.get("url", "")))
