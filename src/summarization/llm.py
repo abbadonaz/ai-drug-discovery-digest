@@ -1,6 +1,13 @@
-import re
+"""Generate paragraph summaries with labeled fallbacks and unverified source links.
+
+Scientific-section summaries are dispatched to ``scientific_summary``. Public
+string-returning helpers remain available for callers outside the pipeline.
+"""
+
 import logging
+import re
 from dataclasses import dataclass
+from typing import Any
 
 from digest_core.config import (
     ENABLE_SUMMARY_QA,
@@ -121,10 +128,9 @@ Summary:
 """
 
 
-def truncate_text(text, max_chars=8000):
-    if len(text) > max_chars:
-        return text[:max_chars]
-    return text
+def truncate_text(text: str, max_chars: int = 8000) -> str:
+    """Limit source length before sanitization, preserving the legacy API."""
+    return text[:max_chars] if len(text) > max_chars else text
 
 
 def _ollama_chat(prompt, max_retries=2, num_predict=None):
@@ -133,24 +139,6 @@ def _ollama_chat(prompt, max_retries=2, num_predict=None):
         max_retries=max_retries,
         num_predict=num_predict,
     )
-
-
-def _join_snippets(snippets, max_items=2):
-    cleaned = []
-    seen = set()
-
-    for snippet in snippets:
-        snippet = (snippet or "").strip()
-        if not snippet:
-            continue
-        if snippet in seen:
-            continue
-        seen.add(snippet)
-        cleaned.append(snippet)
-        if len(cleaned) >= max_items:
-            break
-
-    return " ".join(cleaned)
 
 
 def _split_into_sentences(text):
@@ -183,6 +171,8 @@ def _summary_sentence_key(text):
 
 @dataclass(frozen=True)
 class _SummaryGeneration:
+    """Keep displayed text and its actual generation path together."""
+
     text: str
     mode: GenerationMode
 
@@ -191,13 +181,16 @@ def _extractive_fallback_summary(paper):
     return _extractive_fallback_result(paper).text
 
 
-def _extractive_fallback_result(paper):
-    try:
-        payload = build_summary_payload(paper)
-        evidence = payload.get("evidence", [])
-    except Exception:
-        payload = {"context": paper.get("context", "")}
-        evidence = []
+def _extractive_fallback_result(
+    paper: dict[str, Any], *, payload: dict[str, Any] | None = None,
+) -> _SummaryGeneration:
+    """Reuse selected passages, or recover from sentences/context without an LLM."""
+    if payload is None:
+        try:
+            payload = build_summary_payload(paper)
+        except Exception:
+            payload = {"context": paper.get("context", "")}
+    evidence = payload.get("evidence", [])
 
     if not evidence:
         snippets = [sentence for sentence in paper.get("sentences", [])[:4] if sentence]
@@ -250,7 +243,8 @@ def _extractive_fallback_result(paper):
     return _SummaryGeneration(" ".join(summary_sentences[:3]), "extractive_fallback")
 
 
-def score_paper_abstract(title, abstract):
+def score_paper_abstract(title: str, abstract: str) -> int:
+    """Return a legacy LLM relevance score; deterministic triage does not call it."""
     prompt = f"""
 Rate this paper's relevance for drug discovery, cheminformatics,
 and molecular machine learning on a scale of 1-10.
@@ -274,7 +268,8 @@ Provide only the number (1-10), no explanation.
         return 5
 
 
-def hallucination_check(summary_text, source_text):
+def hallucination_check(summary_text: str, source_text: str) -> str:
+    """Request optional model self-review; its verdict is not factual verification."""
     content = QA_PROMPT.format(
         source_text=safe_source_block(truncate_text(source_text, 7000)),
         summary_text=safe_source_block(truncate_text(summary_text, 2000)),
@@ -282,7 +277,8 @@ def hallucination_check(summary_text, source_text):
     return _ollama_chat(content, max_retries=1)
 
 
-def summary_quality_issues(summary_text):
+def summary_quality_issues(summary_text: str) -> list[str]:
+    """Find presentation defects, without assessing scientific claim support."""
     text = (summary_text or "").strip()
     issues = []
 
@@ -315,7 +311,10 @@ def summary_quality_issues(summary_text):
     return issues
 
 
-def summarize_with_llm(title, summary_input, *, max_context_chars=None):
+def summarize_with_llm(
+    title: str, summary_input: str, *, max_context_chars: int | None = None,
+) -> str:
+    """Try standard and compact prompts, leaving final acceptance to the caller."""
     safe_title = safe_source_block(title, max_chars=300)
     text_block = safe_source_block(truncate_text(summary_input, max_context_chars or 2200), max_chars=max_context_chars or 2200)
 
@@ -356,17 +355,20 @@ def summarize_with_llm(title, summary_input, *, max_context_chars=None):
     return ""
 
 
-def summarize_paper(paper):
-    # Retain the public string-returning API; records consume the typed outcome.
+def summarize_paper(paper: dict[str, Any]) -> str:
+    """Return paragraph text; inference errors propagate to the calling boundary."""
     return _summarize_paper_result(paper).text
 
 
-def _summarize_paper_result(paper):
-    payload = build_summary_payload(paper)
+def _summarize_paper_result(
+    paper: dict[str, Any], *, payload: dict[str, Any] | None = None,
+) -> _SummaryGeneration:
+    if payload is None:
+        payload = build_summary_payload(paper)
     summary_input = payload["summary_input"] or "\n".join(paper.get("sentences", []))
 
     if not summary_input.strip():
-        return _extractive_fallback_result(paper)
+        return _extractive_fallback_result(paper, payload=payload)
 
     if payload.get("evidence_strategy") == "section_aware":
         full_summary = summarize_with_llm(payload["title"], summary_input, max_context_chars=payload["char_budget"])
@@ -375,7 +377,7 @@ def _summarize_paper_result(paper):
     quality_issues = summary_quality_issues(full_summary)
 
     if quality_issues:
-        return _extractive_fallback_result(paper)
+        return _extractive_fallback_result(paper, payload=payload)
 
     if not ENABLE_SUMMARY_QA:
         return _SummaryGeneration(full_summary, "llm")
@@ -388,15 +390,32 @@ def _summarize_paper_result(paper):
     return _SummaryGeneration(full_summary, "llm")
 
 
-def summarize_paper_record(paper):
+def summarize_paper_record(paper: dict[str, Any]) -> dict[str, Any]:
+    """Build one summary record, selecting paragraph evidence once per attempt."""
     if paper.get("summary_format") == "scientific_sections":
-        from summarization.scientific_summary import summarize_scientific
-        return summarize_scientific(paper)
+        from summarization.providers import summarize_scientific_record
+        return summarize_scientific_record(paper)
     payload = build_summary_payload(paper)
     try:
-        generated = _summarize_paper_result(paper)
-    except Exception:
-        generated = _extractive_fallback_result(paper)
+        generated = _summarize_paper_result(paper, payload=payload)
+    except Exception as error:
+        logger.warning(
+            "Paragraph generation failed; using extractive fallback",
+            extra={"paper_url": paper.get("url"), "error_type": type(error).__name__},
+        )
+        generated = _extractive_fallback_result(paper, payload=payload)
+
+    return _build_summary_record(
+        paper, generated, payload=payload,
+        provenance=build_summary_provenance(generated.text, payload.get("evidence", [])),
+    )
+
+
+def _build_summary_record(
+    paper: dict[str, Any], generated: _SummaryGeneration, *,
+    provenance: list[dict[str, Any]], payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Share record construction across normal and batch recovery paths."""
 
     return SummaryRecord(
         **_selection_metadata(paper, payload),
@@ -410,11 +429,14 @@ def summarize_paper_record(paper):
         cluster_label=paper.get("cluster_label"),
         cluster_size=paper.get("cluster_size"),
         cluster_overview=paper.get("cluster_overview"),
-        provenance=build_summary_provenance(generated.text, payload.get("evidence", [])),
+        provenance=provenance,
     ).to_dict()
 
 
-def _selection_metadata(paper, payload=None):
+def _selection_metadata(
+    paper: dict[str, Any], payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Retain section-aware diagnostics without changing legacy record fields."""
     if paper.get("evidence_strategy") != "section_aware" and not (payload or {}).get("evidence_strategy"):
         return {}
     return {"evidence_strategy": "section_aware",
@@ -423,7 +445,8 @@ def _selection_metadata(paper, payload=None):
             "extraction_diagnostics": paper.get("extraction_diagnostics", {})}
 
 
-def summarize_papers(papers):
+def summarize_papers(papers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Summarize independently so a paper failure cannot discard the batch."""
     summaries = []
 
     for paper in papers:
@@ -436,19 +459,6 @@ def summarize_papers(papers):
             except Exception as fallback_error:
                 logger.warning("Extractive fallback failed for %s: %s", paper["title"], fallback_error)
                 generated = _SummaryGeneration("Automatic summarization failed for this paper, so please review the original source directly.", "unavailable")
-            summaries.append(SummaryRecord(
-                **_selection_metadata(paper),
-                title=paper["title"],
-                url=paper["url"],
-                topic=paper.get("topic", "Other"),
-                tldr=generated.text,
-                generation_mode=generated.mode,
-                evidence_mode=paper.get("evidence_mode", "unknown"),
-                cluster_id=paper.get("cluster_id"),
-                cluster_label=paper.get("cluster_label"),
-                cluster_size=paper.get("cluster_size"),
-                cluster_overview=paper.get("cluster_overview"),
-                provenance=[],
-            ).to_dict())
+            summaries.append(_build_summary_record(paper, generated, provenance=[]))
 
     return summaries

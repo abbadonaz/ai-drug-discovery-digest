@@ -29,6 +29,7 @@ class PipelineSettings:
     max_featured_papers: int = 12
     max_brief_papers: int = 13
     process_all_when_no_new: bool = True
+    include_seen_papers: bool = False
 
 
 @dataclass(frozen=True)

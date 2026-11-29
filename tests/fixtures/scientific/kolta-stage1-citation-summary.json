@@ -1,0 +1,245 @@
+{
+  "fixture_kind": "offline_authored_summary_not_model_output",
+  "fixture_note": "New source-bound test statements authored for the Stage 1 packet; not a relabeled historical response. This is not a length-compliance benchmark.",
+  "source_pool_sha256": "bc56f200fb6befda254c5360131fdad07021c5a46684a4b3519ef489b2632973",
+  "title": "KolTa: A Physics-Informed Active Learning Framework for Formulation Discovery with Limited Data",
+  "url": "http://arxiv.org/abs/2611.06394v1",
+  "topic": "Formulation discovery",
+  "summary_format": "scientific_sections",
+  "generation_mode": "unknown",
+  "evidence_mode": "pdf_full_text",
+  "summary_evidence_mode": "pdf_full_text",
+  "scientific_support_status": "unverified",
+  "scientific_sections": {
+    "research_question": {
+      "text": "Discover the top 5% of formulations at a target temperature under a fixed query budget.",
+      "passage_ids": [
+        "Pe4c7609ef5abd5b99479"
+      ]
+    },
+    "methodology": {
+      "text": "KolTa combines component contributions, role-conditioned interactions and an anchored temperature response with soft physics constraints; PRC-UCB combines predicted utility, ensemble disagreement and a target-temperature physics residual.",
+      "passage_ids": [
+        "Pe4c7609ef5abd5b99479"
+      ]
+    },
+    "quantitative_findings": {
+      "text": "Mean full-budget AULC is 0.738 on Drug and 0.748 on ILThermo; GP-Greedy differences are not statistically significant (five of nine pairs; Holm-adjusted p=0.50 and p=0.18).",
+      "passage_ids": [
+        "P5bf056f56e75c18c4840"
+      ]
+    },
+    "validation": {
+      "text": "Formulations remain grouped in discovery and locked sets; locked sets evaluate final prediction error, while five-fold OOF predictions support model construction.",
+      "passage_ids": [
+        "P42d1998a75fe184fc27f",
+        "P1f388cf5f14c136c8029"
+      ]
+    },
+    "limitations": {
+      "text": "Soft physics constraints use five fixed temperatures; extrapolation beyond the training temperature range was not evaluated, and only temperature varies.",
+      "passage_ids": [
+        "P4846c85bf29e78e64243"
+      ]
+    },
+    "relevance": {
+      "text": "The evaluated formulation tasks include drug solubility, mixture viscosity and electrolyte conductivity.",
+      "passage_ids": [
+        "Pe4c7609ef5abd5b99479"
+      ]
+    }
+  },
+  "selected_evidence": [
+    {
+      "passage_id": "P5bf056f56e75c18c4840",
+      "paper_id": "http://arxiv.org/abs/2611.06394v1",
+      "source_type": "pdf",
+      "section_title": "V. RESULTS",
+      "section": "results",
+      "section_detection": "exact_heading",
+      "page_start": 6,
+      "page_end": 6,
+      "block_id": "p6-b29",
+      "start": 28662,
+      "end": 29335,
+      "text": "KolTa ranks first by mean full-budget AULC in (21) on Drug (0.738) and ILThermo (0.748) and second on NIST (0.444) and DiffMix (0.836) (Table II). Across paired com-parisons matched by task and seed, both paired tests support higher AULC than seven of the eight comparator strategies, with KolTa winning 75 of 78 paired comparisons against those seven strategies (80 of 87 overall), median gains of +0.031 to +0.265, and Holm-adjusted p ≤ 0.039 (Supplementary Table S6). Against GP-Greedy, KolTa achieves higher AULC in five of nine pairs, though the difference is not statistically significant (Holm-adjusted p = 0.50 for the sign test and p = 0.18 for the Wilcoxon test).",
+      "source_text": "KolTa ranks first by mean full-budget AULC in (21) on\nDrug (0.738) and ILThermo (0.748) and second on NIST\n(0.444) and DiffMix (0.836) (Table II). Across paired com-parisons matched by task and seed, both paired tests support\nhigher AULC than seven of the eight comparator strategies,\nwith KolTa winning 75 of 78 paired comparisons against those\nseven strategies (80 of 87 overall), median gains of +0.031\nto +0.265, and Holm-adjusted p ≤ 0.039 (Supplementary\nTable S6). Against GP-Greedy, KolTa achieves higher AULC\nin five of nine pairs, though the difference is not statistically\nsignificant (Holm-adjusted p = 0.50 for the sign test and\np = 0.18 for the Wilcoxon test).",
+      "table_id": null,
+      "extraction_status": "success",
+      "limitations": [
+        "table_cells_not_reconstructed",
+        "reading_order_is_heuristic",
+        "unmapped_font_glyphs"
+      ],
+      "support_status": "unverified",
+      "score": 11,
+      "selection_reasons": [
+        "section_prior:results",
+        "quantitative_metric",
+        "reported_outcome",
+        "negative_result",
+        "category_coverage"
+      ],
+      "evidence_id": "P5bf056f56e75c18c4840",
+      "scientific_roles": [
+        "evaluation",
+        "results",
+        "statistical_protocol"
+      ],
+      "role": "findings",
+      "summary_role": "result"
+    },
+    {
+      "passage_id": "P4846c85bf29e78e64243",
+      "paper_id": "http://arxiv.org/abs/2611.06394v1",
+      "source_type": "pdf",
+      "section_title": "V. RESULTS",
+      "section": "limitations",
+      "section_detection": "run_in_label",
+      "page_start": 8,
+      "page_end": 8,
+      "block_id": "p8-b26",
+      "start": 38916,
+      "end": 39439,
+      "text": "Limitations. First, the current physics loss applies soft con-straints at five fixed temperatures per task, and extrapolation beyond the training temperature range has not been evaluated. Incorporating physical relations directly into the temperature-response function is a possible direction for improving ex-trapolation. Second, the model treats temperature as its only varying condition; extending it to jointly varying temperature and pressure would require additional condition inputs and coupled physical constraints.",
+      "source_text": "Limitations. First, the current physics loss applies soft con-straints at five fixed temperatures per task, and extrapolation\nbeyond the training temperature range has not been evaluated.\nIncorporating physical relations directly into the temperature-response function is a possible direction for improving ex-trapolation. Second, the model treats temperature as its only\nvarying condition; extending it to jointly varying temperature\nand pressure would require additional condition inputs and\ncoupled physical constraints.",
+      "table_id": null,
+      "extraction_status": "success",
+      "limitations": [
+        "table_cells_not_reconstructed",
+        "reading_order_is_heuristic",
+        "unmapped_font_glyphs"
+      ],
+      "support_status": "unverified",
+      "score": 4.5,
+      "selection_reasons": [
+        "section_prior:limitations",
+        "protocol",
+        "caveat",
+        "category_coverage"
+      ],
+      "evidence_id": "P4846c85bf29e78e64243",
+      "scientific_roles": [
+        "limitations"
+      ],
+      "role": "problem",
+      "summary_role": "context"
+    },
+    {
+      "passage_id": "Pe4c7609ef5abd5b99479",
+      "paper_id": "http://arxiv.org/abs/2611.06394v1",
+      "source_type": "pdf",
+      "section_title": "Data",
+      "section": "abstract",
+      "section_detection": "run_in_label",
+      "page_start": 1,
+      "page_end": 1,
+      "block_id": "p1-b4",
+      "start": 635,
+      "end": 1526,
+      "text": "Abstract—Finding high-performing formulations is difficult when few have been measured and experimental budgets are limited. We propose KolTa, an active learning framework that selects batches to discover the top 5% of formulations at a target temperature under a fixed query budget. KolTa combines a three-stage predictor of component contributions, role-conditioned in-teractions, and anchored temperature response with task-specific soft physics constraints. Its Physics-Residual-Calibrated Upper Confidence Bound (PRC-UCB) acquisition rule combines pre-dicted utility, ensemble disagreement, and a target-temperature physics residual, with nonnegative exploration weights fitted to out-of-fold signed errors. We evaluate the framework on three measured tasks and one simulated task covering binary-mixture viscosity, drug solubility, ionic-liquid viscosity, and electrolyte conductivity.",
+      "source_text": "Abstract—Finding high-performing formulations is difficult\nwhen few have been measured and experimental budgets are\nlimited. We propose KolTa, an active learning framework that\nselects batches to discover the top 5% of formulations at a target\ntemperature under a fixed query budget. KolTa combines a three-stage predictor of component contributions, role-conditioned in-teractions, and anchored temperature response with task-specific\nsoft physics constraints. Its Physics-Residual-Calibrated Upper\nConfidence Bound (PRC-UCB) acquisition rule combines pre-dicted utility, ensemble disagreement, and a target-temperature\nphysics residual, with nonnegative exploration weights fitted to\nout-of-fold signed errors. We evaluate the framework on three\nmeasured tasks and one simulated task covering binary-mixture\nviscosity, drug solubility, ionic-liquid viscosity, and electrolyte\nconductivity.",
+      "table_id": null,
+      "extraction_status": "success",
+      "limitations": [
+        "table_cells_not_reconstructed",
+        "reading_order_is_heuristic",
+        "unmapped_font_glyphs"
+      ],
+      "support_status": "unverified",
+      "score": 3,
+      "selection_reasons": [
+        "section_prior:abstract",
+        "protocol",
+        "caveat",
+        "category_coverage",
+        "scientific_coverage:method_overview"
+      ],
+      "evidence_id": "Pe4c7609ef5abd5b99479",
+      "scientific_roles": [
+        "acquisition",
+        "method_overview",
+        "model_construction",
+        "objective",
+        "predictor"
+      ],
+      "role": "problem",
+      "summary_role": "overview"
+    },
+    {
+      "passage_id": "P42d1998a75fe184fc27f",
+      "paper_id": "http://arxiv.org/abs/2611.06394v1",
+      "source_type": "pdf",
+      "section_title": "IV. EXPERIMENTAL DESIGN",
+      "section": "experimental_setup",
+      "section_detection": "exact_heading",
+      "page_start": 5,
+      "page_end": 5,
+      "block_id": "p5-b16",
+      "start": 21443,
+      "end": 22307,
+      "text": "Formulations are assigned to a discovery pool P and a locked set without consulting property values. NIST, ILThermo, and DiffMix use an 80/20 split. Drug retains formulation assignments after drug-group filtering, resulting in 2,159 discovery and 524 locked formulations (Supplementary Section S2). The locked set serves only to evaluate final prediction error (Supplementary Section S4). All records of a formulation stay together. All predictive methods use the source simplified molecular-input line-entry system (SMILES) strings. For Drug, they also use the drug’s melting point and each solvent’s melting point and reference relative permittivity. NIST, ILThermo, and DiffMix use no such additional compo-nent properties. Targets y are base-10 logarithms of viscosity in cP, saturated solute mole fraction, or conductivity in S/cm. Initialization and queries.",
+      "source_text": "Formulations are assigned to a discovery pool P and\na locked set without consulting property values. NIST,\nILThermo, and DiffMix use an 80/20 split. Drug retains\nformulation assignments after drug-group filtering, resulting in\n2,159 discovery and 524 locked formulations (Supplementary\nSection S2). The locked set serves only to evaluate final\nprediction error (Supplementary Section S4). All records of\na formulation stay together. All predictive methods use the\nsource simplified molecular-input line-entry system (SMILES)\nstrings. For Drug, they also use the drug’s melting point and\neach solvent’s melting point and reference relative permittivity.\nNIST, ILThermo, and DiffMix use no such additional compo-nent properties. Targets y are base-10 logarithms of viscosity\nin cP, saturated solute mole fraction, or conductivity in S/cm.\nInitialization and queries.",
+      "table_id": null,
+      "extraction_status": "success",
+      "limitations": [
+        "table_cells_not_reconstructed",
+        "reading_order_is_heuristic",
+        "unmapped_font_glyphs"
+      ],
+      "support_status": "unverified",
+      "score": 6.0,
+      "selection_reasons": [
+        "section_prior:methods",
+        "validation_protocol",
+        "domain",
+        "category_coverage",
+        "scientific_coverage:benchmark_protocol"
+      ],
+      "evidence_id": "P42d1998a75fe184fc27f",
+      "scientific_roles": [
+        "benchmark_protocol",
+        "evaluation"
+      ],
+      "role": "method",
+      "summary_role": "approach"
+    },
+    {
+      "passage_id": "P1f388cf5f14c136c8029",
+      "paper_id": "http://arxiv.org/abs/2611.06394v1",
+      "source_type": "pdf",
+      "section_title": "IV. EXPERIMENTAL DESIGN",
+      "section": "experimental_setup",
+      "section_detection": "exact_heading",
+      "page_start": 5,
+      "page_end": 5,
+      "block_id": "p5-b13",
+      "start": 21063,
+      "end": 21391,
+      "text": "Out-of-fold errors. We split labeled formulations into five folds, keeping each formulation’s records together. Hyperpa-rameter selection and ensemble training on the other four folds give out-of-fold (OOF) predictions ˜µ(F ) and signals ˜u(F ) and ˜v(F ) from (14) at T ∗. The held-out labels then give the signed utility error",
+      "source_text": "Out-of-fold errors. We split labeled formulations into five\nfolds, keeping each formulation’s records together. Hyperpa-rameter selection and ensemble training on the other four folds\ngive out-of-fold (OOF) predictions ˜µ(F ) and signals ˜u(F ) and\n˜v(F ) from (14) at T ∗. The held-out labels then give the signed\nutility error",
+      "table_id": null,
+      "extraction_status": "success",
+      "limitations": [
+        "table_cells_not_reconstructed",
+        "reading_order_is_heuristic",
+        "unmapped_font_glyphs"
+      ],
+      "support_status": "unverified",
+      "score": 6.5,
+      "selection_reasons": [
+        "section_prior:methods",
+        "protocol",
+        "validation_protocol"
+      ],
+      "evidence_id": "P1f388cf5f14c136c8029",
+      "scientific_roles": [
+        "model_construction"
+      ],
+      "role": "method",
+      "summary_role": "approach"
+    }
+  ],
+  "provenance": [],
+  "tldr": "### Research question\nDiscover the top 5% of formulations at a target temperature under a fixed query budget.\n\n### Methodology\nKolTa combines component contributions, role-conditioned interactions and an anchored temperature response with soft physics constraints; PRC-UCB combines predicted utility, ensemble disagreement and a target-temperature physics residual.\n\n### Key quantitative findings\nMean full-budget AULC is 0.738 on Drug and 0.748 on ILThermo; GP-Greedy differences are not statistically significant (five of nine pairs; Holm-adjusted p=0.50 and p=0.18).\n\n### Validation and reliability\nFormulations remain grouped in discovery and locked sets; locked sets evaluate final prediction error, while five-fold OOF predictions support model construction.\n\n### Limitations\nSoft physics constraints use five fixed temperatures; extrapolation beyond the training temperature range was not evaluated, and only temperature varies.\n\n### Relevance to computational drug discovery\nThe evaluated formulation tasks include drug solubility, mixture viscosity and electrolyte conductivity."
+}

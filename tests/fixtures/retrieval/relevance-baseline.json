@@ -1,0 +1,557 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+  "archived_blob_sha256": "bb1a8b267920922052c1dbd9fcecf75ae77bd1460c1195cb562590d640e1b9e5",
+  "annotation_status": "Corrected provisional analyst labels, revision 2, frozen before the final replay; awaiting independent human review.",
+  "scope": "Computational drug discovery and molecular/biomolecular ML or affinity modeling. Materials-only ML and patient-level ML are borderline; pure non-ML materials simulation and unrelated experimental/bibliometric work are irrelevant under this declared scope.",
+  "binary_metrics": "Relevant and irrelevant cases only; borderline cases are excluded and reported separately. Archived content is evaluated without recency gating to separate scientific selection from historical date eligibility.",
+  "cases": [
+    {
+      "id": "arch-02",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "activity_prediction",
+      "rationale": "Antimicrobial peptide activity modeling and pathogen-specific virtual screening directly prioritize therapeutic candidates.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 2,
+        "record_sha256": "9ee846e7742a261df13bea544b67ffe20d6a7cba0e7a76cd5f1c781deb329480"
+      },
+      "paper": {
+        "title": "PathoMIC: A Benchmark for Cross-Species Antimicrobial Peptide Activity Prediction",
+        "abstract": "With activity against multidrug-resistant pathogens and mechanisms distinct from conventional antibiotics, antimicrobial peptides (AMPs) offer a promising approach to combating antibiotic-resistant infections. However, their potency varies substantially across pathogen species, making accurate prediction of the minimum inhibitory concentration (MIC) for specific peptide-pathogen pairs essential for prioritizing candidates before costly experimental validation. Existing predictors are trained mainly on a few well-represented pathogens and rarely exploit biological relationships across species, limiting their generalization to low-resource and unseen pathogens. We introduce PathoMIC, the largest and most pathogen-diverse unified dataset for quantitative antimicrobial peptide activity prediction, containing 74,751 experimentally reported MIC measurements across 424 pathogen species. PathoMIC integrates peptide sequences, standardized MIC values, pathogen descriptions, and taxonomic relationships to facilitate knowledge transfer across related species. We establish few-shot and zero-shot cross-species evaluation protocols and develop a knowledge-enhanced framework that leverages pathogen descriptions and taxonomy. The framework yields substantial improvements for low-resource species with limited supervision, while gains for entirely unseen species remain modest, highlighting the difficulty of zero-shot cross-species MIC prediction. PathoMIC provides a standardized foundation for cross-species activity modeling and pathogen-specific virtual screening. Code is available at https://anonymous.4open.science/r/PathoMIC-546D/.",
+        "url": "http://arxiv.org/abs/2608.26228v1",
+        "source": "arxiv",
+        "authors": [
+          "Yeqing Lu",
+          "Xiaoyan Zhao",
+          "Fuli Feng"
+        ],
+        "published": "2026-08-26T16:25:57+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.26228v1"
+      }
+    },
+    {
+      "id": "arch-08",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "molecular_representation",
+      "rationale": "Molecular ML embeddings explicitly support property prediction, virtual screening and drug discovery.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 8,
+        "record_sha256": "40eb5a7c85b5ef4635289bd6c0dc75c92230b072001b521005e1ddfef6622d62"
+      },
+      "paper": {
+        "title": "MolEmb: Multimodal Large Language Models Can Be Strong Molecular Embedding Models",
+        "abstract": "Molecular embedding models can serve as foundational infrastructure for computational chemistry and drug discovery, where reusable vector representations support property prediction, virtual screening, and retrieval. Most molecular encoders are specialist models built around a single molecular view, producing unconditional vectors with no language interface for varying the representation. We ask whether multimodal large language models (MLLMs), which natively process images, text, and symbolic inputs, can instead serve as \\emph{general molecular embedding models} that produce embeddings conditioned on both a molecular profile and a natural-language semantic context. We introduce \\textbf{MolEmb}, a lightweight framework that adapts MLLMs by aligning molecular profiles with textual descriptions in a shared embedding space using a bidirectional contrastive objective. The resulting embedding model is competitive on molecular property prediction and supports cross-modal molecule--text retrieval in the same space. We further introduce \\textbf{MolCAR}, a diagnostic benchmark for context-aware retrieval, and find that context-aware molecular embedding is primarily a data property of the supervision. These results suggest that MLLMs are not merely chemistry assistants or generators, but a viable and extensible route to general molecular embedding models.",
+        "url": "http://arxiv.org/abs/2608.23646v1",
+        "source": "arxiv",
+        "authors": [
+          "Xinjian Zhao",
+          "Xiangru Jian",
+          "Yaoyao Xu",
+          "Xiaozhuang Song",
+          "Wei Pang",
+          "Lei Bai",
+          "Tianshu Yu"
+        ],
+        "published": "2026-08-24T09:21:04+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.23646v1"
+      }
+    },
+    {
+      "id": "arch-11",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "molecular_representation",
+      "rationale": "Molecular representations incorporate binding affinity and ADMET data for drug discovery.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 11,
+        "record_sha256": "84d42225a1b1f533f74e05a2df2b6aa1236d8890ce472c762c9609587cdb2d6a"
+      },
+      "paper": {
+        "title": "Mol-JEPA: A multimodal Joint Embedding Predictive Architecture for Molecules",
+        "abstract": "Despite recent advances in molecular foundation models, several limitations remain, such as chemically invalid augmentations, modality collapse, and incomplete representation of biochemical environments. To address these challenges, we present \\textbf{Mol-JEPA}, a scalable framework for learning molecular world models. Rather than relying on suboptimal molecular perturbations, our model uses modality masking to exploit information from molecular structures, cellular phenotypes, binding affinities, ADMET profiles, quantum chemistry simulations and other drug discovery data. Across various benchmarks, we show that the representations learned by Mol-JEPA deliver strong performance, demonstrating the value of incorporating biochemical context through latent space prediction.",
+        "url": "http://arxiv.org/abs/2608.22642v2",
+        "source": "arxiv",
+        "authors": [
+          "Florian Rottach",
+          "Sebastian Schieferdecker",
+          "William Rudman",
+          "Randall Balestriero",
+          "Carsten Eickhoff"
+        ],
+        "published": "2026-08-23T22:55:38+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.22642v2"
+      }
+    },
+    {
+      "id": "arch-15",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "molecular_modeling",
+      "rationale": "Machine-learned quantum-derived potentials model hydrated proteins; included under biomolecular modeling methods.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 15,
+        "record_sha256": "44bdfe209be14cc17869cb9e6eb68acfcd07038dcc02989b620788a253f23f6d"
+      },
+      "paper": {
+        "title": "DeepField: Condensed-Phase Quantum Learning for All-Atom Protein Dynamics in Explicit Water",
+        "abstract": "Machine-learned interatomic potentials (MLIPs) are beginning to make quantum-derived biomolecular dynamics practical, but a central mismatch remains between the scale of quantum reference data and the scale of the target simulation: reference calculations are commonly performed on isolated molecules or local fragments, whereas protein function emerges in a heterogeneous condensed-phase protein-water environment. Here we present DeepField, an environment-matched MLIP that uses energies and atomic forces reconstructed for complete hydrated biomolecular configurations as the supervised learning targets. The labels are generated at the CF22D/aug-cc-pVDZ level using electrostatically embedded generalized molecular fractionation with conjugate caps (EE-GMFCC), enabling system-level quantum supervision for configurations beyond the practical reach of conventional full-system electronic-structure calculations. The resulting data set contains 64,605 configurations spanning bulk water, hydrated amino acids, solvated peptides, proteins, ions, and protein-water interfaces, with system sizes up to 2,423 atoms. DeepField combines an equivariant manybody representation with latent Ewald summation so that protein, water, ions, and their mutual interactions are described by one potential. In a controlled comparison using identical training data, the long-range model narrows energy and force residuals for unseen solvated proteins and preserves the distance dependence of polar interactions beyond the local cutoff, while retaining computational throughput comparable to MACELES-OFF. DeepField reproduces key structural and vibrational features of liquid water and supports all-atom trajectories of explicitly solvated proteins containing up to approximately 36,000 atoms. For ubiquitin, the simulated ensemble reproduces experimental backbone scalar couplings and residue-dependent N-H orientational fluctuations within the sampled window. Together, these results establish quantum fragmentation as a route to system-level training targets for condensed-phase biomolecular MLIPs and enable unified quantum-derived dynamics of proteins in explicit water.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007896/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-26T00:00:00"
+      }
+    },
+    {
+      "id": "arch-25",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "active_learning",
+      "rationale": "Active learning prioritizes compounds for protein-target docking and virtual screening.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 25,
+        "record_sha256": "374cd244365fb242fda6a9da800a54508523cca3545bad45683cbc2f84a923b6"
+      },
+      "paper": {
+        "title": "Docking-Score Landscapes Shape Active-Learning Performance across Vina, Glide, and SILCS",
+        "abstract": "The rapid expansion of large chemical libraries has created a need for virtual screening workflows that are both efficient and accurate. Active learning (AL) offers a scalable strategy by iteratively training surrogate models to prioritize promising compounds and reduce the number of required docking calculations. However, direct benchmarking of active-learning protocols across docking engines remains limited. In this study, we ask whether docking scores generated by different docking engines affect AL performance and what factors underlie these differences. To do so, we compare four active-learning virtual screening workflows, Vina-MolPAL, Glide-MolPAL, SILCS-MolPAL, and Schr\u00f6dinger\u2019s active-learning Glide, across multiple protein targets and library sizes. Performance was assessed by recovery of top-scoring molecules according to each workflow\u2019s respective docking engine, score-prediction accuracy, chemical diversity, and computational cost. Vina-MolPAL achieved the highest top-1% recovery at a 1% batch size, whereas SILCS-MolPAL achieved comparable recovery at a larger batch size. Latent-embedding analyses suggest that the docking-score landscape strongly influences active-learning performance. In addition, combining active learning with SILCS provides a computationally efficient, membrane-aware approach for screening compounds at transmembrane binding sites.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv-2025-3t356/v2",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-27T00:00:00"
+      }
+    },
+    {
+      "id": "arch-28",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "structure_based_ml",
+      "rationale": "A graph transformer prioritizes protein binders after docking for hit finding.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 28,
+        "record_sha256": "a6e77c3a8b07858ec5fa3714907df420ec597def6ac173d8eb6314d6a8233668"
+      },
+      "paper": {
+        "title": "Hit-Triage Pretrained Transformer (Hit-TPT), an Interaction-Agnostic Graph-Transformer for Post-docking Enrichment",
+        "abstract": "Computational docking-based virtual screening is widely used to identify hit compounds in earlystage drug discovery. However, current docking methods still suffer from high false-positive rates, often resulting in no hits identified in campaigns against novel targets. For instance, in the first several CACHE challenges, the hit rate was consistently below 1%. This underscores the need for more selective and reliable triage methods. Here we present the Hit-Triage Pretrained Transformer (Hit-TPT), a graph neural network operating on protein-ligand interaction graphs to recognize true protein binders from decoys. Rooted in molecular recognition, Hit-TPT treats molecular complexes as 3D physical entities. It utilizes an interaction-agnostic graph transformer architecture combined with physics-informed atom features to reflect underlying chemical relationships while employing a novel 3D-positional encodings to represents the geometric context of each atom. The model was developed and evaluated using the DUD-E dataset, which comprises 102 targets with known actives and property matched decoys. To ensure rigorous validation, the model was trained on 77 targets and evaluated on a strictly held out test set of the remaining 25 targets. Hit-TPT achieved a mean Enrichment Factor in the top 1% of best-ranked ligands (EF1%) of 42 across these 25 test targets, substantially outperforming benchmarked conventional and ML-based methods. Crucially, we demonstrated that this high performance is not a dataset related artifact. Many previous machine learning models inadvertently function as ligand-only classifiers because training datasets rarely feature the same ligand across multiple targets with varying affinities. To prove Hit-TPT overcomes this limitation and learns genuine intermolecular interaction patterns rather than memorizing ligand scaffolds, we conducted a cross-target prediction analysis. This showed that Hit-TPT assigns high binding-probability scores to an active ligand exclusively when evaluated against its native target, confirming that the network successfully avoids ligand bias. Our results demonstrate that this physics-oriented architecture can markedly reduce false positives in virtual screening, offering a practical and generalizable approach to improve hit-finding efficiency by prioritizing compounds with genuine, target specific activity.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007932/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-26T00:00:00"
+      }
+    },
+    {
+      "id": "arch-30",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "property_prediction",
+      "rationale": "Molecular fingerprints and XGBoost predict ionizable-lipid transfection potency with chemical generalization checks.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 30,
+        "record_sha256": "0e911a702ebdc11d074de1ecaa3a35a0d9d0211c11cef30cbb92b3166012d92c"
+      },
+      "paper": {
+        "title": "XGBoost Prediction of Ionizable Lipid Transfection Potency with Chemistry-Aware Validation",
+        "abstract": "Ionizable lipids play key determinant role for the mRNA delivery performance of lipid nanoparticles (LNP), yet structure-activity relationships (SAR) for this compound class remain difficult to generalize across chemically diverse head groups and tail architectures. We used the publicly available AGILE ionizable lipid library, 1200 lipids synthesized by three-component Ugi reaction chemistry and formulated into LNPs carrying firefly luciferase reporter mRNA, to build an interpretable quantitative structure-transfection model based on extended-connectivity fingerprints (ECFP4), four physiochemical descriptors, and gradient-boosted trees (XGBoost). Because random data splitting inflates apparent predictive performance for structurally similar compound libraries, we designed a distance-buffered leave-one-cluster-out (LOCO) validation protocol that excludes any training compound within a Tanimoto distance of 0.1 from a held-out cluster, verified to eliminate chemical neighbor leakage. Under random five-fold cross validation, the model explained 48.9% of transfection variance (pooled R2 = 0.489, RMSE = 2.31), while under the buffered LOCO protocol measuring extrapolation to structurally novel chemotypes, pooled R2 fell to 0.354 (RMSE = 2.64, n = 938 of 1200 compound covered). This gap is real but moderate, and narrower than a naive per-cluster averaging of the same predictions would suggest. SHAP analysis, aggregated across all 50 LOCO folds to assess both stability and direction identified a head-group-ring-dependent instead of amine-presence-dependent structure-activity relationship: a piperazine head group was the single most stable determinant of predicted transfection potency and was consistently associated with reduced potency, while a cis-alkene tail motif showed a direction dependent on its position along the acyl tail, confirmed at both the individual-fold and pooled-split level. Calculated logP showed a moderate, mostly consistent, positive association with predicted potency. Molecular weight contributed comparable magnitude but a directionally inconsistent, collinearity confounded signal. This substructure-level finding converges independently with the original AGILE study, which used a mechanistically unrelated approach (integrated gradients on a graph neural network fit to Mordred descriptors) and identified a tertiary-amine descriptor (SssNH) as similarly influential for the same HeLa cell endpoint. We also integrate a nearest-neighbor applicability domain check into the prediction workflow so that candidate lipids structurally distant from the training library are flagged. We discuss the scope limitations of the underlying dataset, in particular its dependence on a single reporter mRNA and a single cell line, and position chemistry-aware generalization testing as a validation practice that should accompany in vitro confirmation of computationally prioritized ionizable lipid.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007788/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-24T00:00:00"
+      }
+    },
+    {
+      "id": "arch-49",
+      "kind": "archived_record",
+      "label": "relevant",
+      "category": "molecular_modeling",
+      "rationale": "Relative binding free-energy error analysis is a directly relevant molecular affinity modeling method; AI is not required for this category.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 49,
+        "record_sha256": "45639316858d4ff24c549c7b582a8ed5cb6dd820f8eebb1745dfb529e8d5d85e"
+      },
+      "paper": {
+        "title": "What Cycle Closure Can and Cannot See in a Relative Binding Free Energy Network",
+        "abstract": "Cycle closure is the standard consistency check on a perturbation network, and what such a check can see is fixed by the gradient\u2013cycle decomposition of edge flows (HodgeRank): the cycle part of a network\u2019s error is auditable and biases nothing, while the gradient part biases the affinities and is invisible to any statistic computed from the network\u2019s own values, at any magnitude. Both parts are measured here on 1145 real binding edges. The auditable subspace spans a third of the error space and, in the variance-weighted metric the closure statistic uses, carries under one per cent of the error against experiment. Experimental and annotation error is per-ligand, so it falls in the invisible part by construction and can only have made that share smaller: the measurement is a floor, and it survives correction: in the metric the closure statistic uses on every system measured, at one cell as a tie, and in an isotropic reading on every system of the wider grounded set, failing only on the two weakest of the four the test itself selected. The test built on it behaves as the bound predicts, and its flag set is not stable: the per-edge residuals and the ranking of systems reproduce across independent repeats, and the list of flagged systems does not. Fitting closure against the precisions the estimator already reports gives that test its stated null; it ties the standard fixed 1.0 kcal/mol cutoff, and on every replicate the set of systems it flags lies inside the set that cutoff flags. It flags nothing once the reported errors are widened by half, enough to cover the pose and preparation variance the protocol repeats hold fixed, and it names no removal that recovers accuracy against experiment. Resolving the gradient part needs measurements from outside the network, at worst one per unresolved dimension.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007931/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-26T00:00:00"
+      }
+    },
+    {
+      "id": "arch-04",
+      "kind": "archived_record",
+      "label": "irrelevant",
+      "category": "general_software",
+      "rationale": "General agent-harness engineering; no molecular or therapeutic discovery application is established in the archived abstract.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 4,
+        "record_sha256": "7b458a5c9f04dc2e2cf9d41492d817e3cbf8e68df531cbfd12fb3c2d117f3f3b"
+      },
+      "paper": {
+        "title": "JIT-Agent: Scaling Harness Intelligence via Just-in-Time Harness Evolution",
+        "abstract": "Agent capability is not determined by the model alone. The agent harness, encompassing memory management, planning strategy, action protocol, and tool/skill orchestration, can dominate the contribution of the underlying foundation model. Yet harness design remains manual, task-specific, and fundamentally unscalable. We present JIT-Agent, a harness intelligence model trained to synthesize task-adaptive agent harnesses on the fly for arbitrary off-the-shelf agentic LLMs. We formalize the agent harness as a composable, machine-generatable artifact governed by a fixed four-module protocol, and train JIT-Agent to customize harnesses for a given task at hand, repair harnesses for stable and reliable execution, and self-evolve by distilling performance signals from an expanding archive of prior harness configurations. Equipped with JIT-Agent as a harness helper, DeepSeek-V4-Flash surpasses GPT-5.6 on DeepSearchQA (+9.1) and OdysseyBench (+4.3), while the already strong GLM-5.2 gains up to +20.2 points. Across controlled evaluations, JIT-Agent-generated harnesses are performance-competitive with mature agent runtimes such as OpenCode and Claude Code and consistently improve multi-scale model families of DeepSeek V4, Mimo-V2.5, and Qwen3.6. To our knowledge, JIT-Agent is the first model purpose-built for just-in-time harness generation, establishing harness intelligence as a trainable, transferable, and compounding dimension of agent capability orthogonal to model scaling.",
+        "url": "http://arxiv.org/abs/2608.25593v1",
+        "source": "arxiv",
+        "authors": [
+          "Guibin Zhang",
+          "Leo Lu",
+          "Fangzhou Xie",
+          "Kang Zhu",
+          "Junhao Wang",
+          "Zhifei Xie",
+          "Zhaochen Yu",
+          "Zihang Liu",
+          "Zhongxiang Sun",
+          "Qiankun Li",
+          "Yue Liao",
+          "Heng Chang",
+          "Xiaobin Hu",
+          "Qibing Ren",
+          "Wangchunshu Zhou",
+          "Shuicheng Yan"
+        ],
+        "published": "2026-08-26T10:05:33+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.25593v1"
+      }
+    },
+    {
+      "id": "arch-13",
+      "kind": "archived_record",
+      "label": "borderline",
+      "category": "experimental_screening_with_docking",
+      "rationale": "The full abstract explicitly includes virtual screening by molecular docking and experimental binding validation. It is a wet-laboratory-led screening application without a new AI method; relevance depends on whether that broader computational-discovery use is in scope. Exclude from binary metrics pending human scope review.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 13,
+        "record_sha256": "5b198ce21de9057b2e2d13ef7134b4fca581b939b91e43a73b668aa488d4058e"
+      },
+      "paper": {
+        "title": "Real-time NMR analysis of glutamine metabolism for screening anti-cancer agents in living cells.",
+        "abstract": "Metabolic reprogramming is a substantial obstacle for anticancer drug screening, as targeted therapeutics often lose efficiency due to the dynamic adaption of cancer cells. Glutamine metabolism in cancer profoundly impacts tumor initiation, progression and metastasis. The existing agents are compromised by resistance and off-target toxicity. In this study, a real-time NMR tracking method for intracellular glutamine metabolic flux was established. This method enables comprehensive profiling of nitrogen metabolism and serves as a valuable tool for characterizing specific cancer metabolic phenotypes and screening drugs against targeted cancer cells. Applying this approach to traditional Chinese medicine (TCM) discovery, we identified Astragalus membranaceus as a potent regulator of glutamine metabolism. Through virtual screening via molecular docking, 12 potential compounds from Astragalus membranaceus were initially flagged as candidate binders toward the allosteric pocket of glutaminase 1 (GLS1). Crucially, subsequent in vitro recombinant human GLS1 enzyme activity assays successfully ruled out computational false positives and demonstrated that Compound 2 (quercetin) acts as the exclusive, direct enzymatic inhibitor among the tested monomers, capable of effectively suppressing GLS1 activity. Overall, this work provides a robust platform for real-time metabolic profiling of glutamine metabolism and drug screening at the living cell level, and offers new insights into the mechanisms of TCMs in anticancer therapy.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42518517/",
+        "source": "pubmed",
+        "authors": [],
+        "published": "2027-02-01T00:00:00+00:00"
+      }
+    },
+    {
+      "id": "arch-14",
+      "kind": "archived_record",
+      "label": "irrelevant",
+      "category": "materials_simulation",
+      "rationale": "Conducting-polymer transport morphology and graph analysis; no drug context or learned molecular prediction is established.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 14,
+        "record_sha256": "805df94c0d3819468e4dbe16a32e4d5decea683df04a3780a83a77d0ee52126b"
+      },
+      "paper": {
+        "title": "Graph-Theoretical Analysis of Electrochemical Swelling in Conducting Polymers",
+        "abstract": "Understanding how electrochemical swelling reorganizes the morphology of conducting polymers is one of the central challenges in organic mixed ionic\u2013electronic conductors because this process ultimately governs charge transport and device performance. Although molecular dynamics (MD) simulations provide detailed structural information, they do not directly quantify how swelling modifies the connectivity and topology of transport networks. Graph theory offers a natural framework for this purpose, yet a fundamental methodological question has remained unanswered: how should polymer morphology be represented as a graph so that graph-theoretical (GT) descriptors faithfully capture the underlying physics? Here, we address this question by performing a systematic GT analysis of an n-type conducting polymer poly(benzimidazobenzophenanthroline) (BBL) during electrochemical reduction. Physics-informed graphs are constructed from atomistic MD simulations at four levels of coarse-graining: atoms, aromatic rings, naphthalenic transport units (A-site), and entire polymer chains. The resulting graphs are analyzed using six representative GT metrics comprising three local (Average Degree, Degree Assortativity, Average Clustering Coefficient) and three global (Average Closeness Centrality, Average Betweenness Centrality, and Global Efficiency) descriptors. We show that electrochemical swelling transforms BBL from a compact transport network into a swollen porous heterogeneous gel with reduced long-range connectivity and increasingly important transport bottlenecks. More importantly, we demonstrate that the same GT metrics can describe fundamentally different structural features depending on the level of coarse-graining. The atomistic, ring, and A-site representations respectively probe swelling and pore formation, \u03c0\u2013\u03c0 contact organization, and mesoscale aromatic linkages. These findings establish graph theory as a powerful complement to conventional MD analysis and provide a general methodological framework for interpreting transport-relevant morphology in conducting polymers and other disordered soft materials.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007813/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-25T00:00:00"
+      }
+    },
+    {
+      "id": "arch-20",
+      "kind": "archived_record",
+      "label": "irrelevant",
+      "category": "materials_simulation",
+      "rationale": "MOF crystallization dynamics without a drug-discovery or ML prediction application.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 20,
+        "record_sha256": "cccfbe1fd9487c397e995b782e9b407c0663d7f21aa617701ff4cacc8b71af66"
+      },
+      "paper": {
+        "title": "Orientational Order of Linkers Controls ZIF-8 Crystallization",
+        "abstract": "Zeolitic imidazolate framework-8 (ZIF-8) crystallizes through an amorphous intermediate, but the molecular events that triggers nucleation within this disordered phase have remained elusive. Here we introduce a dynamic-binding, implicit-solvent force field for the ionic building units of ZIF-8 that enables unbiased microsecond-scale molecular dynamics of the full crystallization pathway \u2014 from solvated monomers to a 10 nm ZIF-8 nanocrystal. Our simulations reproduce the experimentally observed multistep pathway: monomers and oligomers phase-separate into a solute-rich amorphous network with liquid-like dynamics, lower density, and predominantly three-coordinated Zn. Whereas crystalline ZIF-8 is defined by sterically constrained, near-tetrahedral Zn(mIm) 4 nodes, the amorphous network sustains a broad distribution of coordination environments and linker orientations. Nucleation occurs within this disordered phase through collective rearrangements that anneal misconfigured Zn(mIm) 4 nodes and couple linker rotational fluctuations to topological reorganization, locking in the four-connected framework. Crystal growth proceeds by the same defect-annealing mechanism. These results identify linker configurational dynamics as key for ZIF-8 nucleation, and provide a molecular foundation for understanding multistep MOF crystallization.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15001126/v2",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-24T00:00:00"
+      }
+    },
+    {
+      "id": "arch-47",
+      "kind": "archived_record",
+      "label": "irrelevant",
+      "category": "bibliometrics",
+      "rationale": "Bibliometric perspective about synthesis publication trends; not computational molecular design despite that phrase occurring.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 47,
+        "record_sha256": "241924fc30a4a63c74f53c89d246ac85bb67810962ceedb4336329e5619d3580"
+      },
+      "paper": {
+        "title": "Total Synthesis: Backbone of Organic Chemistry, a Discipline in Decline?",
+        "abstract": "Total synthesis has long been regarded as the intellectual backbone of organic chemistry, driving reaction discovery, stereoselective methodology, and molecular design. Yet its place within the contemporary discipline is actively debated, largely on the basis of editorial opinion rather than evidence. In this Perspective we bring quantitative data to that debate. We examined the annual share of articles carrying the phrase \u201ctotal synthesis\u201d in their titles across four leading journals\u2014Angewandte Chemie International Edition, Journal of Organic Chemistry, Organic Letters, and Tetrahedron Letters\u2014from 1959 to 2025. The share rose through the late twentieth century to a peak of about 4.79% in 2009, then fell to 1.85% by 2025, a relative decline of roughly 61%. Structural-break analysis places a consistent inflection near 2020, and an AIC-selected ARIMA(0,1,0) model with drift projects continued decline to about 1.40% by 2030. Crucially, the fall is relative rather than absolute: the annual number of total syntheses has held broadly steady while overall journal output has expanded dramatically. We argue that total synthesis is not disappearing but being diluted and redefined, and we outline how researchers, editors, and funding agencies might sustain it as a driver of innovation.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007939/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-27T00:00:00"
+      }
+    },
+    {
+      "id": "arch-05",
+      "kind": "archived_record",
+      "label": "borderline",
+      "category": "clinical_ml_transfer",
+      "rationale": "Patient-level oncology foundation model with drug-development claims; transfer to molecular candidate discovery is a scope decision.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 5,
+        "record_sha256": "49a6f195b447b72eebf5c9f3e64a8af695a05aab223f2cc2731347c8c3883665"
+      },
+      "paper": {
+        "title": "A Multimodal Foundation Model for Longitudinal Patient Representation and Scalable Insight Generation in Oncology",
+        "abstract": "Precision oncology necessitates a longitudinal model of patient state that captures cancer evolution and treatment over time, integrating multimodal observations. We introduce the oFM, a foundation model developed on a real-world oncology cohort of 1.67 million cancer patients that integrates clinical trajectories with DNA, RNA, and H&E pathology. Patient-level partitions were reserved for training, validation, and testing, with over one million patients used for training. The oFM encodes daily clinical and molecular episodes and, along with pathology images, integrates them over time to produce a patient state embedding. We evaluate frozen oFM embeddings against expert-curated clinical and molecular baseline features. In prognostic benchmarks, the oFM improved AUC for treatment response, progression-free survival, and overall survival (0.774 vs. 0.563 for overall survival). Across 11 comparative-treatment cohorts, the oFM embeddings achieved a three-fold higher pooled and scale-normalized treatment-benefit AUTOC than baseline features with improved benefit ranking in 9 of 11 cohorts, and provided stronger prognostic discrimination within both treatment arms. We also evaluated a mechanism discovery framework that interprets downstream models built on oFM embeddings by linking their predicted outcomes to clinically and biologically grounded mechanisms through an evidence-grounded temporal graph, enabling evaluation in clinical and drug-development applications.",
+        "url": "http://arxiv.org/abs/2608.24688v1",
+        "source": "arxiv",
+        "authors": [
+          "Eugene Vorontsov",
+          "Yi Kan Wang",
+          "Alican Bozkurt",
+          "Adam Casson",
+          "Ludmila Tydlitatova",
+          "Michal Zelechowski",
+          "Ezra E. W. Cohen",
+          "Jyoti D. Patel",
+          "Max Banaszak",
+          "Caitlin McWilliams",
+          "Shane Colley",
+          "Kate Sasser",
+          "Ryan Fukushima",
+          "Eric Lefkofsky",
+          "Razik Yousfi",
+          "Siqi Liu"
+        ],
+        "published": "2026-08-25T15:17:12+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.24688v1"
+      }
+    },
+    {
+      "id": "arch-06",
+      "kind": "archived_record",
+      "label": "borderline",
+      "category": "molecular_ml_transfer",
+      "rationale": "Relative-property ML for energetic materials may transfer, but drug discovery is not demonstrated.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 6,
+        "record_sha256": "d2f5c8f5a56c2ca308d8c076927ae247ab2a23e5ab1dd7233b5b105728a55235"
+      },
+      "paper": {
+        "title": "Differential Learning for Robust Prediction of Thermal Stability with Application to Energetic Materials",
+        "abstract": "Predicting thermal stability during handling and storage is essential for the design of safe and reliable energetic materials. However, experimental measurements vary significantly across laboratories due to differences in protocols and analysis methods, making it difficult to train reliable predictive models. We address this challenge through differential learning. Rather than predicting absolute decomposition temperatures, we instead train message passing neural networks to predict relative differences between pairs of molecules. This approach reduces sensitivity to systematic experimental errors and achieves >85% accuracy in ranking compounds by thermal stability, outperforming conventional regression methods on the same heterogeneous dataset. To understand what drives these predictions, we compare neural network models with interpretable alternatives built from descriptors derived from ab initio calculations and cheminformatics software. This analysis identifies bond dissociation enthalpy as a key determinant of thermal stability rankings, providing further insight into the complex chemistry of thermal decomposition. The differential learning framework generalizes across model architectures, from graph neural networks to classical descriptor-based approaches. Our results demonstrate that learning relative properties rather than absolute values offers a practical solution for modeling noisy experimental data, with direct applications in materials design where thermal stability predictions inform safety protocols.",
+        "url": "http://arxiv.org/abs/2608.23874v1",
+        "source": "arxiv",
+        "authors": [
+          "Megan C. Davis",
+          "R. Seaton Ullberg",
+          "Jeremy N. Schroeder",
+          "Andrew H. Salij",
+          "Marc J. Cawkwell",
+          "Christopher J. Snyder",
+          "Ivana Matanovic",
+          "Wilton J. M. Kort-Kamp"
+        ],
+        "published": "2026-08-24T22:28:56+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.23874v1"
+      }
+    },
+    {
+      "id": "arch-35",
+      "kind": "archived_record",
+      "label": "borderline",
+      "category": "molecular_modeling_transfer",
+      "rationale": "Learned interatomic potentials for lithium transport are transferable modeling methods, with an energy-materials target.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 35,
+        "record_sha256": "b45242fb206703299ccec8b9d1a11975634887ae552c804261a5ee632897ea41"
+      },
+      "paper": {
+        "title": "Insights into Lithium Diffusion in Crystalline and Amorphous Solid Electrolytes with Machine Learning Interatomic Potentials",
+        "abstract": "Amorphization is a widely used approach to tune the ionic conductivity in solid electrolytes, but its effect in different anion chemistries remains poorly understood. In this work, we employ molecular dynamics (MD) simulations with machine learning interatomic potentials (MLIPs) to quantify the effects of amorphization on Li-ion transport in lithium solid electrolytes from three anion chemistries: Li3YCl6 (LYC), Li0.33La0.56TiO3 (LLTO) and Li7P3S11 (LPS). With amorphization, it is observed that the ionic conductivity increases for LYC, decreases for LLTO and remains relatively unchanged for LPS, in agreement with previous experiments. Coordination analysis at 300K reveals that these ionic conductivity changes can be correlated with amorphization-induced changes in Li-anion coordination environments; decreases in coordination increase ionic conductivity and vice versa. These different responses show that the effect of amorphization on Li-ion diffusion behavior is not universal and is governed by specific anion coordination motifs.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007863/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-25T00:00:00"
+      }
+    },
+    {
+      "id": "arch-48",
+      "kind": "archived_record",
+      "label": "borderline",
+      "category": "active_learning_transfer",
+      "rationale": "Closed-loop Bayesian optimization for battery electrolytes may transfer to molecular experiments but targets batteries.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 48,
+        "record_sha256": "5b8ffcbb211445c33005cef598917f2f07db48730403bde59fdd0dc6c6c006e1"
+      },
+      "paper": {
+        "title": "A modular and low-cost self-driving lab platform for battery electrolyte optimization",
+        "abstract": "Electrolytes critically influence the performance, safety, and operational window of zinc-ion batteries (ZIBs). Here, we report a modular, low-cost (EUR4,000) self-driving laboratory (SDL) platform designed for the autonomous, high-throughput screening and optimization of multi-component aqueous zinc electrolytes (ZnSO 4 , ethylene glycol, DMSO, and H 2 O). Integrated with Atinary\u2019s cloud-based SDLabs\u2122 platform and driven by its Falcon Bayesian Optimization (BO) algorithm, the closed-loop workflow navigates a high-dimensional design space without manual intervention. The system targets multi-objectives simultaneously: maximizing ionic conductivity across subzero to elevated temperatures (\u221220 \u25e6 C to 40 \u25e6 C) while maximizing the room-temperature electrochemical stability window (ESW). Within 48 autonomous iterations, the platform revealed fundamental design trade-offs: DMSO expands the ESW at the expense of ionic conductivity, whereas ZnSO 4 drives ion transport while narrowing the stability window. Operating under complete software-hardware orchestration, this accessible platform demonstrates how SDL enables rapid, reproducible discovery of advanced energy materials.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007818/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-25T00:00:00"
+      }
+    },
+    {
+      "id": "arch-50",
+      "kind": "archived_record",
+      "label": "borderline",
+      "category": "optimization_transfer",
+      "rationale": "LLM-guided materials optimization benchmark methodology may transfer; no drug-discovery evaluation is established.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 50,
+        "record_sha256": "38164362cd980612bcc38113b607cbabf4b56db0a194c51513e24115f5ea9403"
+      },
+      "paper": {
+        "title": "Rescuable Stagnation: A Diagnostic for Benchmark Suitability in LLM-Guided Materials Optimization",
+        "abstract": "Large language models (LLMs) are increasingly incorporated into closed-loop materials optimization, yet existing benchmarks provide little controlled evidence of what they contribute once Bayesian optimization stalls. We introduce a benchmark qualification criterion for rescue experiments\u2014which we term rescuable stagnation\u2014for determining, before the optimization comparison is run, whether a benchmark stalls while meaningful improvement remains available. Benchmarks that fail this test make it difficult to distinguish ineffective rescue strategies from saturated or non-stalling optimization. Qualifying a benchmark in advance therefore reduces the risk that null results reflect benchmark design rather than the method under evaluation. We demonstrate the approach on a benchmark constructed from Materials Project shear-modulus data, on which LLM-guided rescue gives no statistically significant improvement over heuristic injection\u2014including a heuristic control provided with the same search information. The LLM nonetheless steers the search toward chemically distinct, high-modulus regions that conventional heuristics do not reach. This exploration behavior reproduces across two model capability levels and does not depend on the coherence of the model\u2019s rationales, though it carries a substantially higher per-proposal cost. The LLM\u2019s distinctive contribution on this benchmark is therefore in where it places exploration rather than in the optimization outcome it achieves, though this distinctiveness did not translate into a measurable advantage under the budget tested. More broadly, conclusions about LLM-guided discovery hinge on benchmark suitability\u2014which qualifying the benchmark makes testable before experiments begin.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007890/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-26T00:00:00"
+      }
+    },
+    {
+      "id": "syn-neural-ligands",
+      "kind": "synthetic_control",
+      "label": "relevant",
+      "category": "structure_based_ml",
+      "rationale": "Explicit learned affinity prediction and prospective ligand prioritization are in scope even if exact target phrases are sparse.",
+      "origin": {
+        "note": "Hand-authored test control; not a real publication or scientific evidence."
+      },
+      "paper": {
+        "title": "Neural affinity prediction for choosing tight-binding ligands",
+        "abstract": "A neural network maps receptor and ligand descriptors to dissociation constants. The learned surrogate prioritizes tight-binding compounds for prospective binding assays against a protein receptor. No clinical efficacy claim is made.",
+        "url": "https://example.invalid/phase34a/syn-neural-ligands",
+        "source": "fixture",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "syn-traffic",
+      "kind": "synthetic_control",
+      "label": "irrelevant",
+      "category": "general_vision",
+      "rationale": "General computer vision has no molecular or therapeutic application in this control.",
+      "origin": {
+        "note": "Hand-authored test control; not a real publication or scientific evidence."
+      },
+      "paper": {
+        "title": "Convolutional networks for road traffic sign recognition",
+        "abstract": "A computer vision classifier recognizes road signs in urban driving videos. The work studies camera illumination and highway scene recognition.",
+        "url": "https://example.invalid/phase34a/syn-traffic",
+        "source": "fixture",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "syn-biomarker",
+      "kind": "synthetic_control",
+      "label": "irrelevant",
+      "category": "generic_biomedical",
+      "rationale": "Patient biomarker association plus incidental docking is outside the declared computational molecular-method scope.",
+      "origin": {
+        "note": "Hand-authored test control; not a real publication or scientific evidence."
+      },
+      "paper": {
+        "title": "Cancer biomarker prognosis with docking validation",
+        "abstract": "Gene expression, prognosis and immune infiltration are analyzed in patients. Docking is an illustrative validation step, without a learned screening or molecular prediction model.",
+        "url": "https://example.invalid/phase34a/syn-biomarker",
+        "source": "fixture",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "syn-assay-calibration",
+      "kind": "synthetic_control",
+      "label": "irrelevant",
+      "category": "assay_calibration",
+      "rationale": "Laboratory instrument calibration is not predictive uncertainty quantification or AI-driven discovery.",
+      "origin": {
+        "note": "Hand-authored test control; not a real publication or scientific evidence."
+      },
+      "paper": {
+        "title": "Calibration of chemical assays in a teaching laboratory",
+        "abstract": "Calibration curves relate spectrophotometer readings to concentrations in chemical assays. Students repeat the wet-laboratory protocol; no predictive uncertainty methodology or molecular machine learning is described.",
+        "url": "https://example.invalid/phase34a/syn-assay-calibration",
+        "source": "fixture",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    }
+  ],
+  "annotation_revision": 2,
+  "annotation_history": [
+    {
+      "revision": 1,
+      "status": "superseded",
+      "counts": {
+        "relevant": 9,
+        "irrelevant": 8,
+        "borderline": 5
+      },
+      "note": "Initial provisional labels were frozen before the first exploratory replay."
+    },
+    {
+      "revision": 2,
+      "status": "frozen",
+      "date": "2026-11-13",
+      "counts": {
+        "relevant": 9,
+        "irrelevant": 7,
+        "borderline": 6
+      },
+      "corrections": [
+        {
+          "id": "arch-13",
+          "previous_label": "irrelevant",
+          "new_label": "borderline",
+          "previous_rationale": "NMR metabolic screening is an experimental assay; the archived text establishes no AI or computational molecular prediction method.",
+          "new_rationale": "The full abstract explicitly includes virtual screening by molecular docking and experimental binding validation. It is a wet-laboratory-led screening application without a new AI method; relevance depends on whether that broader computational-discovery use is in scope. Exclude from binary metrics pending human scope review.",
+          "evidence": "Through virtual screening via molecular docking, 12 potential compounds",
+          "reason": "Source-text correction after checking the complete archived abstract; not a change to selection logic or a tuning of evaluation labels to model predictions."
+        }
+      ]
+    }
+  ]
+}

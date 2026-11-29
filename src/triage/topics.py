@@ -1,3 +1,5 @@
+import re
+
 from triage.taxonomy import (
     DOMAIN_SIGNAL_TERMS,
     METHOD_CENTRIC_TOPICS,
@@ -6,6 +8,16 @@ from triage.taxonomy import (
     TOPIC_KEYWORDS as TOPICS,
     TOPIC_TITLE_WEIGHTS,
 )
+
+
+_OOD_TOKEN = re.compile(r"(?<!\w)oods?(?!\w)")
+
+
+def _matches_topic_keyword(keyword: str, text: str) -> bool:
+    """Match normalized topic text, bounding only OOD and its plural OODs."""
+    if keyword == "ood":
+        return _OOD_TOKEN.search(text) is not None
+    return keyword in text
 
 
 def score_topics(paper):
@@ -22,9 +34,9 @@ def score_topics(paper):
         title_weight = TOPIC_TITLE_WEIGHTS.get(topic, 2)
         abstract_weight = TOPIC_ABSTRACT_WEIGHTS.get(topic, 1)
         for keyword in keywords:
-            if keyword in title:
+            if _matches_topic_keyword(keyword, title):
                 score += title_weight
-            elif keyword in abstract:
+            elif _matches_topic_keyword(keyword, abstract):
                 score += abstract_weight
         scores[topic] = score
 

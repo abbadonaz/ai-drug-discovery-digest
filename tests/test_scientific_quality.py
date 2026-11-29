@@ -232,6 +232,23 @@ def test_evaluation_archive_reproduces_final_cached_validation(paper):
     evidence = [bundle["passages"][key] for key in attempt["evidence_keys"]]
     sections, issues = validate_sections(attempt["checkpoint"]["response"], evidence)
     assert final["generation_calls"] == 0
+    if paper == "2":
+        # The archived response derives "two tasks" from named datasets; the
+        # source does not state that count. Cardinal extraction now applies the
+        # same lexical support requirement as for digit-based numbers.
+        from summarization.scientific_summary import numbers
+        raw = json.loads(attempt["checkpoint"]["response"])
+        entry = raw["quantitative_findings"]
+        source = " ".join(p["text"] for p in evidence if p["passage_id"] in entry["passage_ids"])
+        assert numbers(entry["text"]) - numbers(source) == {"2"}
+        expected = dict(final["summary"]["scientific_sections"])
+        expected["quantitative_findings"] = {"text": NOT_ESTABLISHED, "passage_ids": []}
+        assert sections == expected
+        expected_issues = final["summary"]["generation_issues"] + [
+            {"section": "quantitative_findings", "reason": "unreferenced_or_new_number"}]
+        assert sorted(issues, key=lambda issue: issue["section"]) == sorted(
+            expected_issues, key=lambda issue: issue["section"])
+        return
     assert sections == final["summary"]["scientific_sections"]
     assert issues == final["summary"]["generation_issues"]
     populated = sum(section["text"] != NOT_ESTABLISHED for section in sections.values())

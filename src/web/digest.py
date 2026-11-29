@@ -1,10 +1,12 @@
 from collections import defaultdict
+from collections.abc import Iterable
 from html import escape
 import re
 
 import markdown
 
 from web.markdown_safety import SafeURLExtension
+from web.scientific_citations import render_scientific_summary
 
 
 def clean_llm_output(text):
@@ -47,6 +49,20 @@ def render_markdown(text):
 def slugify_title(title):
     slug = re.sub(r"[^a-z0-9]+", "-", (title or "").lower()).strip("-")
     return slug or "paper"
+
+
+def featured_anchors(titles: Iterable[str]) -> list[str]:
+    occurrences: dict[str, int] = defaultdict(int)
+    anchors = []
+    for title in titles:
+        slug = slugify_title(title)
+        occurrences[slug] += 1
+        count = occurrences[slug]
+        # The double hyphen separates generated suffixes from ordinary title slugs.
+        if count > 1 or re.fullmatch(r"topic-(?:tab|panel)-[0-9]+", slug):
+            slug = f"{slug}--{count}"
+        anchors.append(slug)
+    return anchors
 
 
 def _render_topic_badges(summary_count, brief_count):
@@ -159,16 +175,16 @@ def _render_cluster_map(featured):
     return html
 
 
-def _render_comparison_table(featured):
+def _render_comparison_table(featured, anchors):
     if not featured:
         return ""
 
     rows = ""
-    for index, paper in enumerate(featured, start=1):
+    for index, (paper, anchor) in enumerate(zip(featured, anchors, strict=True), start=1):
         rows += f"""
         <tr>
             <td>{index}</td>
-            <td><a href="#{slugify_title(paper['title'])}">{escape(paper['title'])}</a></td>
+            <td><a href="#{anchor}">{escape(paper['title'])}</a></td>
             <td>{escape(paper.get('topic', 'Other'))}</td>
             <td>{escape(_cluster_name(paper))}</td>
             <td>{_paper_metric(paper, 'score')}</td>
@@ -257,10 +273,12 @@ def _render_summary_modes(paper):
     return f'<p class="summary-modes">Summary generation: {generation}. Evidence available: {evidence}.{detail}</p>'
 
 
-def _render_topic_card(paper, rank):
-    paper_slug = slugify_title(paper["title"])
+def _render_topic_card(paper, rank, anchor):
+    scientific_html = render_scientific_summary(paper, render_markdown)
+    summary_html = scientific_html if scientific_html is not None else render_markdown(paper.get("tldr", ""))
+    provenance_html = "" if scientific_html is not None else _render_provenance(paper)
     return f"""
-    <article class="paper-card-featured" id="{paper_slug}">
+    <article class="paper-card-featured" id="{anchor}">
         <div class="paper-rank">#{rank}</div>
         <h4 class="paper-title-featured">{escape(paper['title'])}</h4>
         <div class="paper-meta-line">
@@ -270,9 +288,9 @@ def _render_topic_card(paper, rank):
         </div>
         <div class="paper-summary-featured">
             {_render_summary_modes(paper)}
-            {render_markdown(paper.get("tldr", ""))}
+            {summary_html}
         </div>
-        {_render_provenance(paper)}
+        {provenance_html}
         <div class="paper-footer">
             <a href="{escape(paper['url'])}" class="link-read-more">Read paper</a>
         </div>
@@ -296,7 +314,7 @@ def _render_reference_list(papers):
     return f"<div class=\"brief-list compact-reference-list\">{links}</div>"
 
 
-def _render_topic_tabs(featured, brief):
+def _render_topic_tabs(featured, brief, anchors):
     topic_names = sorted({
         paper.get("topic", "Other")
         for paper in featured + brief
@@ -304,10 +322,7 @@ def _render_topic_tabs(featured, brief):
     if not topic_names:
         return ""
 
-    featured_ranks = {
-        paper["url"]: index
-        for index, paper in enumerate(featured, start=1)
-    }
+    ranked_featured = list(enumerate(zip(featured, anchors, strict=True), start=1))
 
     controls = ""
     panels = ""
@@ -316,7 +331,10 @@ def _render_topic_tabs(featured, brief):
     for index, topic in enumerate(topic_names):
         tab_id = f"topic-tab-{index}"
         panel_id = f"topic-panel-{index}"
-        topic_featured = [paper for paper in featured if paper.get("topic", "Other") == topic]
+        topic_featured = [
+            (rank, paper, anchor) for rank, (paper, anchor) in ranked_featured
+            if paper.get("topic", "Other") == topic
+        ]
         topic_brief = [paper for paper in brief if paper.get("topic", "Other") == topic]
         checked = " checked" if index == 0 else ""
 
@@ -329,8 +347,8 @@ def _render_topic_tabs(featured, brief):
         """
 
         featured_cards = "".join(
-            _render_topic_card(paper, featured_ranks[paper["url"]])
-            for paper in topic_featured
+            _render_topic_card(paper, rank, anchor)
+            for rank, paper, anchor in topic_featured
         )
 
         panels += f"""
@@ -374,11 +392,12 @@ def _render_topic_tabs(featured, brief):
 def generate_digest_html(summaries, narrative):
     featured = [paper for paper in summaries if not paper.get("brief", False)]
     brief = [paper for paper in summaries if paper.get("brief", False)]
+    anchors = featured_anchors(paper["title"] for paper in featured)
 
     html = _render_topic_badges(len(featured), len(brief))
     html += _render_research_brief(featured, brief)
     html += _render_cluster_map(featured)
-    html += _render_comparison_table(featured)
+    html += _render_comparison_table(featured, anchors)
 
     html += f"""
     <section class="insights-container">
@@ -390,6 +409,6 @@ def generate_digest_html(summaries, narrative):
     </section>
     """
 
-    html += _render_topic_tabs(featured, brief)
+    html += _render_topic_tabs(featured, brief, anchors)
 
     return html

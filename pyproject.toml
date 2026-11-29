@@ -20,6 +20,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+openai = [
+  "openai==2.54.0",
+]
 dev = [
   "pytest==8.4.2",
 ]

@@ -347,3 +347,16 @@ def test_production_wiring_declares_compatibility_and_sdk_retry_ownership(monkey
     assert sources[0].sdk_retry_error_types == {"HTTPError", "UnexpectedEmptyPageError", "ConnectionError", "ConnectTimeout"}
     assert sources[1].sdk_retry_error_types == {"HTTPError", "URLError"}
     assert sources[2].sdk_retry_error_types == frozenset()
+
+
+def test_production_wiring_accepts_a_pinned_literature_window(monkeypatch):
+    import run_pipeline
+    monkeypatch.setattr(run_pipeline, "get_embedding_model", lambda: None)
+    monkeypatch.delenv("DIGEST_REQUIRE_EMBEDDINGS", raising=False)
+    monkeypatch.setenv("LITERATURE_REFERENCE_TIME", "2026-11-22T23:59:59+01:00")
+    assert run_pipeline.build_pipeline().retriever.reference_time == datetime(
+        2026, 11, 22, 22, 59, 59, tzinfo=timezone.utc,
+    )
+    monkeypatch.setenv("LITERATURE_REFERENCE_TIME", "2026-11-22T23:59:59")
+    with pytest.raises(ValueError, match="LITERATURE_REFERENCE_TIME"):
+        run_pipeline.build_pipeline()

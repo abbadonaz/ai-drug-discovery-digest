@@ -1,5 +1,11 @@
 from digest_core.cache import JsonSourceCache
-from digest_core.config import LITERATURE_DAYS_BACK, MAX_BRIEF_PAPERS, MAX_FEATURED_PAPERS, PROCESS_ALL_WHEN_NO_NEW
+from digest_core.config import (
+    INCLUDE_SEEN_PAPERS,
+    LITERATURE_DAYS_BACK,
+    MAX_BRIEF_PAPERS,
+    MAX_FEATURED_PAPERS,
+    PROCESS_ALL_WHEN_NO_NEW,
+)
 from digest_core.logging import RunLogger
 from digest_core.models import PipelinePaths, PipelineSettings
 from evidence.download_pdfs import download_pdf
@@ -19,6 +25,7 @@ from evidence.sentence_ranker import rank_sentences
 from pipeline.research_pipeline import ResearchDigestPipeline
 from sources.arxiv import fetch_arxiv_papers
 from sources.chemrxiv import fetch_chemrxiv_papers
+from sources.dates import parse_publication_date
 from sources.pubmed import fetch_pubmed_papers
 from sources.retrieval import LiteratureRetriever, PaperSource
 from sources.cache_policy import production_cache_policies
@@ -93,12 +100,18 @@ def _default_settings():
         max_featured_papers=MAX_FEATURED_PAPERS,
         max_brief_papers=MAX_BRIEF_PAPERS,
         process_all_when_no_new=PROCESS_ALL_WHEN_NO_NEW,
+        include_seen_papers=INCLUDE_SEEN_PAPERS,
     )
 
 
 def build_pipeline():
     paths = _default_paths()
     settings = _default_settings()
+    reference_time = None
+    if reference_value := os.getenv("LITERATURE_REFERENCE_TIME"):
+        reference_time, error = parse_publication_date(reference_value)
+        if error:
+            raise ValueError("LITERATURE_REFERENCE_TIME must be a timezone-aware timestamp")
     cache_policies = production_cache_policies(settings)
     logger = RunLogger()
     embedding_backend = "minilm" if get_embedding_model() is not None else "hashed_fallback"
@@ -146,6 +159,7 @@ def build_pipeline():
         cache_ttl_hours=settings.source_cache_ttl_hours,
         retry_attempts=settings.source_retry_attempts,
         logger=logger,
+        reference_time=reference_time,
     )
 
     evidence_dependencies = EvidenceBuilderDependencies(

@@ -223,6 +223,19 @@ def test_cli_result_policy(monkeypatch, status, retrieval, post, expected):
     assert run_pipeline.main() == expected
 
 
+def test_include_seen_papers_processes_the_entire_literature_window(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    monkeypatch.chdir(tmp_path)
+    save_json({PAPER["url"]: True}, "data/paper_archive.json")
+    pipeline = make_pipeline()
+    candidate = {**PAPER, "url": "https://example.org/new"}
+    fetched = [PAPER, candidate]
+    assert pipeline._select_papers_to_process(fetched) == ([candidate], 1)
+    pipeline.settings = replace(pipeline.settings, include_seen_papers=True)
+    assert pipeline._select_papers_to_process(fetched) == (fetched, 1)
+
+
 def test_cli_publication_exception_nonzero(monkeypatch):
     monkeypatch.setattr(run_pipeline, "build_pipeline", lambda: SimpleNamespace(run=fail))
     assert run_pipeline.main() == 1

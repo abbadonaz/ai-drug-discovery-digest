@@ -5,6 +5,7 @@ import re
 from digest_core.config import EVIDENCE_CHAR_BUDGET, EVIDENCE_MAX_PASSAGES, MAX_SUMMARY_CONTEXT_CHARS
 from evidence.scientific_sections import METHOD_CATEGORIES, abstract_passages
 from evidence.security import is_suspicious_text
+from evidence.scientific_coverage import SCIENTIFIC_CATEGORIES, SCIENTIFIC_DETAILS, scientific_roles
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,7 @@ class SelectionSettings:
         "validation_protocol": 2, "protocol": 1, "architecture": 2,
         "comparison": 1, "caveat": 1, "domain": .5})
     coverage_order: tuple[str, ...] = ("results", "limitations", "methods")
+    scientific_coverage_order: tuple[str, ...] = ("method_overview", "benchmark_protocol", "benchmark_qualification", "predictor", "acquisition", "objective")
 
     def __post_init__(self):
         if not 1 <= self.char_budget <= MAX_SUMMARY_CONTEXT_CHARS or self.max_passages < 1:
@@ -119,7 +121,8 @@ def select_passages(paper: dict, settings: SelectionSettings | None = None) -> t
         score += sum(settings.feature_weights.get(name, 0) for name, active in signals.items() if active)
         item.update(score=score, selection_reasons=["section_prior:" + family(item["section"]),
                                                   *[name for name, active in signals.items() if active]],
-                    evidence_id=item["passage_id"], support_status="unverified")
+                    evidence_id=item["passage_id"], support_status="unverified",
+                    scientific_roles=sorted(scientific_roles(item)))
         item["role"] = "method" if section == "methods" else "findings" if section == "results" else "problem"
         item["summary_role"] = "approach" if section == "methods" else "result" if section == "results" else "context" if section == "limitations" else "overview"
         ranked.append(item)
@@ -146,6 +149,10 @@ def select_passages(paper: dict, settings: SelectionSettings | None = None) -> t
         return True
 
     for category in settings.coverage_order:
+        if category == "methods":
+            # Distinct overview and benchmark needs are considered before the
+            # legacy methods-family fallback (which often selects OOF alone).
+            continue
         if category == "limitations":
             category_ranked = sorted(ranked, key=lambda p: (
                 not signals_by_id[p["passage_id"]]["caveat"],
@@ -156,14 +163,42 @@ def select_passages(paper: dict, settings: SelectionSettings | None = None) -> t
                 not (signals_by_id[p["passage_id"]]["quantitative_metric"]
                      and signals_by_id[p["passage_id"]]["reported_outcome"]),
                 -p["score"], p["passage_id"]))
-        elif category == "methods":
-            category_ranked = sorted(ranked, key=lambda p: (
-                not signals_by_id[p["passage_id"]]["validation_protocol"],
-                -p["score"], p["passage_id"]))
         else:
             category_ranked = ranked
         for item in category_ranked:
+            if category == "limitations" and not (
+                signals_by_id[item["passage_id"]]["caveat"] or "limitations" in item["scientific_roles"]
+            ):
+                continue
             if family(item["section"]) == category and pick(item, True):
+                break
+
+    def covered_roles() -> set[str]:
+        return {role for item in selected for role in item["scientific_roles"]}
+
+    for category in settings.scientific_coverage_order:
+        if category in covered_roles():
+            continue
+        candidates_for_role = [item for item in ranked if category in item["scientific_roles"]]
+        candidates_for_role.sort(key=lambda item: (
+            # Prefer a complete overview and a real benchmark design over
+            # fragments, internal model construction or results-only statistics.
+            not bool(re.search(r"[.!?]\s*$", item["text"])),
+            "model_construction" in item["scientific_roles"] and "method_overview" not in item["scientific_roles"],
+            -len((set(item["scientific_roles"]) & set(SCIENTIFIC_CATEGORIES)) - covered_roles()),
+            -item["score"], len(format_passage(item)), item["passage_id"],
+        ))
+        for item in candidates_for_role:
+            if pick(item, True):
+                item["selection_reasons"].append("scientific_coverage:" + category)
+                break
+
+    # Preserve methods-family coverage when no scientific overview/protocol was
+    # available (e.g. incomplete extraction); never fabricate a missing role.
+    if "methods" in settings.coverage_order and not any(family(p["section"]) == "methods" for p in selected):
+        for item in sorted(ranked, key=lambda p: (
+            not signals_by_id[p["passage_id"]]["validation_protocol"], -p["score"], p["passage_id"])):
+            if family(item["section"]) == "methods" and pick(item, True):
                 break
     for item in ranked:
         # A favorable result inherited under a limitations heading must not
@@ -173,11 +208,20 @@ def select_passages(paper: dict, settings: SelectionSettings | None = None) -> t
                 and any(family(p["section"]) == "limitations" for p in selected)):
             continue
         pick(item)
+    available = {role for item in ranked for role in item["scientific_roles"]}
+    scientific_coverage = {
+        category: {"status": "selected" if category in covered_roles() else
+                   "available_not_selected" if category in available else "not_detected",
+                   "passage_ids": [p["passage_id"] for p in selected if category in p["scientific_roles"]]}
+        for category in (*SCIENTIFIC_CATEGORIES, *SCIENTIFIC_DETAILS)
+    }
     return selected, {"strategy": "section_aware", "candidate_count": len(candidates),
                       "eligible_count": len(ranked), "selected_count": len(selected), "input_chars": used,
                       "char_budget": settings.char_budget, "excluded": excluded,
                       "available_abstract_chars": len(paper.get("abstract", "")),
                       "selected_abstract_chars": sum(len(p["text"]) for p in selected if p["section"] == "abstract"),
+                      "scientific_coverage": {key: scientific_coverage[key] for key in SCIENTIFIC_CATEGORIES},
+                      "scientific_detail_coverage": {key: scientific_coverage[key] for key in SCIENTIFIC_DETAILS},
                       "missing_coverage": [category for category in settings.coverage_order
                                            if category not in {family(item['section']) for item in selected}],
                       "status": "selected" if selected else "no_eligible_evidence"}

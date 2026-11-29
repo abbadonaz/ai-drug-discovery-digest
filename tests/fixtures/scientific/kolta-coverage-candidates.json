@@ -1,0 +1,331 @@
+{
+  "provenance": {
+    "source": ".evaluation-runs/stabilization-2026-11-08/paper-2-postfix-prepared.json",
+    "source_sha256": "bc56f200fb6befda254c5360131fdad07021c5a46684a4b3519ef489b2632973",
+    "original_passage_count": 769,
+    "purpose": "Verbatim subset for portable scientific coverage regressions; complete original pool replay is separate."
+  },
+  "paper": {
+    "title": "KolTa: A Physics-Informed Active Learning Framework for Formulation Discovery with Limited Data",
+    "url": "http://arxiv.org/abs/2611.06394v1",
+    "passages": [
+      {
+        "passage_id": "Pe4c7609ef5abd5b99479",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "Data",
+        "section": "abstract",
+        "section_detection": "run_in_label",
+        "page_start": 1,
+        "page_end": 1,
+        "block_id": "p1-b4",
+        "start": 635,
+        "end": 1526,
+        "text": "Abstract—Finding high-performing formulations is difficult when few have been measured and experimental budgets are limited. We propose KolTa, an active learning framework that selects batches to discover the top 5% of formulations at a target temperature under a fixed query budget. KolTa combines a three-stage predictor of component contributions, role-conditioned in-teractions, and anchored temperature response with task-specific soft physics constraints. Its Physics-Residual-Calibrated Upper Confidence Bound (PRC-UCB) acquisition rule combines pre-dicted utility, ensemble disagreement, and a target-temperature physics residual, with nonnegative exploration weights fitted to out-of-fold signed errors. We evaluate the framework on three measured tasks and one simulated task covering binary-mixture viscosity, drug solubility, ionic-liquid viscosity, and electrolyte conductivity.",
+        "source_text": "Abstract—Finding high-performing formulations is difficult\nwhen few have been measured and experimental budgets are\nlimited. We propose KolTa, an active learning framework that\nselects batches to discover the top 5% of formulations at a target\ntemperature under a fixed query budget. KolTa combines a three-stage predictor of component contributions, role-conditioned in-teractions, and anchored temperature response with task-specific\nsoft physics constraints. Its Physics-Residual-Calibrated Upper\nConfidence Bound (PRC-UCB) acquisition rule combines pre-dicted utility, ensemble disagreement, and a target-temperature\nphysics residual, with nonnegative exploration weights fitted to\nout-of-fold signed errors. We evaluate the framework on three\nmeasured tasks and one simulated task covering binary-mixture\nviscosity, drug solubility, ionic-liquid viscosity, and electrolyte\nconductivity.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P59a707c5004b6640d5f0",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "I. INTRODUCTION",
+        "section": "introduction",
+        "section_detection": "exact_heading",
+        "page_start": 3,
+        "page_end": 3,
+        "block_id": "p3-b6",
+        "start": 12263,
+        "end": 12740,
+        "text": "Component encoding. A shared two-layer GINE net-work [29] encodes each component’s molecular graph, using atom and bond features, into hi ∈ R32. Optional component-level physical properties di, chosen by task and role, are standardized and concatenated to form ¯hi = [hi; di] (¯hi = hi when omitted). Drug uses the drug’s melting point and each solvent’s melting point and reference relative permittivity; NIST, ILThermo, and DiffMix append no additional compo-nent properties.",
+        "source_text": "Component encoding. A shared two-layer GINE net-work [29] encodes each component’s molecular graph, using\natom and bond features, into hi ∈ R32. Optional component-level physical properties di, chosen by task and role, are\nstandardized and concatenated to form ¯hi = [hi; di] (¯hi = hi\nwhen omitted). Drug uses the drug’s melting point and each\nsolvent’s melting point and reference relative permittivity;\nNIST, ILThermo, and DiffMix append no additional compo-nent properties.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P1f388cf5f14c136c8029",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "IV. EXPERIMENTAL DESIGN",
+        "section": "experimental_setup",
+        "section_detection": "exact_heading",
+        "page_start": 5,
+        "page_end": 5,
+        "block_id": "p5-b13",
+        "start": 21063,
+        "end": 21391,
+        "text": "Out-of-fold errors. We split labeled formulations into five folds, keeping each formulation’s records together. Hyperpa-rameter selection and ensemble training on the other four folds give out-of-fold (OOF) predictions ˜µ(F ) and signals ˜u(F ) and ˜v(F ) from (14) at T ∗. The held-out labels then give the signed utility error",
+        "source_text": "Out-of-fold errors. We split labeled formulations into five\nfolds, keeping each formulation’s records together. Hyperpa-rameter selection and ensemble training on the other four folds\ngive out-of-fold (OOF) predictions ˜µ(F ) and signals ˜u(F ) and\n˜v(F ) from (14) at T ∗. The held-out labels then give the signed\nutility error",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P42d1998a75fe184fc27f",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "IV. EXPERIMENTAL DESIGN",
+        "section": "experimental_setup",
+        "section_detection": "exact_heading",
+        "page_start": 5,
+        "page_end": 5,
+        "block_id": "p5-b16",
+        "start": 21443,
+        "end": 22307,
+        "text": "Formulations are assigned to a discovery pool P and a locked set without consulting property values. NIST, ILThermo, and DiffMix use an 80/20 split. Drug retains formulation assignments after drug-group filtering, resulting in 2,159 discovery and 524 locked formulations (Supplementary Section S2). The locked set serves only to evaluate final prediction error (Supplementary Section S4). All records of a formulation stay together. All predictive methods use the source simplified molecular-input line-entry system (SMILES) strings. For Drug, they also use the drug’s melting point and each solvent’s melting point and reference relative permittivity. NIST, ILThermo, and DiffMix use no such additional compo-nent properties. Targets y are base-10 logarithms of viscosity in cP, saturated solute mole fraction, or conductivity in S/cm. Initialization and queries.",
+        "source_text": "Formulations are assigned to a discovery pool P and\na locked set without consulting property values. NIST,\nILThermo, and DiffMix use an 80/20 split. Drug retains\nformulation assignments after drug-group filtering, resulting in\n2,159 discovery and 524 locked formulations (Supplementary\nSection S2). The locked set serves only to evaluate final\nprediction error (Supplementary Section S4). All records of\na formulation stay together. All predictive methods use the\nsource simplified molecular-input line-entry system (SMILES)\nstrings. For Drug, they also use the drug’s melting point and\neach solvent’s melting point and reference relative permittivity.\nNIST, ILThermo, and DiffMix use no such additional compo-nent properties. Targets y are base-10 logarithms of viscosity\nin cP, saturated solute mole fraction, or conductivity in S/cm.\nInitialization and queries.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "Pe3ce1e7b83ab69545dcf",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "IV. EXPERIMENTAL DESIGN",
+        "section": "experimental_setup",
+        "section_detection": "exact_heading",
+        "page_start": 5,
+        "page_end": 5,
+        "block_id": "p5-b16",
+        "start": 22307,
+        "end": 22568,
+        "text": "All methods share a random initial set L0 ⊂ P, drawn without consulting property values, and R rounds of b queries, giving B = bR new queries. Each evaluated method–task pair uses seeds 0, 1, and 2 to determine initialization, training, and out-of-fold splits.",
+        "source_text": " All methods share a random\ninitial set L0 ⊂ P, drawn without consulting property values,\nand R rounds of b queries, giving B = bR new queries. Each\nevaluated method–task pair uses seeds 0, 1, and 2 to determine\ninitialization, training, and out-of-fold splits.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "Pe7e9c11fe9084c405ac8",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "IV. EXPERIMENTAL DESIGN",
+        "section": "experimental_setup",
+        "section_detection": "exact_heading",
+        "page_start": 6,
+        "page_end": 6,
+        "block_id": "p6-b17",
+        "start": 26359,
+        "end": 26687,
+        "text": "We report support over these evaluated runs when one-sided exact sign and Wilcoxon signed-rank tests [38], each Holm-adjusted [39] across eight comparator strategies, both yield p < 0.05. Medians and ranges summarize paired differences. We summarize the observed differences in query counts, task rankings, and ablation results.",
+        "source_text": "We report support over these evaluated runs when one-sided\nexact sign and Wilcoxon signed-rank tests [38], each Holm-adjusted [39] across eight comparator strategies, both yield\np < 0.05. Medians and ranges summarize paired differences.\nWe summarize the observed differences in query counts, task\nrankings, and ablation results.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P5bf056f56e75c18c4840",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "V. RESULTS",
+        "section": "results",
+        "section_detection": "exact_heading",
+        "page_start": 6,
+        "page_end": 6,
+        "block_id": "p6-b29",
+        "start": 28662,
+        "end": 29335,
+        "text": "KolTa ranks first by mean full-budget AULC in (21) on Drug (0.738) and ILThermo (0.748) and second on NIST (0.444) and DiffMix (0.836) (Table II). Across paired com-parisons matched by task and seed, both paired tests support higher AULC than seven of the eight comparator strategies, with KolTa winning 75 of 78 paired comparisons against those seven strategies (80 of 87 overall), median gains of +0.031 to +0.265, and Holm-adjusted p ≤ 0.039 (Supplementary Table S6). Against GP-Greedy, KolTa achieves higher AULC in five of nine pairs, though the difference is not statistically significant (Holm-adjusted p = 0.50 for the sign test and p = 0.18 for the Wilcoxon test).",
+        "source_text": "KolTa ranks first by mean full-budget AULC in (21) on\nDrug (0.738) and ILThermo (0.748) and second on NIST\n(0.444) and DiffMix (0.836) (Table II). Across paired com-parisons matched by task and seed, both paired tests support\nhigher AULC than seven of the eight comparator strategies,\nwith KolTa winning 75 of 78 paired comparisons against those\nseven strategies (80 of 87 overall), median gains of +0.031\nto +0.265, and Holm-adjusted p ≤ 0.039 (Supplementary\nTable S6). Against GP-Greedy, KolTa achieves higher AULC\nin five of nine pairs, though the difference is not statistically\nsignificant (Holm-adjusted p = 0.50 for the sign test and\np = 0.18 for the Wilcoxon test).",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P151c8d585001882647d9",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "V. RESULTS",
+        "section": "results",
+        "section_detection": "exact_heading",
+        "page_start": 6,
+        "page_end": 6,
+        "block_id": "p6-b46",
+        "start": 29711,
+        "end": 29987,
+        "text": "where q0 = 0, qR = B, and A(0) = 0 in (21). Higher AULC means more targets are found earlier. The Random baseline uses three replays per task. It selects unqueried formulations uniformly at random; on Drug, selection is within the drug group assigned by the balanced schedule.",
+        "source_text": "where q0 = 0, qR = B, and A(0) = 0 in (21). Higher AULC\nmeans more targets are found earlier. The Random baseline\nuses three replays per task. It selects unqueried formulations\nuniformly at random; on Drug, selection is within the drug\ngroup assigned by the balanced schedule.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "Pdfe7147dbf31e16c34aa",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "V. RESULTS",
+        "section": "results",
+        "section_detection": "exact_heading",
+        "page_start": 6,
+        "page_end": 6,
+        "block_id": "p6-b47",
+        "start": 29989,
+        "end": 30650,
+        "text": "Query efficiency (q30 and q80) reflects the distinct chemical regimes of the four tasks (Table III). On the 86-drug Drug task, KolTa achieves the lowest q30 (84) and reaches 80% macro active recall in a median of 348 queries, saving 76 queries (18%) over the fastest comparator (SolvGNN-UCB, 424) and over 130 queries relative to descriptor surrogates (GP-Greedy, 483; XGBoost-Greedy, 569). On ILThermo, greedy selection starts faster, and KolTa’s recall curve overtakes the greedy comparators after about one-third of the budget (Fig. 3(c)), achieving the best median q80 (112 vs. 114 for GP-Greedy). On DiffMix (LiPF6–carbonate electrolytes), KolTa shares the",
+        "source_text": "Query efficiency (q30 and q80) reflects the distinct chemical\nregimes of the four tasks (Table III). On the 86-drug Drug task,\nKolTa achieves the lowest q30 (84) and reaches 80% macro\nactive recall in a median of 348 queries, saving 76 queries\n(18%) over the fastest comparator (SolvGNN-UCB, 424) and\nover 130 queries relative to descriptor surrogates (GP-Greedy,\n483; XGBoost-Greedy, 569). On ILThermo, greedy selection\nstarts faster, and KolTa’s recall curve overtakes the greedy\ncomparators after about one-third of the budget (Fig. 3(c)),\nachieving the best median q80 (112 vs. 114 for GP-Greedy).\nOn DiffMix (LiPF6–carbonate electrolytes), KolTa shares the",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P136033c0e46247d0210a",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "V. RESULTS",
+        "section": "results",
+        "section_detection": "exact_heading",
+        "page_start": 7,
+        "page_end": 7,
+        "block_id": "p7-b56",
+        "start": 34293,
+        "end": 35054,
+        "text": "Cross-task consistency and locked-set accuracy. Across NIST, Drug, and ILThermo, KolTa places in the top three of nine strategies in all nine runs, compared with seven for SolvGNN-Greedy (Supplementary Table S8(a)), and achieves the smallest worst-case AULC gap: 0.032, versus at least 0.056 for every comparator (Fig. 4). Comparator performance fluctuates sharply across regimes: GP-Greedy ranks first on NIST but sixth on Drug; SolvGNN-UCB ranks second on Drug but seventh on NIST; GP-EI drops to 0.122 on NIST and 0.212 on ILThermo; and on DiffMix, RMS-ratio MolSets-UCB drops to 0.326 as its exploration bonus redirects early batches away from the highest predicted means (zero top-40 overlap in eight of the twelve batches pooled from the first four rounds",
+        "source_text": "Cross-task consistency and locked-set accuracy. Across\nNIST, Drug, and ILThermo, KolTa places in the top three\nof nine strategies in all nine runs, compared with seven for\nSolvGNN-Greedy (Supplementary Table S8(a)), and achieves\nthe smallest worst-case AULC gap: 0.032, versus at\nleast\n0.056 for every comparator (Fig. 4). Comparator performance\nfluctuates sharply across regimes: GP-Greedy ranks first on\nNIST but sixth on Drug; SolvGNN-UCB ranks second on\nDrug but seventh on NIST; GP-EI drops to 0.122 on NIST and\n0.212 on ILThermo; and on DiffMix, RMS-ratio MolSets-UCB\ndrops to 0.326 as its exploration bonus redirects early batches\naway from the highest predicted means (zero top-40 overlap in\neight of the twelve batches pooled from the first four rounds",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P197a96d94649a3d6d247",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "V. RESULTS",
+        "section": "results",
+        "section_detection": "exact_heading",
+        "page_start": 7,
+        "page_end": 7,
+        "block_id": "p7-b58",
+        "start": 35081,
+        "end": 35535,
+        "text": "To isolate the predictor from acquisition calibration, we compare all model families under a common greedy rule (s µ(F )) on Drug and ILThermo (Table IV(b)). The KolTa predictor (A2) achieves both the highest mean AULC and lowest median q80 on each task: 0.712 (q80 = 383) on Drug vs. 0.682 (436) for SolvGNN-Greedy, and 0.763 (q80 = 108) on ILThermo vs. 0.734 (114) for GP-Greedy. Across the six paired runs, A2 achieves higher AULC than SolvGNN-Greedy,",
+        "source_text": "To isolate the predictor from acquisition calibration, we\ncompare all model families under a common greedy rule\n(s µ(F )) on Drug and ILThermo (Table IV(b)). The KolTa\npredictor (A2) achieves both the highest mean AULC and\nlowest median q80 on each task: 0.712 (q80 = 383) on Drug\nvs. 0.682 (436) for SolvGNN-Greedy, and 0.763 (q80 = 108)\non ILThermo vs. 0.734 (114) for GP-Greedy. Across the six\npaired runs, A2 achieves higher AULC than SolvGNN-Greedy,",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P3aab088091a8e861fcc6",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "V. RESULTS",
+        "section": "results",
+        "section_detection": "exact_heading",
+        "page_start": 8,
+        "page_end": 8,
+        "block_id": "p8-b25",
+        "start": 38123,
+        "end": 38914,
+        "text": "Comparing greedy A2, disagreement-only A1 (cv = 0), and full PRC-UCB (KolTa) in (19) shows how calibrated exploration and the physics residual improve discovery and cross-task consistency (Table IV(a); Supplementary Table S7). Adding the physics residual v(F ) increases mean AULC over u-only A1 on both tasks, rising from 0.729 to 0.738 on Drug (q80: 360 to 348) and from 0.736 to 0.748 on ILThermo (q80: 115 to 112), and winning five of six paired runs (all three ILThermo seeds by +0.003 to +0.027 and two of three Drug seeds by +0.018 and +0.022). Across Drug and ILThermo, PRC-UCB also attains the smallest worst-case AULC gap among the three variants (0.015, vs. 0.026 for A2 and 0.027 for A1; Supplementary Table S8(b)) and lowers AULC standard deviation relative to A2 on both tasks.",
+        "source_text": "Comparing greedy A2, disagreement-only A1 (cv = 0),\nand full PRC-UCB (KolTa) in (19) shows how calibrated\nexploration and the physics residual improve discovery and\ncross-task consistency (Table IV(a); Supplementary Table S7).\nAdding the physics residual v(F ) increases mean AULC over\nu-only A1 on both tasks, rising from 0.729 to 0.738 on Drug\n(q80: 360 to 348) and from 0.736 to 0.748 on ILThermo (q80:\n115 to 112), and winning five of six paired runs (all three\nILThermo seeds by +0.003 to +0.027 and two of three Drug\nseeds by +0.018 and +0.022). Across Drug and ILThermo,\nPRC-UCB also attains the smallest worst-case AULC gap\namong the three variants (0.015, vs. 0.026 for A2 and 0.027 for\nA1; Supplementary Table S8(b)) and lowers AULC standard\ndeviation relative to A2 on both tasks.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P4846c85bf29e78e64243",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "pdf",
+        "section_title": "V. RESULTS",
+        "section": "limitations",
+        "section_detection": "run_in_label",
+        "page_start": 8,
+        "page_end": 8,
+        "block_id": "p8-b26",
+        "start": 38916,
+        "end": 39439,
+        "text": "Limitations. First, the current physics loss applies soft con-straints at five fixed temperatures per task, and extrapolation beyond the training temperature range has not been evaluated. Incorporating physical relations directly into the temperature-response function is a possible direction for improving ex-trapolation. Second, the model treats temperature as its only varying condition; extending it to jointly varying temperature and pressure would require additional condition inputs and coupled physical constraints.",
+        "source_text": "Limitations. First, the current physics loss applies soft con-straints at five fixed temperatures per task, and extrapolation\nbeyond the training temperature range has not been evaluated.\nIncorporating physical relations directly into the temperature-response function is a possible direction for improving ex-trapolation. Second, the model treats temperature as its only\nvarying condition; extending it to jointly varying temperature\nand pressure would require additional condition inputs and\ncoupled physical constraints.",
+        "table_id": null,
+        "extraction_status": "success",
+        "limitations": [
+          "table_cells_not_reconstructed",
+          "reading_order_is_heuristic",
+          "unmapped_font_glyphs"
+        ],
+        "support_status": "unverified"
+      },
+      {
+        "passage_id": "P051d34c97652b09cf020",
+        "paper_id": "http://arxiv.org/abs/2611.06394v1",
+        "source_type": "abstract",
+        "section_title": "Source abstract",
+        "section": "abstract",
+        "section_detection": "source_metadata",
+        "page_start": null,
+        "page_end": null,
+        "start": 451,
+        "end": 701,
+        "text": "Its Physics-Residual-Calibrated Upper Confidence Bound (PRC-UCB) acquisition rule combines predicted utility, ensemble disagreement, and a target-temperature physics residual, with nonnegative exploration weights fitted to out-of-fold signed errors.",
+        "extraction_status": "abstract_only",
+        "limitations": [
+          "abstract_only"
+        ],
+        "support_status": "unverified"
+      }
+    ]
+  }
+}

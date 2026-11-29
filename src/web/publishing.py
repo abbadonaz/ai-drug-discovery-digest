@@ -10,7 +10,7 @@ from digest_core.publication import content_hash, validate_artifact
 from html import escape
 
 from web.blog_template import render_blog
-from web.digest import generate_digest_html, slugify_title
+from web.digest import featured_anchors, generate_digest_html
 
 
 class DigestPublisher:
@@ -38,8 +38,9 @@ class DigestPublisher:
         latest_post_name = os.path.basename(latest_post_filename)
 
         featured_links = ""
-        for idx, paper in enumerate(featured[:12], start=1):
-            anchor = slugify_title(paper["title"])
+        visible_featured = featured[:12]
+        anchors = featured_anchors(paper["title"] for paper in visible_featured)
+        for idx, (paper, anchor) in enumerate(zip(visible_featured, anchors, strict=True), start=1):
             cluster = paper.get("cluster_label") or paper.get("topic", "Other")
             featured_links += f"""
             <div class="paper-card">
@@ -149,6 +150,8 @@ class DigestPublisher:
             return self._publish(summaries, narrative, artifacts, metadata, run_id)
 
     def _publish(self, summaries, narrative, artifacts, metadata, run_id):
+        from pipeline.deduplication import deduplicate_papers
+        summaries = deduplicate_papers(sorted(summaries, key=lambda paper: bool(paper.get("brief"))))
         if not any(not paper.get("brief") for paper in summaries):
             raise ValueError("Publication requires featured summaries")
         if any(paper.get("generation_mode") == "unavailable" for paper in summaries if not paper.get("brief")):

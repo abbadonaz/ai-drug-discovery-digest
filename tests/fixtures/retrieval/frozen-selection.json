@@ -1,0 +1,462 @@
+{
+  "input_count": 22,
+  "filtered_count": 12,
+  "featured_count": 12,
+  "backend": "production_hashed_fallback",
+  "hash_seed": "0",
+  "fallback_activated": false,
+  "filtered_order": [
+    "arch-08",
+    "arch-28",
+    "syn-assay-calibration",
+    "arch-11",
+    "arch-13",
+    "arch-06",
+    "arch-49",
+    "arch-25",
+    "arch-30",
+    "arch-50",
+    "arch-02",
+    "arch-47"
+  ],
+  "candidate_order": [
+    "arch-08",
+    "syn-assay-calibration",
+    "arch-28",
+    "arch-13",
+    "arch-49",
+    "arch-11",
+    "arch-06",
+    "arch-30",
+    "arch-25",
+    "arch-50",
+    "arch-47",
+    "arch-02"
+  ],
+  "ranked_featured_order": [
+    {
+      "id": "arch-08",
+      "score": 16
+    },
+    {
+      "id": "arch-28",
+      "score": 15
+    },
+    {
+      "id": "arch-11",
+      "score": 14
+    },
+    {
+      "id": "syn-assay-calibration",
+      "score": 13
+    },
+    {
+      "id": "arch-06",
+      "score": 10
+    },
+    {
+      "id": "arch-50",
+      "score": 10
+    },
+    {
+      "id": "arch-25",
+      "score": 9
+    },
+    {
+      "id": "arch-30",
+      "score": 8
+    },
+    {
+      "id": "arch-02",
+      "score": 7
+    },
+    {
+      "id": "arch-13",
+      "score": 6
+    },
+    {
+      "id": "arch-47",
+      "score": 6
+    },
+    {
+      "id": "arch-49",
+      "score": 4
+    }
+  ],
+  "featured_ids": [
+    "arch-08",
+    "syn-assay-calibration",
+    "arch-28",
+    "arch-13",
+    "arch-49",
+    "arch-11",
+    "arch-06",
+    "arch-30",
+    "arch-25",
+    "arch-50",
+    "arch-47",
+    "arch-02"
+  ],
+  "filtered_metrics": {
+    "tp": 7,
+    "fp": 2,
+    "fn": 2,
+    "tn": 5,
+    "precision": 0.7777777777777778,
+    "recall": 0.7777777777777778,
+    "false_positive_ids": [
+      "arch-47",
+      "syn-assay-calibration"
+    ],
+    "false_negative_ids": [
+      "arch-15",
+      "syn-neural-ligands"
+    ]
+  },
+  "featured_metrics": {
+    "tp": 7,
+    "fp": 2,
+    "fn": 2,
+    "tn": 5,
+    "precision": 0.7777777777777778,
+    "recall": 0.7777777777777778,
+    "false_positive_ids": [
+      "arch-47",
+      "syn-assay-calibration"
+    ],
+    "false_negative_ids": [
+      "arch-15",
+      "syn-neural-ligands"
+    ]
+  },
+  "archived_filtered_metrics": {
+    "tp": 7,
+    "fp": 1,
+    "fn": 1,
+    "tn": 3,
+    "precision": 0.875,
+    "recall": 0.875,
+    "false_positive_ids": [
+      "arch-47"
+    ],
+    "false_negative_ids": [
+      "arch-15"
+    ]
+  },
+  "borderline_retained": [
+    "arch-13",
+    "arch-06",
+    "arch-50"
+  ],
+  "relevant_lost_at_featured_budget": [],
+  "decisions": [
+    {
+      "id": "arch-02",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "PathoMIC: A Benchmark for Cross-Species Antimicrobial Peptide Activity Prediction",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Structure-Based Modeling & Docking",
+      "positive_score": 5.0,
+      "topic_total": 3,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-08",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "MolEmb: Multimodal Large Language Models Can Be Strong Molecular Embedding Models",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Molecular Representation Learning",
+      "positive_score": 39.0,
+      "topic_total": 10,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-11",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "Mol-JEPA: A multimodal Joint Embedding Predictive Architecture for Molecules",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Molecular Representation Learning",
+      "positive_score": 19.0,
+      "topic_total": 5,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-15",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "DeepField: Condensed-Phase Quantum Learning for All-Atom Protein Dynamics in Explicit Water",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Computational Chemistry",
+      "positive_score": 3.0,
+      "topic_total": 1,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-25",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "Docking-Score Landscapes Shape Active-Learning Performance across Vina, Glide, and SILCS",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Structure-Based Modeling & Docking",
+      "positive_score": 11.0,
+      "topic_total": 7,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-28",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "Hit-Triage Pretrained Transformer (Hit-TPT), an Interaction-Agnostic Graph-Transformer for Post-docking Enrichment",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Structure-Based Modeling & Docking",
+      "positive_score": 24.0,
+      "topic_total": 12,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-30",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "XGBoost Prediction of Ionizable Lipid Transfection Potency with Chemistry-Aware Validation",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Uncertainty Quantification",
+      "positive_score": 10.0,
+      "topic_total": 4,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-49",
+      "label": "relevant",
+      "kind": "archived_record",
+      "title": "What Cycle Closure Can and Cannot See in a Relative Binding Free Energy Network",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Computational Chemistry",
+      "positive_score": 14.4,
+      "topic_total": 6,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-04",
+      "label": "irrelevant",
+      "kind": "archived_record",
+      "title": "JIT-Agent: Scaling Harness Intelligence via Just-in-Time Harness Evolution",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Other",
+      "positive_score": 0.0,
+      "topic_total": 0,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-13",
+      "label": "borderline",
+      "kind": "archived_record",
+      "title": "Real-time NMR analysis of glutamine metabolism for screening anti-cancer agents in living cells.",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Structure-Based Modeling & Docking",
+      "positive_score": 9.0,
+      "topic_total": 9,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-14",
+      "label": "irrelevant",
+      "kind": "archived_record",
+      "title": "Graph-Theoretical Analysis of Electrochemical Swelling in Conducting Polymers",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Computational Chemistry",
+      "positive_score": 3.0,
+      "topic_total": 1,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-20",
+      "label": "irrelevant",
+      "kind": "archived_record",
+      "title": "Orientational Order of Linkers Controls ZIF-8 Crystallization",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Computational Chemistry",
+      "positive_score": 3.0,
+      "topic_total": 2,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-47",
+      "label": "irrelevant",
+      "kind": "archived_record",
+      "title": "Total Synthesis: Backbone of Organic Chemistry, a Discipline in Decline?",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Generative Chemistry & Molecular Design",
+      "positive_score": 4.0,
+      "topic_total": 2,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-05",
+      "label": "borderline",
+      "kind": "archived_record",
+      "title": "A Multimodal Foundation Model for Longitudinal Patient Representation and Scalable Insight Generation in Oncology",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Other",
+      "positive_score": 0.0,
+      "topic_total": 0,
+      "weak_docking": false,
+      "generic_biomedical": true,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-06",
+      "label": "borderline",
+      "kind": "archived_record",
+      "title": "Differential Learning for Robust Prediction of Thermal Stability with Application to Energetic Materials",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Molecular Representation Learning",
+      "positive_score": 16.0,
+      "topic_total": 6,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-35",
+      "label": "borderline",
+      "kind": "archived_record",
+      "title": "Insights into Lithium Diffusion in Crystalline and Amorphous Solid Electrolytes with Machine Learning Interatomic Potentials",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Computational Chemistry",
+      "positive_score": 3.0,
+      "topic_total": 1,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "arch-48",
+      "label": "borderline",
+      "kind": "archived_record",
+      "title": "A modular and low-cost self-driving lab platform for battery electrolyte optimization",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Bayesian Optimization & Active Learning",
+      "positive_score": 10.0,
+      "topic_total": 4,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": false
+    },
+    {
+      "id": "arch-50",
+      "label": "borderline",
+      "kind": "archived_record",
+      "title": "Rescuable Stagnation: A Diagnostic for Benchmark Suitability in LLM-Guided Materials Optimization",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Bayesian Optimization & Active Learning",
+      "positive_score": 10.0,
+      "topic_total": 4,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "syn-neural-ligands",
+      "label": "relevant",
+      "kind": "synthetic_control",
+      "title": "Neural affinity prediction for choosing tight-binding ligands",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Other",
+      "positive_score": 0.0,
+      "topic_total": 0,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "syn-traffic",
+      "label": "irrelevant",
+      "kind": "synthetic_control",
+      "title": "Convolutional networks for road traffic sign recognition",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Other",
+      "positive_score": 0.0,
+      "topic_total": 0,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": false
+    },
+    {
+      "id": "syn-biomarker",
+      "label": "irrelevant",
+      "kind": "synthetic_control",
+      "title": "Cancer biomarker prognosis with docking validation",
+      "filtered_in": false,
+      "featured": false,
+      "topic": "Other",
+      "positive_score": 0.0,
+      "topic_total": 0,
+      "weak_docking": true,
+      "generic_biomedical": true,
+      "topic_precision_passed": true
+    },
+    {
+      "id": "syn-assay-calibration",
+      "label": "irrelevant",
+      "kind": "synthetic_control",
+      "title": "Calibration of chemical assays in a teaching laboratory",
+      "filtered_in": true,
+      "featured": true,
+      "topic": "Uncertainty Quantification",
+      "positive_score": 22.2,
+      "topic_total": 5,
+      "weak_docking": false,
+      "generic_biomedical": false,
+      "topic_precision_passed": true
+    }
+  ]
+}

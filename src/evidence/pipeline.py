@@ -1,19 +1,28 @@
+"""Prepare featured evidence and brief references before summary generation.
+
+Dependencies are injected so PDF retrieval, extraction and evidence gates can be
+tested without network access or local model inference.
+"""
+
 import re
 from dataclasses import dataclass
-from typing import Callable
+from typing import Any, Callable
 
 from evidence.clean_sentences import clean_sentences
 from evidence.selector import has_sufficient_summary_evidence
 from evidence.pdf_extract import split_sentences
 from evidence.pdf_document import extract_pdf_document
 from digest_core.config import EVIDENCE_SELECTION_STRATEGY
+from pipeline.deduplication import IDENTITY_FIELDS
 
 
-def normalize_text(text):
+def normalize_text(text: str | None) -> str:
+    """Normalize punctuation and case for title/abstract equality checks."""
     return re.sub(r"\W+", " ", (text or "").lower()).strip()
 
 
-def is_informative_abstract(title, abstract):
+def is_informative_abstract(title: str | None, abstract: str | None) -> bool:
+    """Reject missing, title-only or very short abstracts before evidence gating."""
     abstract = (abstract or "").strip()
     if not abstract:
         return False
@@ -24,9 +33,10 @@ def is_informative_abstract(title, abstract):
     return len(abstract) >= 120 and any(char in abstract for char in ".!?")
 
 
-def make_brief_record(paper):
+def make_brief_record(paper: dict[str, Any]) -> dict[str, Any]:
+    """Retain reference and selection metadata without generating summary text."""
     return {
-        **{key: paper[key] for key in ("full_text_retrieval", "full_text_fallback_reason", "extraction_diagnostics", "selection_diagnostics") if key in paper},
+        **{key: paper[key] for key in (*IDENTITY_FIELDS, "full_text_retrieval", "full_text_fallback_reason", "extraction_diagnostics", "selection_diagnostics") if key in paper},
         "title": paper["title"],
         "url": paper["url"],
         "topic": paper.get("topic", "Other"),
@@ -44,6 +54,7 @@ def build_abstract_record(
     evidence_validator=has_sufficient_summary_evidence,
     strategy=None,
 ):
+    """Return an abstract-only record if both informativeness and evidence gates pass."""
     abstract = (abstract or "").strip()
     if not is_informative_abstract(paper.get("title", ""), abstract):
         return None
@@ -53,6 +64,7 @@ def build_abstract_record(
         abstract_sentences = [abstract]
 
     record = {
+        **{key: paper[key] for key in IDENTITY_FIELDS if key in paper},
         "title": paper["title"],
         "url": paper["url"],
         "topic": paper.get("topic", "Other"),
@@ -76,6 +88,8 @@ def build_abstract_record(
 
 @dataclass(frozen=True)
 class EvidenceBuilderDependencies:
+    """Inject I/O and ranking operations while retaining production defaults."""
+
     download_pdf: Callable[[dict], object]
     extract_pdf_text: Callable[[object], str]
     extract_sections: Callable[[str], dict]
@@ -87,6 +101,8 @@ class EvidenceBuilderDependencies:
 
 
 class FeaturedPaperEvidenceBuilder:
+    """Prepare legacy or section-aware evidence under the selected fallback policy."""
+
     def __init__(self, dependencies: EvidenceBuilderDependencies, strategy=None, summary_format=None, fallback_policy="allow"):
         self.dependencies = dependencies
         self.summary_format = summary_format
@@ -97,26 +113,14 @@ class FeaturedPaperEvidenceBuilder:
         if self.strategy not in {"legacy", "section_aware"}:
             raise ValueError("Unknown evidence selection strategy")
 
-    def build_featured_record(self, paper):
+    def build_featured_record(self, paper: dict[str, Any]) -> dict[str, Any] | None:
+        """Build evidence or return ``None`` when it cannot support a featured entry."""
         if self.strategy == "section_aware":
             return self._build_section_record(paper)
         pdf_path = self.dependencies.download_pdf(paper)
-        if not pdf_path:
-            return build_abstract_record(
-                paper,
-                paper.get("abstract"),
-                evidence_validator=self.dependencies.evidence_validator,
-                strategy="legacy",
-            )
-
-        text = self.dependencies.extract_pdf_text(pdf_path)
+        text = self.dependencies.extract_pdf_text(pdf_path) if pdf_path else ""
         if not text:
-            return build_abstract_record(
-                paper,
-                paper.get("abstract"),
-                evidence_validator=self.dependencies.evidence_validator,
-                strategy="legacy",
-            )
+            return self._build_legacy_abstract_record(paper)
 
         sections = self.dependencies.extract_sections(text)
         source_abstract = (paper.get("abstract") or "").strip()
@@ -128,6 +132,7 @@ class FeaturedPaperEvidenceBuilder:
         ranked = self.dependencies.rank_sentences(sentences, top_k=25)
 
         record = {
+            **{key: paper[key] for key in IDENTITY_FIELDS if key in paper},
             "evidence_strategy": "legacy",
             "title": paper["title"],
             "url": paper["url"],
@@ -149,14 +154,18 @@ class FeaturedPaperEvidenceBuilder:
         }
 
         if not self.dependencies.evidence_validator(record):
-            return build_abstract_record(
-                paper,
-                paper.get("abstract"),
-                evidence_validator=self.dependencies.evidence_validator,
-                strategy="legacy",
-            )
+            return self._build_legacy_abstract_record(paper)
 
         return record
+
+    def _build_legacy_abstract_record(self, paper: dict[str, Any]) -> dict[str, Any] | None:
+        """Apply the same abstract validation after missing or rejected legacy PDFs."""
+        return build_abstract_record(
+            paper,
+            paper.get("abstract"),
+            evidence_validator=self.dependencies.evidence_validator,
+            strategy="legacy",
+        )
 
     def _build_section_record(self, paper):
         from evidence.scientific_sections import abstract_passages, build_passages, detect_sections, extract_document_abstract

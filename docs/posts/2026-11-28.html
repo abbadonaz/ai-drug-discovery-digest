@@ -1,0 +1,1347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Drug Discovery Digest</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #eef3f5;
+            --bg-accent: #dde9ec;
+            --paper: rgba(255, 255, 255, 0.92);
+            --paper-strong: #ffffff;
+            --ink: #13212b;
+            --muted: #51626f;
+            --line: #cad7de;
+            --teal: #0c6b63;
+            --teal-soft: #dff2ee;
+            --slate: #d9e3ea;
+            --gold: #b8892d;
+            --gold-soft: #f5edd7;
+            --shadow: 0 24px 60px rgba(19, 33, 43, 0.10);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(12, 107, 99, 0.10), transparent 30%),
+                radial-gradient(circle at top right, rgba(184, 137, 45, 0.10), transparent 28%),
+                linear-gradient(180deg, var(--bg) 0%, #f7fafb 100%);
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.65;
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 18px 72px;
+        }
+
+        .hero {
+            background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(248,251,252,0.88));
+            border: 1px solid rgba(202, 215, 222, 0.9);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 34px;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(135deg, rgba(12, 107, 99, 0.12), transparent 45%),
+                linear-gradient(315deg, rgba(184, 137, 45, 0.12), transparent 42%);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            padding: 32px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(2.2rem, 4.6vw, 4rem);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 760px;
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .meta-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+            font-family: "Segoe UI", sans-serif;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .meta-chip {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.82);
+            border: 1px solid var(--line);
+        }
+
+        .profile-card {
+            width: min(280px, 100%);
+            background: rgba(255,255,255,0.84);
+            border: 1px solid rgba(202, 215, 222, 0.95);
+            border-radius: 22px;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .profile-card img {
+            width: 76px;
+            height: 76px;
+            border-radius: 18px;
+            display: block;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 24px rgba(19, 33, 43, 0.18);
+        }
+
+        .profile-card strong {
+            display: block;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1rem;
+        }
+
+        .profile-card span {
+            display: block;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+            margin: 6px 0 14px;
+        }
+
+        .profile-card a {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .profile-card a:hover {
+            text-decoration: none;
+            background: var(--teal);
+        }
+
+        .content-frame {
+            background: var(--paper);
+            border: 1px solid rgba(202, 215, 222, 0.92);
+            border-radius: 26px;
+            box-shadow: var(--shadow);
+            padding: 26px;
+        }
+
+        .digest-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(239,245,247,0.95));
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+        }
+
+        .section-headline, .section-title {
+            font-family: "Segoe UI", sans-serif;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            line-height: 1.15;
+            margin: 0 0 12px;
+            letter-spacing: -0.03em;
+        }
+
+        .section-subtitle {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .footer {
+            margin-top: 28px;
+            padding: 22px 8px 0;
+            border-top: 1px solid var(--line);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+        }
+
+        .paper-card {
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 20px;
+            background: var(--paper-strong);
+            margin-bottom: 18px;
+        }
+
+        .must-read-container {
+            margin-bottom: 32px;
+        }
+
+        .must-read-badge {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--gold-soft);
+            color: #7b5b18;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .must-read-paper, .insights-container, .optional-section {
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: rgba(255,255,255,0.9);
+            padding: 24px;
+        }
+
+        .must-read-paper {
+            background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(248,252,251,0.92));
+        }
+
+        .must-read-title {
+            margin: 12px 0 14px;
+            font-size: clamp(1.7rem, 3vw, 2.4rem);
+            line-height: 1.18;
+        }
+
+        .must-read-meta, .must-read-action {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .must-read-summary, .insights-body, .paper-summary-featured {
+            color: var(--ink);
+        }
+
+        .must-read-summary p, .insights-body p, .paper-summary-featured p {
+            margin: 0 0 12px;
+        }
+
+        .must-read-summary ul, .insights-body ul, .paper-summary-featured ul {
+            margin: 0 0 12px 20px;
+        }
+
+        .topic-badge, .rank-indicator {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.88rem;
+            border: 1px solid var(--line);
+        }
+
+        .topic-badge {
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-weight: 700;
+        }
+
+        .rank-indicator {
+            background: rgba(255,255,255,0.9);
+            color: var(--muted);
+        }
+
+        .btn-primary, .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-family: "Segoe UI", sans-serif;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--teal);
+            border: 1px solid var(--line);
+        }
+
+        .featured-section {
+            margin-top: 34px;
+        }
+
+        .topic-group {
+            margin-top: 28px;
+        }
+
+        .topic-header {
+            margin: 0 0 14px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1.15rem;
+            color: var(--teal);
+        }
+
+        .papers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .paper-card-featured {
+            position: relative;
+            background: rgba(255,255,255,0.94);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 100%;
+        }
+
+        .paper-rank {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--gold-soft);
+            color: #7b5b18;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .paper-title-featured {
+            margin: 0 0 12px;
+            padding-right: 56px;
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+
+        .paper-footer {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .link-read-more {
+            font-weight: 700;
+        }
+
+        .brief-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .brief-topic-title {
+            margin: 0 0 10px;
+            font-family: "Segoe UI", sans-serif;
+            color: var(--teal);
+        }
+
+        .brief-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brief-item:last-child {
+            border-bottom: 0;
+        }
+
+        .brief-link {
+            font-family: "Segoe UI", sans-serif;
+            font-weight: 600;
+        }
+
+        .paper-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .briefing-panel, .comparison-section {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.94);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .briefing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .briefing-block {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 16px;
+        }
+
+        .briefing-block h3 {
+            margin: 0 0 10px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1rem;
+            color: var(--ink);
+        }
+
+        .signal-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 8px;
+        }
+
+        .signal-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 8px;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .signal-list li:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .signal-list span {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .cluster-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .cluster-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 14px;
+            align-items: start;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 16px;
+        }
+
+        .cluster-row h3 {
+            margin: 0 0 6px;
+            color: var(--teal);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1rem;
+        }
+
+        .cluster-row p {
+            margin: 0;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .cluster-row span, .paper-meta-line span {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: #e8ebf6;
+            color: #4d5c91;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .comparison-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+            text-align: left;
+        }
+
+        .comparison-table th {
+            background: #f7fafb;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .paper-meta-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .evidence-box {
+            margin-top: 16px;
+            border-top: 1px solid var(--line);
+            padding-top: 14px;
+        }
+
+        .evidence-box h5 {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .evidence-detail {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            margin-top: 8px;
+            background: #fbfcfc;
+        }
+
+        .evidence-detail summary {
+            cursor: pointer;
+            padding: 10px 12px;
+            font-family: "Segoe UI", sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .evidence-detail ul {
+            margin: 0;
+            padding: 0 12px 12px 28px;
+        }
+
+        .evidence-detail li {
+            margin: 8px 0;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .evidence-detail li span {
+            display: inline-block;
+            margin-right: 8px;
+            color: #9c4558;
+            font-weight: 700;
+        }
+
+        .hero, .content-frame, .must-read-paper, .insights-container, .optional-section, .paper-card, .paper-card-featured, .stat-card {
+            border-radius: 10px;
+        }
+
+        .hero h1, .section-headline, .section-title {
+            letter-spacing: 0;
+        }
+
+        .topic-tabs-section {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.94);
+            padding: 24px;
+            margin-top: 28px;
+        }
+
+        .topic-tabs {
+            display: grid;
+            gap: 18px;
+        }
+
+        .topic-tab-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 14px;
+        }
+
+        .topic-tab-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .topic-tab-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .topic-tab-label strong {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            min-height: 24px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #f1f5f7;
+            color: var(--ink);
+            font-size: 0.78rem;
+        }
+
+        .topic-tab-input:checked + .topic-tab-label {
+            border-color: rgba(12, 107, 99, 0.45);
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .topic-tab-input:focus-visible + .topic-tab-label {
+            outline: 3px solid rgba(12, 107, 99, 0.22);
+            outline-offset: 2px;
+        }
+
+        .topic-tab-panel {
+            display: none;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 18px;
+        }
+
+        .topic-tab-controls:has(#topic-tab-0:checked) ~ .topic-tab-panels #topic-panel-0,
+        .topic-tab-controls:has(#topic-tab-1:checked) ~ .topic-tab-panels #topic-panel-1,
+        .topic-tab-controls:has(#topic-tab-2:checked) ~ .topic-tab-panels #topic-panel-2,
+        .topic-tab-controls:has(#topic-tab-3:checked) ~ .topic-tab-panels #topic-panel-3,
+        .topic-tab-controls:has(#topic-tab-4:checked) ~ .topic-tab-panels #topic-panel-4,
+        .topic-tab-controls:has(#topic-tab-5:checked) ~ .topic-tab-panels #topic-panel-5,
+        .topic-tab-controls:has(#topic-tab-6:checked) ~ .topic-tab-panels #topic-panel-6,
+        .topic-tab-controls:has(#topic-tab-7:checked) ~ .topic-tab-panels #topic-panel-7,
+        .topic-tab-controls:has(#topic-tab-8:checked) ~ .topic-tab-panels #topic-panel-8,
+        .topic-tab-controls:has(#topic-tab-9:checked) ~ .topic-tab-panels #topic-panel-9 {
+            display: block;
+        }
+
+        .topic-panel-header {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 16px;
+            align-items: start;
+            margin-bottom: 18px;
+        }
+
+        .topic-panel-header h3 {
+            margin: 0 0 4px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1.25rem;
+        }
+
+        .topic-panel-header p {
+            margin: 0;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .topic-panel-header > span {
+            display: inline-flex;
+            align-items: center;
+            min-height: 32px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: var(--gold-soft);
+            color: #7b5b18;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .topic-panel-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(260px, 0.38fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .topic-panel-grid h4, .topic-reference-panel h4 {
+            margin: 0 0 12px;
+            font-family: "Segoe UI", sans-serif;
+            color: var(--ink);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .topic-reference-panel {
+            position: sticky;
+            top: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #f9fbfc;
+            padding: 14px;
+        }
+
+        .compact-reference-list {
+            gap: 0;
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .page-shell {
+                padding: 16px 12px 48px;
+            }
+
+            .hero-inner, .content-frame {
+                padding: 18px;
+            }
+
+            .footer {
+                flex-direction: column;
+            }
+
+            .cluster-row {
+                grid-template-columns: 1fr;
+            }
+
+            .signal-list li {
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .topic-panel-header, .topic-panel-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topic-reference-panel {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="eyebrow">Scientific Literature Intelligence</div>
+                    <h1>AI Drug Discovery Digest</h1>
+                    <p>Weekly literature intelligence for drug discovery, cheminformatics, and molecular AI</p>
+                    <div class="meta-strip">
+                        <div class="meta-chip">Published November 28, 2026</div>
+                        <div class="meta-chip">Sources: arXiv, PubMed, ChemRxiv</div>
+                        <div class="meta-chip">Local summarization with Ollama</div>
+                    </div>
+                </div>
+                <aside class="profile-card">
+                    <img src="https://github.com/abbadonaz.png" alt="GitHub avatar for abbadonaz">
+                    <strong>abbadonaz</strong>
+                    <span>Maintainer of this automated digest for drug discovery and molecular AI.</span>
+                    <a href="https://github.com/abbadonaz">View GitHub Profile</a>
+                </aside>
+            </div>
+        </header>
+
+        <main class="content-frame">
+            
+    <div class="digest-stats">
+        <div class="stat-card">
+            <span class="stat-value">5</span>
+            <span class="stat-label">Featured papers</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">13</span>
+            <span class="stat-label">Additional references</span>
+        </div>
+    </div>
+    
+    <section class="briefing-panel">
+        <div>
+            <h2 class="section-headline">Research brief</h2>
+            <p class="section-subtitle">A compact orientation layer for scanning the week before opening individual papers.</p>
+        </div>
+        <div class="briefing-grid">
+            <div class="briefing-block">
+                <h3>Dominant topics</h3>
+                <ul class="signal-list"><li><strong>Structure-Based Modeling &amp; Docking</strong><span>6 paper(s)</span></li><li><strong>Molecular Representation Learning</strong><span>3 paper(s)</span></li><li><strong>Computational Chemistry</strong><span>3 paper(s)</span></li><li><strong>Drug Discovery &amp; Cheminformatics</strong><span>2 paper(s)</span></li></ul>
+            </div>
+            <div class="briefing-block">
+                <h3>Active clusters</h3>
+                <ul class="signal-list"><li><strong>Computational Chemistry</strong><span>13 representative/reference paper(s)</span></li><li><strong>Structure-Based Modeling &amp; Docking</strong><span>4 representative/reference paper(s)</span></li><li><strong>Uncertainty Quantification</strong><span>1 representative/reference paper(s)</span></li></ul>
+            </div>
+        </div>
+    </section>
+    
+    <section class="comparison-section">
+        <h2 class="section-headline">Weekly literature map</h2>
+        <p class="section-subtitle">Featured papers are selected as representatives of the strongest clusters in this batch.</p>
+        <div class="cluster-grid">
+    
+        <div class="cluster-row">
+            <div>
+                <h3>Computational Chemistry</h3>
+                <p>Computational Chemistry is represented by 57 paper(s) in this batch. Representative work includes: Ruby: State-of-the-Art Potency Prediction across Discovery Regimes Using Learned Structural Representations; Machine learning and cheminformatics-driven identification of potential histone deacetylase 1 inhibitor candidates.; STORM: A Lightweight Structure-Free Model for Binding Affinity Prediction.</p>
+            </div>
+            <span>3 selected</span>
+        </div>
+        
+        <div class="cluster-row">
+            <div>
+                <h3>Structure-Based Modeling &amp; Docking</h3>
+                <p>Structure-Based Modeling &amp; Docking is represented by 1 paper(s) in this batch. Representative work includes: A new chylomicron-independent pathway is responsible for intestinal lymphatic transport of the S1PR1 immunomodulator SEW2871..</p>
+            </div>
+            <span>2 selected</span>
+        </div>
+        
+        </div>
+    </section>
+    
+    <section class="comparison-section">
+        <h2 class="section-headline">At-a-glance comparison</h2>
+        <p class="section-subtitle">Use this table to compare topic fit, cluster context, final digest priority, and representative selection strength.</p>
+        <div class="table-wrap">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Paper</th>
+                        <th>Topic</th>
+                        <th>Cluster</th>
+                        <th>Digest score</th>
+                    </tr>
+                </thead>
+                <tbody>
+        <tr>
+            <td>1</td>
+            <td><a href="#machine-learning-and-cheminformatics-driven-identification-of-potential-histone-deacetylase-1-inhibitor-candidates">Machine learning and cheminformatics-driven identification of potential histone deacetylase 1 inhibitor candidates.</a></td>
+            <td>Drug Discovery &amp; Cheminformatics</td>
+            <td>Computational Chemistry</td>
+            <td>12.00</td>
+        </tr>
+        
+        <tr>
+            <td>2</td>
+            <td><a href="#storm-a-lightweight-structure-free-model-for-binding-affinity-prediction">STORM: A Lightweight Structure-Free Model for Binding Affinity Prediction</a></td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>Computational Chemistry</td>
+            <td>12.00</td>
+        </tr>
+        
+        <tr>
+            <td>3</td>
+            <td><a href="#ruby-state-of-the-art-potency-prediction-across-discovery-regimes-using-learned-structural-representations">Ruby: State-of-the-Art Potency Prediction across Discovery Regimes Using Learned Structural Representations</a></td>
+            <td>Drug Discovery &amp; Cheminformatics</td>
+            <td>Computational Chemistry</td>
+            <td>11.00</td>
+        </tr>
+        
+        <tr>
+            <td>4</td>
+            <td><a href="#a-new-chylomicron-independent-pathway-is-responsible-for-intestinal-lymphatic-transport-of-the-s1pr1-immunomodulator-sew2871">A new chylomicron-independent pathway is responsible for intestinal lymphatic transport of the S1PR1 immunomodulator SEW2871.</a></td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>10.00</td>
+        </tr>
+        
+        <tr>
+            <td>5</td>
+            <td><a href="#integrated-in-vitro-in-vivo-and-in-silico-evaluation-of-mussaenda-roxburghii-hook-f-leaves-antioxidant-anti-inflammatory-and-network-based-mechanistic-insights">Integrated in vitro, in vivo and in silico evaluation of Mussaenda roxburghii Hook.f. leaves: antioxidant, anti-inflammatory and network-based mechanistic insights.</a></td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>10.00</td>
+        </tr>
+        </tbody>
+            </table>
+        </div>
+    </section>
+    
+    <section class="insights-container">
+        <h2 class="section-headline">Weekly research themes</h2>
+        <p class="section-subtitle">A short editorial synthesis of the strongest scientific directions in this batch.</p>
+        <div class="insights-body">
+            <p>Editorial reading guide: Review the individual papers and their cited source passages. Source associations are not independent scientific verification.</p>
+        </div>
+    </section>
+    
+    <section class="topic-tabs-section">
+        <div class="topic-tabs-header">
+            <h2 class="section-headline">Explore by research category</h2>
+            <p class="section-subtitle">Switch categories to compare expanded summaries, cluster context, and additional references without losing the weekly overview.</p>
+        </div>
+        <div class="topic-tabs">
+            <div class="topic-tab-controls">
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-0" aria-controls="topic-panel-0" checked>
+        <label class="topic-tab-label" for="topic-tab-0">
+            <span>Computational Chemistry</span>
+            <strong>0 + 3</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-1" aria-controls="topic-panel-1">
+        <label class="topic-tab-label" for="topic-tab-1">
+            <span>Drug Discovery &amp; Cheminformatics</span>
+            <strong>2 + 0</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-2" aria-controls="topic-panel-2">
+        <label class="topic-tab-label" for="topic-tab-2">
+            <span>Generative Chemistry &amp; Molecular Design</span>
+            <strong>0 + 1</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-3" aria-controls="topic-panel-3">
+        <label class="topic-tab-label" for="topic-tab-3">
+            <span>Molecular Representation Learning</span>
+            <strong>0 + 3</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-4" aria-controls="topic-panel-4">
+        <label class="topic-tab-label" for="topic-tab-4">
+            <span>QSAR &amp; ADMET</span>
+            <strong>0 + 1</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-5" aria-controls="topic-panel-5">
+        <label class="topic-tab-label" for="topic-tab-5">
+            <span>Structure-Based Modeling &amp; Docking</span>
+            <strong>3 + 3</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-6" aria-controls="topic-panel-6">
+        <label class="topic-tab-label" for="topic-tab-6">
+            <span>Uncertainty Quantification</span>
+            <strong>0 + 2</strong>
+        </label>
+        </div>
+            <div class="topic-tab-panels">
+        <section class="topic-tab-panel" id="topic-panel-0">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Computational Chemistry</h3>
+                    <p>0 featured summary paper(s), 3 additional reference(s).</p>
+                </div>
+                <span>3 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        <p class="section-subtitle">No expanded summaries for this topic.</p>
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.28810v1" class="brief-link">Learning free energy across a differentiable temperature range by deep generative modeling</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012588/v1" class="brief-link">Gap-weighted diversity space for pool-based molecular screening and why the metric decides whether active learning helps</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43085125/" class="brief-link">A computational hypothesis for δ-tocotrienol modulation of VEGFR2: Stable occupancy of a DFG-adjacent pocket and a DFG-out-like conformation.</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-1">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Drug Discovery &amp; Cheminformatics</h3>
+                    <p>2 featured summary paper(s), 0 additional reference(s).</p>
+                </div>
+                <span>2 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="machine-learning-and-cheminformatics-driven-identification-of-potential-histone-deacetylase-1-inhibitor-candidates">
+        <div class="paper-rank">#1</div>
+        <h4 class="paper-title-featured">Machine learning and cheminformatics-driven identification of potential histone deacetylase 1 inhibitor candidates.</h4>
+        <div class="paper-meta-line">
+            <span>Computational Chemistry</span>
+            <span>digest 12.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: Extractive fallback. Evidence available: Abstract only. Referenced evidence (unverified): abstract only; not a comprehensive article review. Model: not used / unknown. Sections withheld by mechanical checks: 2. Source support remains unverified. Full-text fallback: retrieval_unavailable.</p>
+            <p>Extractive fallback source references. Scientific support has not been independently verified.</p><section class="scientific-summary-section" data-summary-section="research_question"><h3>Research question</h3><p>Source passage (unverified): In this study, we introduce a machine learning-driven screening pipeline that can identify novel scaffolds from large chemical libraries that are structurally viable potential HDAC1 inhibitor candidates. This integrated ML and cheminformatics workflow successfully identified novel in-silico candidate scaffolds against HDAC1, demonstrating an efficient computational pipeline to accelerate the discovery and prioritization of epigenetic inhibitor candidates.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pd153759b95fc47f48595" data-citation-status="resolved"><code>Pd153759b95fc47f48595</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>In this study, we introduce a machine learning-driven screening pipeline that can identify novel scaffolds from large chemical libraries that are structurally viable potential HDAC1 inhibitor candidates.</p></blockquote></li><li data-passage-id="P1bf37ad9e256c1af9459" data-citation-status="resolved"><code>P1bf37ad9e256c1af9459</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>This integrated ML and cheminformatics workflow successfully identified novel in-silico candidate scaffolds against HDAC1, demonstrating an efficient computational pipeline to accelerate the discovery and prioritization of epigenetic inhibitor candidates.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="methodology"><h3>Methodology</h3><p>Source passage (unverified): After comprehensive testing of machine learning models with multiple input training features, an XGBoost model combined with high-resolution ECFP6 topological fingerprints was found to be the best option for inhibitor identification. This understanding allowed for successful scaffold hopping by the ML model, leading to a new carboxylate-based lead (CX-2) and hydroxamate-based (HX-1 and HX-2) compounds as potential inhibitor candidates.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P860dc0a5a55864ef9021" data-citation-status="resolved"><code>P860dc0a5a55864ef9021</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>After comprehensive testing of machine learning models with multiple input training features, an XGBoost model combined with high-resolution ECFP6 topological fingerprints was found to be the best option for inhibitor identification.</p></blockquote></li><li data-passage-id="P22fde1f6ac2708d3e8bb" data-citation-status="resolved"><code>P22fde1f6ac2708d3e8bb</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>This understanding allowed for successful scaffold hopping by the ML model, leading to a new carboxylate-based lead (CX-2) and hydroxamate-based (HX-1 and HX-2) compounds as potential inhibitor candidates.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="quantitative_findings"><h3>Key quantitative findings</h3><p>Not established in the selected evidence.</p><details class="evidence-detail"><summary>Cited source passages (0)</summary><p>Source association only; scientific support remains unverified.</p><p>No passage IDs recorded for this section.</p></details></section><section class="scientific-summary-section" data-summary-section="validation"><h3>Validation and reliability</h3><p>Source passage (unverified): After comprehensive testing of machine learning models with multiple input training features, an XGBoost model combined with high-resolution ECFP6 topological fingerprints was found to be the best option for inhibitor identification. Further molecular docking and 200 ns molecular dynamics (MD) simulations showed that these compounds perform comparably to existing HDAC1 inhibitors (Vorinostat and Valproic acid).</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P860dc0a5a55864ef9021" data-citation-status="resolved"><code>P860dc0a5a55864ef9021</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>After comprehensive testing of machine learning models with multiple input training features, an XGBoost model combined with high-resolution ECFP6 topological fingerprints was found to be the best option for inhibitor identification.</p></blockquote></li><li data-passage-id="P24a4de6a7912323b93dd" data-citation-status="resolved"><code>P24a4de6a7912323b93dd</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Further molecular docking and 200 ns molecular dynamics (MD) simulations showed that these compounds perform comparably to existing HDAC1 inhibitors (Vorinostat and Valproic acid).</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="limitations"><h3>Limitations</h3><p>Not established in the selected evidence.</p><details class="evidence-detail"><summary>Cited source passages (0)</summary><p>Source association only; scientific support remains unverified.</p><p>No passage IDs recorded for this section.</p></details></section><section class="scientific-summary-section" data-summary-section="relevance"><h3>Relevance to computational drug discovery</h3><p>Source passage (unverified): In this study, we introduce a machine learning-driven screening pipeline that can identify novel scaffolds from large chemical libraries that are structurally viable potential HDAC1 inhibitor candidates. This integrated ML and cheminformatics workflow successfully identified novel in-silico candidate scaffolds against HDAC1, demonstrating an efficient computational pipeline to accelerate the discovery and prioritization of epigenetic inhibitor candidates.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pd153759b95fc47f48595" data-citation-status="resolved"><code>Pd153759b95fc47f48595</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>In this study, we introduce a machine learning-driven screening pipeline that can identify novel scaffolds from large chemical libraries that are structurally viable potential HDAC1 inhibitor candidates.</p></blockquote></li><li data-passage-id="P1bf37ad9e256c1af9459" data-citation-status="resolved"><code>P1bf37ad9e256c1af9459</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>This integrated ML and cheminformatics workflow successfully identified novel in-silico candidate scaffolds against HDAC1, demonstrating an efficient computational pipeline to accelerate the discovery and prioritization of epigenetic inhibitor candidates.</p></blockquote></li></ol></details></section>
+        </div>
+        
+        <div class="paper-footer">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43068406/" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+    <article class="paper-card-featured" id="ruby-state-of-the-art-potency-prediction-across-discovery-regimes-using-learned-structural-representations">
+        <div class="paper-rank">#3</div>
+        <h4 class="paper-title-featured">Ruby: State-of-the-Art Potency Prediction across Discovery Regimes Using Learned Structural Representations</h4>
+        <div class="paper-meta-line">
+            <span>Computational Chemistry</span>
+            <span>digest 11.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: Extractive fallback. Evidence available: PDF/full text available (selected passages may be abstract-only). Referenced evidence (unverified): full-text passages. Model: not used / unknown.</p>
+            <p>Extractive fallback source references. Scientific support has not been independently verified.</p><section class="scientific-summary-section" data-summary-section="research_question"><h3>Research question</h3><p>Source passage (unverified): We introduce Ruby, a potency prediction model that uses Pearl’s intermediate pair representation to predict activity without generating an explicit protein–ligand pose for each compound. We evaluate its use for early enrichment in HitID, zero-shot potency ranking in H2L, and prediction after assay-specific recalibration and fine-tuning in LeadOp. These settings test whether the same pretrained predictor can support both broad screening with limited on-target data and focused prioritization as experimental measurements accumulate.</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P7bee2d23782402f731e9" data-citation-status="resolved"><code>P7bee2d23782402f731e9</code> — 1. Introduction — Page 3<blockquote><p>We introduce Ruby, a potency prediction model that uses Pearl’s intermediate pair representation to predict activity without generating an explicit protein–ligand pose for each compound. We evaluate its use for early enrichment in HitID, zero-shot potency ranking in H2L, and prediction after assay-specific recalibration and fine-tuning in LeadOp. These settings test whether the same pretrained predictor can support both broad screening with limited on-target data and focused prioritization as experimental measurements accumulate.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="methodology"><h3>Methodology</h3><p>Source passage (unverified): We introduce Ruby, a potency prediction model that uses Pearl’s intermediate pair representation to predict activity without generating an explicit protein–ligand pose for each compound. We evaluate its use for early enrichment in HitID, zero-shot potency ranking in H2L, and prediction after assay-specific recalibration and fine-tuning in LeadOp. These settings test whether the same pretrained predictor can support both broad screening with limited on-target data and focused prioritization as experimental measurements accumulate. Fine-tuning and model selection. For Ruby, Boltz-2, Nesso-1, and AQAffinity, we update the last one, two, or three layers of the potency prediction head while keeping the rest of the model fixed. We precompute the inputs to these layers so that training does not require repeatedly running the full model. For each model and data budget, we select the number of layers to update and the other training settings using the two-stage validation search in Table 11. We rank configurations using a score that combines Spearman correlation, MAE, and average precision for identifying the highest-potency 20% of compounds. The three best configurations are refitted on the training pool at that data budget, and their predictions are averaged for the held-out test fold.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P7bee2d23782402f731e9" data-citation-status="resolved"><code>P7bee2d23782402f731e9</code> — 1. Introduction — Page 3<blockquote><p>We introduce Ruby, a potency prediction model that uses Pearl’s intermediate pair representation to predict activity without generating an explicit protein–ligand pose for each compound. We evaluate its use for early enrichment in HitID, zero-shot potency ranking in H2L, and prediction after assay-specific recalibration and fine-tuning in LeadOp. These settings test whether the same pretrained predictor can support both broad screening with limited on-target data and focused prioritization as experimental measurements accumulate.</p></blockquote></li><li data-passage-id="Pcec16e2207f7f1b6f69e" data-citation-status="resolved"><code>Pcec16e2207f7f1b6f69e</code> — Method — Page 37<blockquote><p>Fine-tuning and model selection. For Ruby, Boltz-2, Nesso-1, and AQAffinity, we update the last one, two, or three layers of the potency prediction head while keeping the rest of the model fixed. We precompute the inputs to these layers so that training does not require repeatedly running the full model. For each model and data budget, we select the number of layers to update and the other training settings using the two-stage validation search in Table 11. We rank configurations using a score that combines Spearman correlation, MAE, and average precision for identifying the highest-potency 20% of compounds. The three best configurations are refitted on the training pool at that data budget, and their predictions are averaged for the held-out test fold.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="quantitative_findings"><h3>Key quantitative findings</h3><p>Source passage (unverified): The bottom row of Figure 5 shows performance over rolling-temporal recalibration within the assay. Ruby’s mean MAE is 0.53 pX, compared with 0.74 pX for Boltz-2, the lowest-MAE plotted comparator. On the shared recalibrated cohort, Ruby reaches mean 𝜌 = 0.71 and 𝑟 = 0.70, compared with 0.51 and 0.49 for Boltz-2. Appendix Table 9 reports results for each assay. Ruby Max achieves a mean nEF@1% of 0.43 versus 0.23 for the Boltz-2 reference setting, and it scores compounds more than 7.5 times faster at the recorded inference rates. Similarly, Ruby High reaches 0.39 versus 0.18 for Nesso-1 while being 3 times faster.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P325faf735b1584383776" data-citation-status="resolved"><code>P325faf735b1584383776</code> — 3. Results — Page 11<blockquote><p>The bottom row of Figure 5 shows performance over rolling-temporal recalibration within the assay. Ruby’s mean MAE is 0.53 pX, compared with 0.74 pX for Boltz-2, the lowest-MAE plotted comparator. On the shared recalibrated cohort, Ruby reaches mean 𝜌 = 0.71 and 𝑟 = 0.70, compared with 0.51 and 0.49 for Boltz-2. Appendix Table 9 reports results for each assay.</p></blockquote></li><li data-passage-id="Pda8bebcbf4d70285e55e" data-citation-status="resolved"><code>Pda8bebcbf4d70285e55e</code> — 3. Results — Page 8<blockquote><p>Ruby Max achieves a mean nEF@1% of 0.43 versus 0.23 for the Boltz-2 reference setting, and it scores compounds more than 7.5 times faster at the recorded inference rates. Similarly, Ruby High reaches 0.39 versus 0.18 for Nesso-1 while being 3 times faster.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="validation"><h3>Validation and reliability</h3><p>Source passage (unverified): Limitations. These evaluations are retrospective and measure predictive performance on compounds selected through existing experimental workflows. The HitID benchmarks re-rank experimentally tested selections, so they do not directly establish enrichment over the very large libraries from which those compounds originated. Similarly, rolling temporal evaluation preserves the ordering of assay measurements but does not establish how Ruby-guided choices would change the compounds synthesized or the subsequent course of a program. The training-data audit was not able to access sources for every assay and so has partial source coverage. It samples compounds within documents, so retained records could still contain some errors that were not detected. Fine-tuning and model selection. For Ruby, Boltz-2, Nesso-1, and AQAffinity, we update the last one, two, or three layers of the potency prediction head while keeping the rest of the model fixed. We precompute the inputs to these layers so that training does not require repeatedly running the full model. For each model and data budget, we select the number of layers to update and the other training settings using the two-stage validation search in Table 11. We rank configurations using a score that combines Spearman correlation, MAE, and average precision for identifying the highest-potency 20% of compounds. The three best configurations are refitted on the training pool at that data budget, and their predictions are averaged for the held-out test fold.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pfd175625f53a526e6fda" data-citation-status="resolved"><code>Pfd175625f53a526e6fda</code> — 4. Discussion — Page 14<blockquote><p>Limitations. These evaluations are retrospective and measure predictive performance on compounds selected through existing experimental workflows. The HitID benchmarks re-rank experimentally tested selections, so they do not directly establish enrichment over the very large libraries from which those compounds originated. Similarly, rolling temporal evaluation preserves the ordering of assay measurements but does not establish how Ruby-guided choices would change the compounds synthesized or the subsequent course of a program. The training-data audit was not able to access sources for every assay and so has partial source coverage. It samples compounds within documents, so retained records could still contain some errors that were not detected.</p></blockquote></li><li data-passage-id="Pcec16e2207f7f1b6f69e" data-citation-status="resolved"><code>Pcec16e2207f7f1b6f69e</code> — Method — Page 37<blockquote><p>Fine-tuning and model selection. For Ruby, Boltz-2, Nesso-1, and AQAffinity, we update the last one, two, or three layers of the potency prediction head while keeping the rest of the model fixed. We precompute the inputs to these layers so that training does not require repeatedly running the full model. For each model and data budget, we select the number of layers to update and the other training settings using the two-stage validation search in Table 11. We rank configurations using a score that combines Spearman correlation, MAE, and average precision for identifying the highest-potency 20% of compounds. The three best configurations are refitted on the training pool at that data budget, and their predictions are averaged for the held-out test fold.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="limitations"><h3>Limitations</h3><p>Source passage (unverified): Limitations. These evaluations are retrospective and measure predictive performance on compounds selected through existing experimental workflows. The HitID benchmarks re-rank experimentally tested selections, so they do not directly establish enrichment over the very large libraries from which those compounds originated. Similarly, rolling temporal evaluation preserves the ordering of assay measurements but does not establish how Ruby-guided choices would change the compounds synthesized or the subsequent course of a program. The training-data audit was not able to access sources for every assay and so has partial source coverage. It samples compounds within documents, so retained records could still contain some errors that were not detected.</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pfd175625f53a526e6fda" data-citation-status="resolved"><code>Pfd175625f53a526e6fda</code> — 4. Discussion — Page 14<blockquote><p>Limitations. These evaluations are retrospective and measure predictive performance on compounds selected through existing experimental workflows. The HitID benchmarks re-rank experimentally tested selections, so they do not directly establish enrichment over the very large libraries from which those compounds originated. Similarly, rolling temporal evaluation preserves the ordering of assay measurements but does not establish how Ruby-guided choices would change the compounds synthesized or the subsequent course of a program. The training-data audit was not able to access sources for every assay and so has partial source coverage. It samples compounds within documents, so retained records could still contain some errors that were not detected.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="relevance"><h3>Relevance to computational drug discovery</h3><p>Source passage (unverified): We introduce Ruby, a potency prediction model that uses Pearl’s intermediate pair representation to predict activity without generating an explicit protein–ligand pose for each compound. We evaluate its use for early enrichment in HitID, zero-shot potency ranking in H2L, and prediction after assay-specific recalibration and fine-tuning in LeadOp. These settings test whether the same pretrained predictor can support both broad screening with limited on-target data and focused prioritization as experimental measurements accumulate.</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P7bee2d23782402f731e9" data-citation-status="resolved"><code>P7bee2d23782402f731e9</code> — 1. Introduction — Page 3<blockquote><p>We introduce Ruby, a potency prediction model that uses Pearl’s intermediate pair representation to predict activity without generating an explicit protein–ligand pose for each compound. We evaluate its use for early enrichment in HitID, zero-shot potency ranking in H2L, and prediction after assay-specific recalibration and fine-tuning in LeadOp. These settings test whether the same pretrained predictor can support both broad screening with limited on-target data and focused prioritization as experimental measurements accumulate.</p></blockquote></li></ol></details></section>
+        </div>
+        
+        <div class="paper-footer">
+            <a href="http://arxiv.org/abs/2611.27015v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <p class="section-subtitle">No lightweight references for this topic.</p>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-2">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Generative Chemistry &amp; Molecular Design</h3>
+                    <p>0 featured summary paper(s), 1 additional reference(s).</p>
+                </div>
+                <span>1 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        <p class="section-subtitle">No expanded summaries for this topic.</p>
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012518/v1" class="brief-link">GENESIS: Potency-Graded Contrastive Learning for Generative Molecular Design and Drug Repurposing in Oral Squamous Cell Carcinoma</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-3">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Molecular Representation Learning</h3>
+                    <p>0 featured summary paper(s), 3 additional reference(s).</p>
+                </div>
+                <span>3 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        <p class="section-subtitle">No expanded summaries for this topic.</p>
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43066807/" class="brief-link">Extraction of standard molecular patterns from drug candidates using explainable graph neural networks.</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.20706v2" class="brief-link">Adsorbate-Free Screening of Dissociative Water Adsorption on Nickel Nanoparticles via Graph Neural Networks</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012459/v2" class="brief-link">FOdorant conformational ensembles encode topology, molecular size and polar-surface coherence, not shape</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-4">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>QSAR &amp; ADMET</h3>
+                    <p>0 featured summary paper(s), 1 additional reference(s).</p>
+                </div>
+                <span>1 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        <p class="section-subtitle">No expanded summaries for this topic.</p>
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43066850/" class="brief-link">Targeting protein degradation strategies in drug discovery: integrating PROTACs, ubiquitination biology, and AI-driven design.</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-5">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Structure-Based Modeling &amp; Docking</h3>
+                    <p>3 featured summary paper(s), 3 additional reference(s).</p>
+                </div>
+                <span>6 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="storm-a-lightweight-structure-free-model-for-binding-affinity-prediction">
+        <div class="paper-rank">#2</div>
+        <h4 class="paper-title-featured">STORM: A Lightweight Structure-Free Model for Binding Affinity Prediction</h4>
+        <div class="paper-meta-line">
+            <span>Computational Chemistry</span>
+            <span>digest 12.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: Extractive fallback. Evidence available: PDF/full text available (selected passages may be abstract-only). Referenced evidence (unverified): full-text passages. Model: not used / unknown.</p>
+            <p>Extractive fallback source references. Scientific support has not been independently verified.</p><section class="scientific-summary-section" data-summary-section="research_question"><h3>Research question</h3><p>Source passage (unverified): To address these challenges, we introduce STORM: Similarity Transfer from Observed Reference Molecules.</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P78b4f25450a2fa1642e3" data-citation-status="resolved"><code>P78b4f25450a2fa1642e3</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>To address these challenges, we introduce STORM: Similarity Transfer from Observed Reference Molecules.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="methodology"><h3>Methodology</h3><p>Source passage (unverified): To address these challenges, we introduce STORM: Similarity Transfer from Observed Reference Molecules. Setup Drug discovery campaigns often have limited affinity measurements for a target, and the cost of collecting more motivates fine-tuning on small datasets. We fine-tuned STORM separately on measurements for LpxH, A0A0B5JFF1, and ALPK1. The targets and their selected ligands were absent from the training corpus. We used the support and test splits described in Appendix G.1 to compare the adapted ensembles with their corresponding base ensembles.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P78b4f25450a2fa1642e3" data-citation-status="resolved"><code>P78b4f25450a2fa1642e3</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>To address these challenges, we introduce STORM: Similarity Transfer from Observed Reference Molecules.</p></blockquote></li><li data-passage-id="Pb174f77feb355e735e65" data-citation-status="resolved"><code>Pb174f77feb355e735e65</code> — 4.6 TARGET-SPECIFIC FINE-TUNING RESULTS — Page 9<blockquote><p>Setup Drug discovery campaigns often have limited affinity measurements for a target, and the cost of collecting more motivates fine-tuning on small datasets. We fine-tuned STORM separately on measurements for LpxH, A0A0B5JFF1, and ALPK1. The targets and their selected ligands were absent from the training corpus. We used the support and test splits described in Appendix G.1 to compare the adapted ensembles with their corresponding base ensembles.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="quantitative_findings"><h3>Key quantitative findings</h3><p>Source passage (unverified): We compared the training wall times of the structure-free methods on the NVIDIA L4 and used the fastest measured batch configuration for each method. STORM trained in under half an hour. The approximately 270,000 L4-equivalent GPU hours for Boltz-2 are an estimate based on the scal-ing assumptions in Appendix F. The separate laptop benchmark projected 45-epoch wall times of 2 h 04 min 36 s on CPU and 1 h 20 min 23 s on PyTorch MPS from short training runs (Ap-pendix G.3).</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P0ed9623091fdec1be795" data-citation-status="resolved"><code>P0ed9623091fdec1be795</code> — 4.5 TRAINING COMPUTE — Page 8<blockquote><p>We compared the training wall times of the structure-free methods on the NVIDIA L4 and used the fastest measured batch configuration for each method. STORM trained in under half an hour. The approximately 270,000 L4-equivalent GPU hours for Boltz-2 are an estimate based on the scal-ing assumptions in Appendix F. The separate laptop benchmark projected 45-epoch wall times of 2 h 04 min 36 s on CPU and 1 h 20 min 23 s on PyTorch MPS from short training runs (Ap-pendix G.3).</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="validation"><h3>Validation and reliability</h3><p>Source passage (unverified): We compared the training wall times of the structure-free methods on the NVIDIA L4 and used the fastest measured batch configuration for each method. STORM trained in under half an hour. The approximately 270,000 L4-equivalent GPU hours for Boltz-2 are an estimate based on the scal-ing assumptions in Appendix F. The separate laptop benchmark projected 45-epoch wall times of 2 h 04 min 36 s on CPU and 1 h 20 min 23 s on PyTorch MPS from short training runs (Ap-pendix G.3). Setup Drug discovery campaigns often have limited affinity measurements for a target, and the cost of collecting more motivates fine-tuning on small datasets. We fine-tuned STORM separately on measurements for LpxH, A0A0B5JFF1, and ALPK1. The targets and their selected ligands were absent from the training corpus. We used the support and test splits described in Appendix G.1 to compare the adapted ensembles with their corresponding base ensembles.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P0ed9623091fdec1be795" data-citation-status="resolved"><code>P0ed9623091fdec1be795</code> — 4.5 TRAINING COMPUTE — Page 8<blockquote><p>We compared the training wall times of the structure-free methods on the NVIDIA L4 and used the fastest measured batch configuration for each method. STORM trained in under half an hour. The approximately 270,000 L4-equivalent GPU hours for Boltz-2 are an estimate based on the scal-ing assumptions in Appendix F. The separate laptop benchmark projected 45-epoch wall times of 2 h 04 min 36 s on CPU and 1 h 20 min 23 s on PyTorch MPS from short training runs (Ap-pendix G.3).</p></blockquote></li><li data-passage-id="Pb174f77feb355e735e65" data-citation-status="resolved"><code>Pb174f77feb355e735e65</code> — 4.6 TARGET-SPECIFIC FINE-TUNING RESULTS — Page 9<blockquote><p>Setup Drug discovery campaigns often have limited affinity measurements for a target, and the cost of collecting more motivates fine-tuning on small datasets. We fine-tuned STORM separately on measurements for LpxH, A0A0B5JFF1, and ALPK1. The targets and their selected ligands were absent from the training corpus. We used the support and test splits described in Appendix G.1 to compare the adapted ensembles with their corresponding base ensembles.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="limitations"><h3>Limitations</h3><p>Source passage (unverified): While TerraBind has disclosed more information about its model architecture and training data (Rossi et al., 2026), it is also a proprietary, closed-source model with limited benchmark reports, making comparisons to our full suite of benchmarks impossible. AQAffinity does share code, weights, and details on training data (SandboxAQ, 2026). However, they train their model on later versions of ChEMBL and BindingDB, which overlap with our evaluation sets. Evaluating AQAffin-ity alongside Boltz-2 would require complete retraining, which is computationally infeasible. Notably, IsoDDE reports evaluations on multiple benchmarks and has the highest reported performance on several (Isomorphic Labs Team, 2026). However, although its technical report specifies a training date cutoff, the actual composition of its training data is not disclosed. Consequently, IsoDDE’s results cannot be compared with other methods: differences in performance may simply reflect differences in training data.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pb40d40ce4dc369745ec4" data-citation-status="resolved"><code>Pb40d40ce4dc369745ec4</code> — 4.2.1 STRUCTURE-BASED METHODS — Page 6<blockquote><p>While TerraBind has disclosed more information about its model architecture and training data (Rossi et al., 2026), it is also a proprietary, closed-source model with limited benchmark reports, making comparisons to our full suite of benchmarks impossible. AQAffinity does share code, weights, and details on training data (SandboxAQ, 2026). However, they train their model on later versions of ChEMBL and BindingDB, which overlap with our evaluation sets. Evaluating AQAffin-ity alongside Boltz-2 would require complete retraining, which is computationally infeasible.</p></blockquote></li><li data-passage-id="P19170d6b7b292dfd3ef5" data-citation-status="resolved"><code>P19170d6b7b292dfd3ef5</code> — 4.2.1 STRUCTURE-BASED METHODS — Page 6<blockquote><p>Notably, IsoDDE reports evaluations on multiple benchmarks and has the highest reported performance on several (Isomorphic Labs Team, 2026). However, although its technical report specifies a training date cutoff, the actual composition of its training data is not disclosed. Consequently, IsoDDE’s results cannot be compared with other methods: differences in performance may simply reflect differences in training data.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="relevance"><h3>Relevance to computational drug discovery</h3><p>Source passage (unverified): To address these challenges, we introduce STORM: Similarity Transfer from Observed Reference Molecules.</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P78b4f25450a2fa1642e3" data-citation-status="resolved"><code>P78b4f25450a2fa1642e3</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>To address these challenges, we introduce STORM: Similarity Transfer from Observed Reference Molecules.</p></blockquote></li></ol></details></section>
+        </div>
+        
+        <div class="paper-footer">
+            <a href="http://arxiv.org/abs/2611.23777v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+    <article class="paper-card-featured" id="a-new-chylomicron-independent-pathway-is-responsible-for-intestinal-lymphatic-transport-of-the-s1pr1-immunomodulator-sew2871">
+        <div class="paper-rank">#4</div>
+        <h4 class="paper-title-featured">A new chylomicron-independent pathway is responsible for intestinal lymphatic transport of the S1PR1 immunomodulator SEW2871.</h4>
+        <div class="paper-meta-line">
+            <span>Structure-Based Modeling &amp; Docking</span>
+            <span>digest 10.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: Extractive fallback. Evidence available: Abstract only. Referenced evidence (unverified): abstract only; not a comprehensive article review. Model: not used / unknown. Sections withheld by mechanical checks: 1. Source support remains unverified. Full-text fallback: retrieval_unavailable.</p>
+            <p>Extractive fallback source references. Scientific support has not been independently verified.</p><section class="scientific-summary-section" data-summary-section="research_question"><h3>Research question</h3><p>Source passage (unverified): In thoracic lymph duct-cannulated rats, we compared the lymphatic transport of SEW2871 with the classic CM-dependent drug halofantrine following proximal small intestine (intraduodenal) administration.</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pde8545d1ccd4def91404" data-citation-status="resolved"><code>Pde8545d1ccd4def91404</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>In thoracic lymph duct-cannulated rats, we compared the lymphatic transport of SEW2871 with the classic CM-dependent drug halofantrine following proximal small intestine (intraduodenal) administration.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="methodology"><h3>Methodology</h3><p>Source passage (unverified): In thoracic lymph duct-cannulated rats, we compared the lymphatic transport of SEW2871 with the classic CM-dependent drug halofantrine following proximal small intestine (intraduodenal) administration. Molecular docking revealed high binding affinity of SEW2871 to multiple macromolecules highly enriched in lymph, including albumin and apolipoprotein B isoforms, suggesting that SEW2871 may exploit alternative lymph-directing carriers to facilitate its uptake.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pde8545d1ccd4def91404" data-citation-status="resolved"><code>Pde8545d1ccd4def91404</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>In thoracic lymph duct-cannulated rats, we compared the lymphatic transport of SEW2871 with the classic CM-dependent drug halofantrine following proximal small intestine (intraduodenal) administration.</p></blockquote></li><li data-passage-id="P2931e84b9c0a92690206" data-citation-status="resolved"><code>P2931e84b9c0a92690206</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Molecular docking revealed high binding affinity of SEW2871 to multiple macromolecules highly enriched in lymph, including albumin and apolipoprotein B isoforms, suggesting that SEW2871 may exploit alternative lymph-directing carriers to facilitate its uptake.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="quantitative_findings"><h3>Key quantitative findings</h3><p>Source passage (unverified): In striking contrast, SEW2871 achieved very high lymphatic recovery (38.8% of the dose) in the absence of lipids. As expected, and consistent to documentations for typical lipophilic drugs in the literature, halofantrine showed high lymphatic transport with lipids (28.7%) but markedly lower (5.6-fold) transport without lipids (5.1%).</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P21973c79ab428e556ae8" data-citation-status="resolved"><code>P21973c79ab428e556ae8</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>In striking contrast, SEW2871 achieved very high lymphatic recovery (38.8% of the dose) in the absence of lipids.</p></blockquote></li><li data-passage-id="P2709a4de1b18e2116502" data-citation-status="resolved"><code>P2709a4de1b18e2116502</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>As expected, and consistent to documentations for typical lipophilic drugs in the literature, halofantrine showed high lymphatic transport with lipids (28.7%) but markedly lower (5.6-fold) transport without lipids (5.1%).</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="validation"><h3>Validation and reliability</h3><p>Not established in the selected evidence.</p><details class="evidence-detail"><summary>Cited source passages (0)</summary><p>Source association only; scientific support remains unverified.</p><p>No passage IDs recorded for this section.</p></details></section><section class="scientific-summary-section" data-summary-section="limitations"><h3>Limitations</h3><p>Source passage (unverified): Future elucidation of the exact mechanism may provide insights for developing next-generation lymph-targeted therapies. Molecular docking revealed high binding affinity of SEW2871 to multiple macromolecules highly enriched in lymph, including albumin and apolipoprotein B isoforms, suggesting that SEW2871 may exploit alternative lymph-directing carriers to facilitate its uptake.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P271e81ce85945c8db83c" data-citation-status="resolved"><code>P271e81ce85945c8db83c</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Future elucidation of the exact mechanism may provide insights for developing next-generation lymph-targeted therapies.</p></blockquote></li><li data-passage-id="P2931e84b9c0a92690206" data-citation-status="resolved"><code>P2931e84b9c0a92690206</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Molecular docking revealed high binding affinity of SEW2871 to multiple macromolecules highly enriched in lymph, including albumin and apolipoprotein B isoforms, suggesting that SEW2871 may exploit alternative lymph-directing carriers to facilitate its uptake.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="relevance"><h3>Relevance to computational drug discovery</h3><p>Source passage (unverified): Future elucidation of the exact mechanism may provide insights for developing next-generation lymph-targeted therapies.</p><details class="evidence-detail"><summary>Cited source passages (1)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P271e81ce85945c8db83c" data-citation-status="resolved"><code>P271e81ce85945c8db83c</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Future elucidation of the exact mechanism may provide insights for developing next-generation lymph-targeted therapies.</p></blockquote></li></ol></details></section>
+        </div>
+        
+        <div class="paper-footer">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43067424/" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+    <article class="paper-card-featured" id="integrated-in-vitro-in-vivo-and-in-silico-evaluation-of-mussaenda-roxburghii-hook-f-leaves-antioxidant-anti-inflammatory-and-network-based-mechanistic-insights">
+        <div class="paper-rank">#5</div>
+        <h4 class="paper-title-featured">Integrated in vitro, in vivo and in silico evaluation of Mussaenda roxburghii Hook.f. leaves: antioxidant, anti-inflammatory and network-based mechanistic insights.</h4>
+        <div class="paper-meta-line">
+            <span>Structure-Based Modeling &amp; Docking</span>
+            <span>digest 10.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: Extractive fallback. Evidence available: Abstract only. Referenced evidence (unverified): abstract only; not a comprehensive article review. Model: not used / unknown. Sections withheld by mechanical checks: 1. Source support remains unverified. Full-text fallback: retrieval_unavailable.</p>
+            <p>Extractive fallback source references. Scientific support has not been independently verified.</p><section class="scientific-summary-section" data-summary-section="research_question"><h3>Research question</h3><p>Source passage (unverified): This study investigated the antioxidant and anti-inflammatory potential of different fractions along with elemental composition and in silico characterization of phytoconstituents. ETHNOPHARMACOLOGICAL RELEVANCE: Mussaenda roxburghii (Hook.f.) is traditionally used to manage oxidative stress and inflammation, yet systematic evaluation of its fractions and bioactive compounds remains limited.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pad803eaba4c92f9c8fc6" data-citation-status="resolved"><code>Pad803eaba4c92f9c8fc6</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>This study investigated the antioxidant and anti-inflammatory potential of different fractions along with elemental composition and in silico characterization of phytoconstituents.</p></blockquote></li><li data-passage-id="P7a0579218611f0efee2d" data-citation-status="resolved"><code>P7a0579218611f0efee2d</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>ETHNOPHARMACOLOGICAL RELEVANCE: Mussaenda roxburghii (Hook.f.) is traditionally used to manage oxidative stress and inflammation, yet systematic evaluation of its fractions and bioactive compounds remains limited.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="methodology"><h3>Methodology</h3><p>Source passage (unverified): This study investigated the antioxidant and anti-inflammatory potential of different fractions along with elemental composition and in silico characterization of phytoconstituents. Furthermore, molecular docking was performed against Cyclooxygenase-2, followed by ADMET profiling and molecular dynamics (MD) simulations to assess the stability of ligand-protein complexes.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pad803eaba4c92f9c8fc6" data-citation-status="resolved"><code>Pad803eaba4c92f9c8fc6</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>This study investigated the antioxidant and anti-inflammatory potential of different fractions along with elemental composition and in silico characterization of phytoconstituents.</p></blockquote></li><li data-passage-id="P2dd671edafa3e78757de" data-citation-status="resolved"><code>P2dd671edafa3e78757de</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Furthermore, molecular docking was performed against Cyclooxygenase-2, followed by ADMET profiling and molecular dynamics (MD) simulations to assess the stability of ligand-protein complexes.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="quantitative_findings"><h3>Key quantitative findings</h3><p>Source passage (unverified): Molecular docking indicated favorable interactions of the selected compounds with the COX-2 active site, while 200 ns molecular dynamics simulations demonstrated overall structural stability of the ligand-protein complexes, as reflected by relatively low RMSD values (∼2.0-2.2 Å), limited residue fluctuations, stable radius of gyration (∼24-25 Å), and sustained hydrogen-bonding interactions. MM-PBSA analysis provided further insight into the predicted binding energetics of the complexes, supporting the potential interaction of the selected compounds with COX-2.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P9a9e9b0b6dc7b7ff7f1e" data-citation-status="resolved"><code>P9a9e9b0b6dc7b7ff7f1e</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Molecular docking indicated favorable interactions of the selected compounds with the COX-2 active site, while 200 ns molecular dynamics simulations demonstrated overall structural stability of the ligand-protein complexes, as reflected by relatively low RMSD values (∼2.0-2.2 Å), limited residue fluctuations, stable radius of gyration (∼24-25 Å), and sustained hydrogen-bonding interactions.</p></blockquote></li><li data-passage-id="P2aeca95d65992887000d" data-citation-status="resolved"><code>P2aeca95d65992887000d</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>MM-PBSA analysis provided further insight into the predicted binding energetics of the complexes, supporting the potential interaction of the selected compounds with COX-2.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="validation"><h3>Validation and reliability</h3><p>Not established in the selected evidence.</p><details class="evidence-detail"><summary>Cited source passages (0)</summary><p>Source association only; scientific support remains unverified.</p><p>No passage IDs recorded for this section.</p></details></section><section class="scientific-summary-section" data-summary-section="limitations"><h3>Limitations</h3><p>Source passage (unverified): ETHNOPHARMACOLOGICAL RELEVANCE: Mussaenda roxburghii (Hook.f.) is traditionally used to manage oxidative stress and inflammation, yet systematic evaluation of its fractions and bioactive compounds remains limited. MM-PBSA analysis provided further insight into the predicted binding energetics of the complexes, supporting the potential interaction of the selected compounds with COX-2.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="P7a0579218611f0efee2d" data-citation-status="resolved"><code>P7a0579218611f0efee2d</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>ETHNOPHARMACOLOGICAL RELEVANCE: Mussaenda roxburghii (Hook.f.) is traditionally used to manage oxidative stress and inflammation, yet systematic evaluation of its fractions and bioactive compounds remains limited.</p></blockquote></li><li data-passage-id="P2aeca95d65992887000d" data-citation-status="resolved"><code>P2aeca95d65992887000d</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>MM-PBSA analysis provided further insight into the predicted binding energetics of the complexes, supporting the potential interaction of the selected compounds with COX-2.</p></blockquote></li></ol></details></section><section class="scientific-summary-section" data-summary-section="relevance"><h3>Relevance to computational drug discovery</h3><p>Source passage (unverified): This study investigated the antioxidant and anti-inflammatory potential of different fractions along with elemental composition and in silico characterization of phytoconstituents. Integrated GO and KEGG pathway enrichment revealed that its bioactive compounds modulate key inflammatory signaling networks, particularly those involving cytokine and NF-κB pathways.</p><details class="evidence-detail"><summary>Cited source passages (2)</summary><p>Source association only; scientific support remains unverified.</p><ol><li data-passage-id="Pad803eaba4c92f9c8fc6" data-citation-status="resolved"><code>Pad803eaba4c92f9c8fc6</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>This study investigated the antioxidant and anti-inflammatory potential of different fractions along with elemental composition and in silico characterization of phytoconstituents.</p></blockquote></li><li data-passage-id="P559266aed78aa6ac5175" data-citation-status="resolved"><code>P559266aed78aa6ac5175</code> — Source abstract — Abstract evidence; PDF page unavailable<blockquote><p>Integrated GO and KEGG pathway enrichment revealed that its bioactive compounds modulate key inflammatory signaling networks, particularly those involving cytokine and NF-κB pathways.</p></blockquote></li></ol></details></section>
+        </div>
+        
+        <div class="paper-footer">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43068804/" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43066817/" class="brief-link">ChEMBL-referenced benchmarking and long-timescale molecular dynamics prioritization of KDM5B-binding candidates.</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.24901v1" class="brief-link">Toward high-throughput, low-latency structural biology using light, Part I: Protein-ligand pose determination</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43068759/" class="brief-link">Network pharmacology and molecular dynamics uncover RMJ&#x27;s targets and mechanisms for treating atherosclerosis.</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-6">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Uncertainty Quantification</h3>
+                    <p>0 featured summary paper(s), 2 additional reference(s).</p>
+                </div>
+                <span>2 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        <p class="section-subtitle">No expanded summaries for this topic.</p>
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43068988/" class="brief-link">MACE4IRmol: An Uncertainty-Aware Foundation Model for Molecular Infrared Spectroscopy.</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/43067415/" class="brief-link">From analytical output to microbiological inference in non-sterile pharmaceutical products.</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        </div>
+        </div>
+    </section>
+    
+            <footer class="footer">
+                <div>Curated pipeline for recent literature triage, evidence extraction, and scientific summarization.</div>
+                <div>Built for GitHub Pages and local LLM workflows.</div>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

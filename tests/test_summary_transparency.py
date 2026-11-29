@@ -107,6 +107,41 @@ def test_no_source_placeholder_is_not_called_extractive(payload):
     assert record["evidence_mode"] == "unknown"
 
 
+@pytest.mark.parametrize("outcome", ["success", "invalid", "exception", "empty_input"])
+def test_paragraph_record_selects_evidence_once(payload, monkeypatch, outcome):
+    """Generation, recovery and provenance must use the same selected evidence."""
+    selections = []
+    generations = []
+
+    def select(paper):
+        selections.append(paper["url"])
+        return payload
+
+    monkeypatch.setattr(llm, "build_summary_payload", select)
+    if outcome == "empty_input":
+        payload["summary_input"] = ""
+
+    def generate(*args):
+        generations.append(args)
+        if outcome == "exception":
+            raise RuntimeError("Deliberate inference failure")
+        return (
+            "We study molecular representations. We evaluate a screening workflow."
+            if outcome == "success" else "Incomplete"
+        )
+
+    monkeypatch.setattr(llm, "summarize_with_llm", generate)
+
+    record = llm.summarize_paper_record({**PAPER, "evidence_mode": "abstract_only"})
+
+    assert selections == [PAPER["url"]]
+    assert len(generations) == (0 if outcome == "empty_input" else 1)
+    assert record["generation_mode"] == ("llm" if outcome == "success" else "extractive_fallback")
+    assert record["evidence_mode"] == "abstract_only"
+    assert record["provenance"]
+    assert record["provenance"][0]["evidence"][0]["text"] == ABSTRACT
+
+
 @pytest.mark.parametrize("fallback_fails", [False, True])
 def test_outer_batch_fallback_modes(payload, monkeypatch, fallback_fails):
     monkeypatch.setattr(llm, "summarize_paper_record", fail)

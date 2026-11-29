@@ -37,6 +37,7 @@ def fetch_arxiv_papers(days_back=7, max_results=40, *, reference_time=None):
                 continue
 
             papers.append({
+                **({"doi": result.doi} if getattr(result, "doi", None) else {}),
                 "title": title,
                 "authors": [author.name for author in (result.authors or [])],
                 "abstract": abstract,

@@ -8,6 +8,7 @@ from evidence.download_pdfs import _is_safe_pdf_content, _looks_like_pdf_respons
 from sources.chemrxiv import fetch_chemrxiv_papers, keyword_match
 from sources.pubmed import fetch_pubmed_papers
 from web.digest import generate_digest_html, render_markdown
+from web.publishing import DigestPublisher
 from summarization.narrative import build_trend_input
 from evidence.pdf_sections import build_paper_context, extract_sections
 from triage.topics import classify_topic
@@ -182,6 +183,27 @@ def test_generate_digest_html_and_blog_template_render_scientific_layout():
 
 def test_render_markdown_handles_empty_text():
     assert "No summary available" in render_markdown("")
+
+
+def test_featured_links_resolve_to_distinct_cards_when_title_slugs_collide():
+    summaries = [
+        {"title": title, "url": f"https://example.org/{index}", "topic": topic}
+        for index, (title, topic) in enumerate([
+            ("Same title", "B"), ("Same title", "A"), ("Same title!", "A"),
+            ("Same title 2", "A"), ("Topic panel 0", "A"),
+        ])
+    ]
+    digest = generate_digest_html(summaries, "")
+    navigation = DigestPublisher(None).build_navigation_index(summaries, "issue.html")
+
+    anchors = ["same-title", "same-title--2", "same-title--3", "same-title-2", "topic-panel-0--1"]
+    for paper, anchor in zip(summaries, anchors, strict=True):
+        card_start = f'<article class="paper-card-featured" id="{anchor}">'
+        assert digest.count(f'id="{anchor}"') == 1
+        card = digest.split(card_start, 1)[1].split("</article>", 1)[0]
+        assert f'href="{paper["url"]}"' in card
+        assert f'href="#{anchor}"' in digest
+        assert f'href="posts/issue.html#{anchor}"' in navigation
 
 
 def test_render_markdown_escapes_html():

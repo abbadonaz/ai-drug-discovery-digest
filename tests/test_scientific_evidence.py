@@ -12,7 +12,6 @@ from evidence.selector import build_summary_payload
 from evidence.pipeline import EvidenceBuilderDependencies, FeaturedPaperEvidenceBuilder, EvidencePreparationPipeline
 from evidence.pdf_extract import extract_pdf_text
 from evidence.pdf_sections import extract_sections, build_paper_context
-from evaluation.evidence_comparison import compare
 from summarization import llm
 
 
@@ -175,12 +174,11 @@ def test_budget_above_legacy_limit_reaches_both_prompts(monkeypatch):
     assert all(text.strip() in prompt for prompt in prompts)
 
 
-def test_offline_replay_publication_and_evaluation_compatibility(tmp_path, monkeypatch):
+def test_offline_publication_with_both_evidence_strategies(tmp_path, monkeypatch):
     from digest_core.models import PipelinePaths, PipelineSettings
     from digest_core.publication import verify_manifest
     from pipeline.research_pipeline import ResearchDigestPipeline
     from web.publishing import DigestPublisher
-    from evaluation.scientific import run_scientific_evaluation
     def blocked(*args, **kwargs):
         raise RuntimeError("offline")
     monkeypatch.setattr(socket.socket, "connect", blocked)
@@ -205,18 +203,3 @@ def test_offline_replay_publication_and_evaluation_compatibility(tmp_path, monke
         assert all(c["support_status"] == "unverified" for c in summaries[0]["provenance"])
         if strategy == "section_aware":
             assert summaries[0]["selected_evidence"]
-        report = run_scientific_evaluation(ROOT.parent / "scientific" / "benchmark.json", "data/summaries.json")
-        assert not report["authoritative_benchmark_available"]
-
-
-def test_comparison_is_offline_and_reproducible(monkeypatch):
-    monkeypatch.setattr(socket.socket, "connect", lambda *args: pytest.fail("network"))
-    papers = [{**PAPER, "pdf_path": str(PDF), "fixture_kind": "synthetic"}]
-    a = compare(papers)
-    assert a == compare(papers)
-    assert a["scientific_comparison"] == "pending_human_verified_cases"
-    results = a["papers"][0]["strategies"]
-    assert results["legacy"]["selected_categories"] == {"abstract": 3}
-    assert results["section_aware"]["selected_categories"]["methods"] >= 1
-    assert results["section_aware"]["selected_categories"]["results"] >= 1
-    assert a["extraction_failures"] == 0

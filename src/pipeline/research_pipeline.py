@@ -87,11 +87,12 @@ class ResearchDigestPipeline:
         filter_timer.finish(input_count=len(papers_to_process), output_count=len(filtered))
         stage_json(filtered, self.paths.filtered_papers)
 
-        selection_input = filtered
+        selection_input = deduplication.deduplicate_papers(filtered)
+        self.logger.info("deduplication", "eligible_identities", input_count=len(filtered), output_count=len(selection_input))
         cluster_overviews = {}
         if self.settings.enable_cluster_selection:
             cluster_timer = self.logger.timer("clustering")
-            clustered, selection_input = self.cluster_selector(filtered, self.settings)
+            clustered, selection_input = self.cluster_selector(selection_input, self.settings)
             cluster_overviews = build_cluster_overviews(clustered)
             cluster_timer.finish(cluster_count=len(cluster_overviews), selected_count=min(len(selection_input), self.settings.max_featured_papers))
             stage_json(clustered, self.paths.clustered_papers)
@@ -156,6 +157,8 @@ class ResearchDigestPipeline:
         new_papers, seen_papers = split_new_and_seen_papers(fetched_papers)
         self.logger.info("deduplication", "completed", new_count=len(new_papers), seen_count=len(seen_papers))
 
+        if self.settings.include_seen_papers:
+            return fetched_papers, len(new_papers)
         if new_papers:
             return new_papers, len(new_papers)
 
@@ -188,11 +191,15 @@ class ResearchDigestPipeline:
                 for paper in featured
             ]
 
+        identity_by_url = {paper["url"]: paper for paper in featured}
+        for summary in summaries:
+            original = identity_by_url.get(summary.get("url"), {})
+            summary.update({key: original[key] for key in deduplication.IDENTITY_FIELDS if key in original})
         summaries = self.paper_ranker(summaries)
 
         for paper in brief:
             summaries.append({
-                **{key: paper[key] for key in ("full_text_retrieval", "full_text_fallback_reason", "extraction_diagnostics", "selection_diagnostics") if key in paper},
+                **{key: paper[key] for key in (*deduplication.IDENTITY_FIELDS, "full_text_retrieval", "full_text_fallback_reason", "extraction_diagnostics", "selection_diagnostics") if key in paper},
                 "title": paper["title"],
                 "url": paper["url"],
                 "topic": paper.get("topic", "Other"),

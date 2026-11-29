@@ -61,6 +61,26 @@ def is_generic_biomedical_match(text):
     return has_biomedical_pattern and not has_computational_context
 
 
+def is_scientifically_eligible(paper: dict) -> bool:
+    """Apply the existing guarded fallback gates to a scored candidate.
+
+    Eligibility is independent of batch composition and ranking thresholds.
+    A low-ranked eligible paper may enter fallback; a rejected one may not.
+    """
+    return (
+        not paper["clearly_irrelevant"]
+        and not paper["weak_match"]
+        and not paper["generic_biomedical_match"]
+        and paper["topic_precision_passed"]
+        and (
+            paper["has_domain_signal"]
+            or paper["positive_score"] >= 2
+            or paper["topic_total_score"] > 0
+            or paper["semantic_score"] >= 0.18
+        )
+    )
+
+
 def filter_relevant_papers(
     papers,
     threshold=0.23,
@@ -127,6 +147,7 @@ def filter_relevant_papers(
         enriched["weak_match"] = weak_match
         enriched["generic_biomedical_match"] = generic_biomedical_match
         enriched["topic_precision_passed"] = topic_precision_passed
+        enriched["scientific_eligible"] = is_scientifically_eligible(enriched)
         candidates.append(enriched)
 
         if (
@@ -144,22 +165,10 @@ def filter_relevant_papers(
     if filtered:
         return filtered
 
-    fallback = [
-        paper for paper in candidates
-        if not paper["clearly_irrelevant"]
-        and not paper["weak_match"]
-        and not paper["generic_biomedical_match"]
-        and paper["topic_precision_passed"]
-        and (
-            paper["has_domain_signal"]
-            or paper["positive_score"] >= 2
-            or paper["topic_total_score"] > 0
-            or paper["semantic_score"] >= 0.18
-        )
-    ]
-
-    if not fallback:
-        fallback = [paper for paper in candidates if not paper["clearly_irrelevant"]]
+    # Never relax scientific eligibility to fill a publication quota. The pool
+    # may legitimately be empty, including when cache reuse leaves only new
+    # scientifically rejected records after the archive split.
+    fallback = [paper for paper in candidates if paper["scientific_eligible"]]
 
     fallback.sort(key=lambda x: x["relevance_score"], reverse=True)
     fallback = fallback[:fallback_min_results]

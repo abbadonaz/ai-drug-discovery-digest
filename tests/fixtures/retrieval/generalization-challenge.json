@@ -1,0 +1,578 @@
+{
+  "schema_version": 1,
+  "annotation_status": "Provisional analyst labels frozen before the first Phase 3.4C scoring run; not independently expert-annotated.",
+  "selection_policy": "First ten non-frozen archived records sorted by SHA256(original URL), chosen without inspecting model scores, plus twenty newly authored contrastive controls. Controls are design-independent of scores but informed by known error mechanisms; neither set is an independent population sample.",
+  "baseline_commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+  "binary_scope": "Relevant versus irrelevant only; borderline excluded. Analytical direct/transferable/unrelated categories do not overwrite frozen labels.",
+  "cases": [
+    {
+      "id": "held-27",
+      "kind": "archived_holdout",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Food-enzyme affinity workflows plausibly transfer, but therapeutic discovery is not the stated target.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 27,
+        "record_sha256": "4d5f4e8f547bd4b68b0946f949460282f0d9bc9d0360d50f77e9d05b708ff079"
+      },
+      "paper": {
+        "title": "Bridging Food Chemistry and Computational Approaches with Agentic AI: Plant Protein Solubility and Bioactive-Enzyme Interactions",
+        "abstract": "Computational approaches can provide valuable molecular-level and data-driven insights for food chemistry research, but their broader use remains limited by the need for specialized computational and programming expertise. In this study, we propose a human\u2013AI collaborative framework that bridges food chemistry and computational approaches through simple, visible, step-by-step agentic AI workflow design. The framework enables food scientists to translate domain-specific hypotheses into computational workflows that can be planned, implemented, tested, refined, and reused with AI assistance. Two practical applications are presented. The first uses surface-based structural descriptors to investigate plant protein water solubility. Principal component analysis explained 94.19% of the total variance in the first two components and distinguished proteins with greater surface exposure of charged residues from those enriched in surface-exposed Asn/Gln or nonpolar residues, which may favor protein\u2013protein interactions and lower water solubility. The second integrates AlphaFold 3-based structural prediction and MM/GBSA binding affinity estimation to investigate interactions between food-derived polyphenols and pancreatic lipase. The predicted binding-affinity ranking of quercetin > curcumin > resveratrol was consistent with reported enzymatic inhibition trends, while residue-level analysis suggested that hydrophobic contacts and interactions with catalytic residues, particularly Ser153, contribute to ligand stabilization near the catalytic region. Together, these examples demonstrate how food chemistry hypotheses can be translated into clear, traceable, and reusable agentic AI workflows, lowering technical barriers to computational food chemistry while supporting both task execution and computational learning.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007938/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-27T00:00:00"
+      }
+    },
+    {
+      "id": "held-29",
+      "kind": "archived_holdout",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Explicit inhibitor discovery with computational screening and experimental validation; AI novelty is not required by the existing broad scope.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 29,
+        "record_sha256": "9fc0a990fd5b86e73ffb3f47fae6854c87da3016415ee235fffe736dccac3b09"
+      },
+      "paper": {
+        "title": "Fragment-Based Virtual Screening and Experimental Validation of MMP-9 Hemopexinlike Domain Inhibitors",
+        "abstract": "Matrix metalloproteinase-9 (MMP-9) is a key mediator of extracellular matrix remodeling and cancer metastasis, yet the development of selective inhibitors remains challenging due to high conservation of its catalytic domain. Targeting the less conserved hemopexin-like (PEX) domain offers a promising strategy for isoform-selective inhibition. Here, we report an integrated fragment-based drug discovery (FBDD) approach combining pharmacophore modelling, structure-based virtual screening, molecular dynamics (MD) simulations and extensive biological validation to identify novel MMP-9 PEX domain inhibitors. Fragment screening and structure-guided optimization led to a focused series of indole-based derivatives, which exhibited favourable binding energies and stable interactions within the PEX domain, confirmed through MD simulations (n=3). The top candidates were synthesized and subjected to comprehensive biological evaluation, including cytotoxicity profiling across multiple cancer cell lines, colony formation, cell migration, apoptosis induction, mitochondrial membrane depolarization and flow-cytometric analysis. Among them, IN-06 demonstrated potent and selective antiproliferative activity against HCT-116 colon cancer cells while sparing noncancerous cells. Target-specific studies using immunofluorescence, gelatin zymography and enzyme-based fluorometric assays established that IN-06 effectively suppresses MMP-9 expression and enzymatic activity in a concentration-dependent manner. Overall, this work highlights the effectiveness of integrated computational modelling, synthesis and experimental validation for the discovery of novel MMP-9 PEX domain inhibitors and provides a promising chemical scaffold for further preclinical development.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007867/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-25T00:00:00"
+      }
+    },
+    {
+      "id": "held-00",
+      "kind": "archived_holdout",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Molecular ML training infrastructure transfers to modeling; a drug-discovery outcome is not demonstrated.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 0,
+        "record_sha256": "fad74f734dffd43fa4f864af4b3b88b75ae6198d0a625337ce5541ad13708e47"
+      },
+      "paper": {
+        "title": "FoldPipe: Bounded Remote Streaming of Native Molecular Shards with Asynchronous Prefetch",
+        "abstract": "Training molecular machine-learning models on ephemeral or memory-constrained accelerator instances can require repeatedly retrieving preprocessed molecular graphs from remote storage. FoldPipe is a lightweight Python orchestration layer for already-sharded PyTorch and PyTorch Geometric data. It retrieves one shard ahead in a background thread while the consumer trains on the current shard, keeping the number of live shard payloads bounded with respect to total dataset size.   Asynchronous prefetch and bounded buffering are established systems techniques rather than novel scheduling algorithms. FoldPipe's contribution is a small integration targeted at native .pt molecular shards together with a source-pinned empirical characterization of its operating regime.   We evaluate a SchNet energy-and-force workload on MD17 aspirin using 20 paired, order-alternating benchmark passes on a Tesla T4. Each pass processes five pinned shards containing 25,000 structures. FoldPipe records 16.33 s mean I/O-compute overlap, compared with zero by construction for the sequential bounded baseline. Mean pass time is 76.78 s for FoldPipe and 83.37 s for the baseline. However, the geometric mean paired speedup is $1.059\\times$ with a 95% bootstrap interval from $0.878\\times$ to $1.288\\times$. The experiment therefore verifies the overlap mechanism but is inconclusive about a reliable wall-clock speed advantage under the observed public-network variability.",
+        "url": "http://arxiv.org/abs/2608.27029v1",
+        "source": "arxiv",
+        "authors": [
+          "Dhiren Mukesh Khatri"
+        ],
+        "published": "2026-08-27T12:15:16+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.27029v1"
+      }
+    },
+    {
+      "id": "held-46",
+      "kind": "archived_holdout",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Energy-materials learned potentials may transfer, with no therapeutic target.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 46,
+        "record_sha256": "fb02cb7a680682437b6531bf89a07513ff2d70bab22c14a28a8b82106e9a6ae7"
+      },
+      "paper": {
+        "title": "Realistic Simulations of Energy Materials Using Foundation Models and Electrode-Potential Learning",
+        "abstract": "Here, we evaluate SevenNet-Omni [Kim et al., Nat. Commun. 2026, 17, 3432], a universal machine-learning interatomic potential (MLIP), in realistic energy-material systems whose long timescale simulations are beyond the practical reach of density-functional theory (DFT). Tests span explicit solvation, metal-support interfaces, and reactive battery surfaces and interfaces, all of which involve realistic cross-domain interactions between inorganic materials and organic species. Without system-specific fine-tuning, SevenNet-Omni achieves sufficient accuracy for these out-of-domain systems, demonstrating strong transferability. To extend MLIPs to electrochemical systems, we also develop a model that predicts work-function changes across surface configurations. The model achieves errors of approximately 0.1 V, suggesting the usefulness of the approach for simulating energy systems under applied electrode bias potentials. Together, these results highlight the potential of foundation MLIPs for simulating next-generation energy systems.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007895/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-26T00:00:00"
+      }
+    },
+    {
+      "id": "held-36",
+      "kind": "archived_holdout",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Approved-drug virtual screening for a protein pocket is direct computational discovery, without implying biological efficacy.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 36,
+        "record_sha256": "aa5fc8a37e9d223e9f60b5db2cacf3decddef53025a25335302dc95bd6659301"
+      },
+      "paper": {
+        "title": "Virtual screening of approved drugs nominates tofogliflozin for the SHP2 allosteric pocket",
+        "abstract": "SHP2 supports oncogenic RAS\u2013MAPK signaling, and ligands in its regulatory allosteric pocket can stabilize the autoinhibited state. Approved drugs were screened for an accessible probe of this pocket. A combined ranking of docking scores and interaction fidelity to the crystallographic SHP099 contact pattern prioritized compounds for simulation. In a matched benchmark of target-level SHP2 actives and property-matched decoys, the ranking achieved a ROC-AUC of 0.892 and 21.42-fold enrichment in the top 2% of the list. Short molecular dynamics simulations and comparative MM/GBSA narrowed the candidates, and successive 100 ns simulations reduced them to tofogliflozin. Across three independently seeded trajectories, mean ligand center-of-mass drift was 1.407\u20132.091 \u00c5. Reference-matched hydrophobic contacts occurred in 97.3\u2013100.0% of frames, and hydrogen bonds matching the reference pattern occurred in 34.0\u201386.2%. Three absolute binding free-energy protocol repeats from one shared coordinate model gave \u2206G = \u221210.33 kcal mol \u22121 with a reported uncertainty of 0.53 kcal mol \u22121 , supporting numerical repeatability within that model. Experimental measurements of binding and pocket dependence, followed by SHP2 activity assays, are needed to confirm the proposed interaction and determine whether it produces inhibition.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007828/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-25T00:00:00"
+      }
+    },
+    {
+      "id": "held-44",
+      "kind": "archived_holdout",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Reusable molecular NMR representations are analytical-method infrastructure; direct drug candidate discovery is unestablished.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 44,
+        "record_sha256": "75116c35bd07d2d6c1916491317ab7afaa1f42de5614c4342b6167bef065239c"
+      },
+      "paper": {
+        "title": "ROSE: a Foundation Model for Reusable One-dimensional Spectrum Embeddings in 1H NMR",
+        "abstract": "Most deep learning models for 1H NMR are trained for a single endpoint and do not provide representations that can be reused across analytical tasks. We introduce ROSE (Reusable One-dimensional Spectrum Embeddings), a 7.8-million-parameter spectrum-side foundation model pretrained on 3.2 million experimental and simulated spectra using an InChIKey-14 identity holdout that excludes all molecules appearing in the external benchmark test sets. Its shared spectral encoder supports denoising, peak detection, classification, cross-field alignment, molecular retrieval and structure-tospectrum prediction. Beyond internal evaluation on identity-disjoint holdouts, ROSE was assessed on external benchmarks excluded from pretraining, matching the published QIB PLS-DA result for 60-MHz edible-oil classification (98.8% balanced accuracy vs 98.9% accuracy), reducing NMRNet structure-to-spectrum Chamfer loss by 39% over Morgan+Ridge (0.79 vs 1.29), achieving 69% peak-detection F1 on NMRformer, and, after short domain adaptation, reaching 37.1% Top-1 and 67.7% Top-10 retrieval on NMR-Solver. ROSE represents a first step toward a general-purpose NMR foundation model for scalable industrial analytical applications.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007823/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-25T00:00:00"
+      }
+    },
+    {
+      "id": "held-09",
+      "kind": "archived_holdout",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Protein-polymer binding simulations are biomolecular modeling with a nanotechnology application, not demonstrated therapeutic discovery.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 9,
+        "record_sha256": "f0ea3130e1b7031877a57d57c99845f109f0dd91efac1b6dca90afe2fbfc2044"
+      },
+      "paper": {
+        "title": "Binding Affinity between Polymer Dots (Pdots) and Ovalbumin Protein at Varying pH",
+        "abstract": "Determining the binding mechanisms between polymer dots and proteins is important for developing novel nanotechnologies for biomedicine and bioimaging. In this work, we use all-atom molecular dynamics simulations to determine the binding affinity of Pdots with ovalbumin protein at pH = 7 and 1. The selected Pdots are mixtures of Poly[(9,9-dioctylfluorenyl-2,7-diyl)-alt-co-(1,4-benzo-(2,1',3)-thiadiazole)] (PFBT) and poly(styrene/maleic anhydride) (PSMA) with varying composition. At pH = 7, the Pdots have a net negative charge due to the COO- functional groups on the PFBT, and the protein also has a net negative charge. At pH = 1, the Pdots are charge neutral with PFBT containing only COOH functional groups, and the protein also has a net positive charge. We sample the initial position of the protein by varying its initial position through all 6 orientations of a cube. For each orientation, we pull the protein towards the PFBT region of the Pdot. We compare the Coulombic and Lennard-Jones interaction energies for the 6 different interacting faces and two selected pH values. We find that the LJ interaction energies are similar among all 12 of these cases. The measured Coulombic interaction energies suggest that pH = 1 has better binding affinity than pH = 7. The potentials of mean force (PMF) along the pulling coordinates differ with pH. The PMFs from 2 of the 6 initial configurations at pH = 1 are negative whereas none of them are negative at pH = 7, confirming the preferred binding affinity when pH = 1. One of the faces at pH = 1 has the lowest PMF of about -30 kcal/mol, which is much lower than about 6 kcal/mol seen for the lowest case at pH = 7. Comparison of protein residue charge distributions at pH = 7 and 1 further shows that the electrostatic interaction is critical to the binding affinity, and negatively charged residues reduce at pH = 7 does not bind to negatively charged Pdot.",
+        "url": "http://arxiv.org/abs/2608.22871v1",
+        "source": "arxiv",
+        "authors": [
+          "Xingfei Wei",
+          "Wandi Xu",
+          "Kushani Mendis",
+          "Zeev Rosenzweig",
+          "Rigoberto Hernandez"
+        ],
+        "published": "2026-08-24T06:59:12+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.22871v1"
+      }
+    },
+    {
+      "id": "held-12",
+      "kind": "archived_holdout",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Domain alignment for atomic defects has plausible representation-learning transfer, with only metals evaluated.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 12,
+        "record_sha256": "ac311972b30401e0cf3b10c766d8ee5593ce12c3e9af699dea7f8ef99e2e29d8"
+      },
+      "paper": {
+        "title": "Cross-Temperature Defect Identification in Atomistic Simulations via Multi-Level Domain Alignment",
+        "abstract": "Identifying atomic defects at elevated temperature is difficult because thermal fluctuations blur the local symmetry that both geometric heuristics and supervised classifiers rely on: trustworthy labels exist in low-temperature reference configurations, while the high-temperature regime where robust analysis matters most is effectively unlabeled. We cast this as a cross-temperature domain-shift problem and align the two domains at three levels: an equivariant denoiser at the input level, cross-temperature contrastive learning at the representation level, and a morphology-aware regularizer that steers predictions toward the compact geometry of physical defect structures. Because no atom-wise truth exists at temperature, we further introduce a label-free evaluation suite that scores predicted defect structures along five spatial and physics-based axes, enabling model assessment and selection without high-temperature labels. Near the melting point, the framework identifies vacancies and self-interstitial atoms across face-centered-cubic, body-centered-cubic, and hexagonal-close-packed iron systems with every interstitial localized and zero false detections in every vacancy system against Wigner-Seitz ground truth, with no high-temperature labels used in training. It sustains this fidelity on a million-atom, 2.5 ns trajectory, resolving single vacancy hops and complete Frenkel-pair recombination, and captures grain-boundary phase transformations in aluminum bicrystals, distinguishing two nucleation modes. Multi-level domain alignment thus offers a practical, label-efficient route to temperature-robust structural analysis of large-scale molecular dynamics.",
+        "url": "http://arxiv.org/abs/2608.22074v1",
+        "source": "arxiv",
+        "authors": [
+          "Yating Fang",
+          "Jungmin Kim",
+          "Qian Qian Zhao",
+          "Pallavi Biswas",
+          "Joshua M. Gonjon",
+          "Ryan B. Sills",
+          "Ahmed Aziz Ezzat"
+        ],
+        "published": "2026-08-22T18:35:05+00:00",
+        "pdf_url": "https://arxiv.org/pdf/2608.22074v1"
+      }
+    },
+    {
+      "id": "held-31",
+      "kind": "archived_holdout",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Experimental nanopore transport observations do not establish a predictive molecular-discovery method.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 31,
+        "record_sha256": "2e6a0416ca5186a0b42282cf57cf0ee03019243c56210767060377c14df57bbf"
+      },
+      "paper": {
+        "title": "IR Light Induces a Switch of Protein Translocation Direction from Electroosmotic to Electrophoretic in Quartz Nanopore Sensing",
+        "abstract": "Single-molecule nanopore sensing provides a high-resolution, label-free platform to probe biomolecular dynamics and transport phenomena. Here, we investigate the biophysical response of proteins to low-powered (~160 mW) near-infrared (NIR) radiation (1050 nm) \u2014 a spectral region traditionally considered silent due to minimal absorption by water and biomolecules. Using nanopore sensors, we record single-molecule translocation events under varying electrolyte conditions. In control conditions with 2 M LiCl as the electrolyte, proteins translocate in the electroosmotic flow (EOF) direction. However, after 1050 nm NIR exposure, single-molecule recordings reveal a distinct switch in the transport mechanism, marked by the emergence of events in the electrophoretic (EPF) direction. This behavioral shift is observed across five distinct proteins, demonstrating a generalized phenomenon. Furthermore, in EPF-favoring electrolytes (KCl, NaCl, and CsCl), NIR illumination leads to a clear increase in current blockade depth (). Together, these direct single-molecule observations suggest that 1050 nm NIR radiation can potentially induce non-covalent protein aggregation, fundamentally altering transport behavior despite operating within an optically silent window.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007913/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-26T00:00:00"
+      }
+    },
+    {
+      "id": "held-19",
+      "kind": "archived_holdout",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Interpretable molecular descriptors and ESOL acquisition are plausible discovery tools; catalyst/solubility demonstrations do not establish a therapeutic application.",
+      "origin": {
+        "commit": "544e236fd63f2353d4e323b6516d1b737f2f7081",
+        "path": "data/raw_papers.json",
+        "record_index": 19,
+        "record_sha256": "9d0f49ab80a4d08ec14665014426c4687653856ba38ff5c35bcadff49f2e5d85"
+      },
+      "paper": {
+        "title": "Explain and Go Beyond with Surfacia: A Surface-Descriptor based Workflow for Interpretable Molecular Machine Learning",
+        "abstract": "Machine-learning models are widely used in chemistry, yet black-box predictions are often difficult to translate into chemically actionable descriptor-response rules or candidate-prioritization decisions. We present Surfacia, an automated workflow that transforms molecular structures and target values into wavefunction-derived surface descriptors, compact interpretable models, SHAP-based chemical interpretation, and visualization. The Surfacia descriptor system contains two complementary components: whole-molecule physical descriptors, which summarize geometry, orbital properties, and statistics of real-space molecular-surface functions, including electrostatic potential (ESP), average local ionization energy (ALIE), and local electron attachment energy (LEAE); and multi-scale quantitative surface analysis (MQSA) descriptors, which reorganize these surface properties around chemically meaningful units. We evaluated Surfacia on three case studies: sulfur-containing modifiers in carbon dioxide reduction reaction (CO2RR), a homologous organocatalyst series, and the Estimated SOLubility (ESOL) benchmark. The Results and Discussion are organized in two layers. First, compact selected Surfacia models are interpreted as chemically readable regression models. Second, a separate frontier-conditioned acquisition analysis asks whether the same sparse descriptor-SHAP landscape can support high-value candidate prioritization under a limited experimental budget. This second layer formalizes the chemist's go-beyond question as a sequential discovery problem: given only the current labeled set and a hidden frontier candidate pool, which acquisition rule can reach the true top-1 candidate with the lowest experimental cost? The comparison shows that descriptor-space novelty is the most stable region-entry signal, while SHAP-derived landscape information provides an interpretable way to order candidates within or around those novel regions. Thus, Surfacia connects mechanistically legible descriptor-response interpretation with a practical framework for discovery-oriented candidate selection, without requiring the SHAP-cliff variant to be universally superior to all novelty or diversity baselines.",
+        "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15007949/v1",
+        "source": "chemrxiv",
+        "authors": [],
+        "published": "2026-08-27T00:00:00"
+      }
+    },
+    {
+      "id": "drug-al",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Direct prospective drug candidate prediction.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Active learning for kinase inhibitor ADMET prediction",
+        "abstract": "We train graph neural networks for molecular property prediction. Active learning chooses compounds for enzyme inhibition assays, and prospective ADMET measurements validate uncertainty quantification.",
+        "url": "https://example.invalid/phase34c/drug-al",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "drug-docking",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Direct computational discovery even without a new AI model.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Protein-ligand docking benchmarks for fragment discovery",
+        "abstract": "A virtual screening benchmark compares docking scores against measured binding affinity for protein-ligand complexes and prioritizes new inhibitors.",
+        "url": "https://example.invalid/phase34c/drug-docking",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "drug-negation",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Negation applies to a baseline, not the actual learned method; a blanket veto risks recall.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Neural affinity prediction with a conventional docking baseline",
+        "abstract": "No molecular machine learning is needed for the baseline docking score. In contrast, we train a graph neural network for binding affinity prediction and validate selected inhibitors in protein assays.",
+        "url": "https://example.invalid/phase34c/drug-negation",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "drug-sparse",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Sparse synonymous molecular candidate prediction.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Learning residence times to choose receptor inhibitors",
+        "abstract": "A learned function maps receptor conformations and compound descriptors to measured dissociation times. It prioritizes inhibitors for prospective binding assays.",
+        "url": "https://example.invalid/phase34c/drug-sparse",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "drug-calibration",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Predictive calibration rather than instrument calibration.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Calibration of uncertainty for molecular potency prediction",
+        "abstract": "Calibration of predictive uncertainty improves graph neural network estimates of compound potency. We test selective prediction on held-out drug discovery assays.",
+        "url": "https://example.invalid/phase34c/drug-calibration",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "drug-traffic-contrast",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "A contrastive unrelated phrase must not overwhelm the actual molecular application.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Molecular active learning beyond traffic routing analogies",
+        "abstract": "Unlike traffic routing, this study uses active learning to prioritize molecular compounds for protein inhibition. Graph neural networks predict binding affinity and choose compounds for drug discovery.",
+        "url": "https://example.invalid/phase34c/drug-traffic-contrast",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "drug-bibliometric-context",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Bibliometric context does not make an actual discovery benchmark irrelevant.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Citation networks accompany a new virtual screening benchmark",
+        "abstract": "We summarize publication trends and citation networks, then introduce a graph neural network for drug discovery. Our primary contribution is a new virtual screening benchmark with prospective binding affinity assays for protein-ligand complexes.",
+        "url": "https://example.invalid/phase34c/drug-bibliometric-context",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "drug-potential",
+      "kind": "synthetic_challenge",
+      "label": "relevant",
+      "scope_category": "direct",
+      "rationale": "Biomolecular learned modeling tied explicitly to inhibitor design.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Learned protein energies for inhibitor design",
+        "abstract": "A machine-learned potential predicts protein and ligand energies in explicit water. Electronic structure training targets enable molecular dynamics for prospective inhibitor design.",
+        "url": "https://example.invalid/phase34c/drug-potential",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-instrument",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Instrument calibration with explicitly absent predictive molecular method.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Instrument calibration in undergraduate chemical analysis",
+        "abstract": "Calibration converts detector voltage into concentration in chemical assays. Students use linear standards; no predictive uncertainty method or molecular machine learning is used.",
+        "url": "https://example.invalid/phase34c/non-instrument",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-bibliometrics",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Research-about-research rather than applied molecular prediction.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Mapping citations in active learning for drug discovery",
+        "abstract": "A bibliometric study counts citation networks and publication trends for active learning, molecular design and drug discovery. It measures journal growth rather than testing models or prioritizing compounds.",
+        "url": "https://example.invalid/phase34c/non-bibliometrics",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-harbor",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Docking and optimization have nonmolecular senses.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Optimization of docking schedules for container ships",
+        "abstract": "Docking optimization allocates harbor berths to ships under arrival uncertainty. The study evaluates port throughput.",
+        "url": "https://example.invalid/phase34c/non-harbor",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-classroom",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Educational active learning is not model-driven experiment selection.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Active learning lessons on molecular design",
+        "abstract": "A classroom study compares active learning activities in chemical education. Pupils discuss molecular design and uncertainty; outcomes are exam grades rather than computational predictions.",
+        "url": "https://example.invalid/phase34c/non-classroom",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-clinical-image",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Diagnostic images without a transferable molecular method demonstrated.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Uncertainty calibration for medical image segmentation",
+        "abstract": "A diffusion model estimates predictive uncertainty in clinical image segmentation. Experiments concern radiology images and do not evaluate compound discovery.",
+        "url": "https://example.invalid/phase34c/non-clinical-image",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-scheduling",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Administrative operations rather than molecular discovery.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Optimization of hospital molecular laboratory appointments",
+        "abstract": "A scheduling algorithm assigns clinical appointments to molecular testing rooms. Uncertainty concerns staff availability, not compounds or predictive drug models.",
+        "url": "https://example.invalid/phase34c/non-scheduling",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-agent",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "General agent infrastructure with no molecular application.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Reusable software harnesses for web agents",
+        "abstract": "A software framework combines planning and tool protocols to improve web-agent benchmark completion. It evaluates generic programming tasks.",
+        "url": "https://example.invalid/phase34c/non-agent",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "non-glossary",
+      "kind": "synthetic_challenge",
+      "label": "irrelevant",
+      "scope_category": "unrelated",
+      "rationale": "Mentioning scientific vocabulary is not using a scientific method.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "A museum glossary of molecular optimization and uncertainty",
+        "abstract": "Museum visitors read historical definitions of molecular design, optimization and uncertainty quantification. The exhibit surveys language rather than applying a predictive method.",
+        "url": "https://example.invalid/phase34c/non-glossary",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "transfer-battery",
+      "kind": "synthetic_challenge",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Transferable optimization, with battery rather than drug targets.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Bayesian optimization for battery electrolyte design",
+        "abstract": "A closed-loop Bayesian optimization system chooses battery electrolytes for ionic conductivity measurements. Molecular descriptors encode solvent composition.",
+        "url": "https://example.invalid/phase34c/transfer-battery",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "transfer-material",
+      "kind": "synthetic_challenge",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Potential/modeling transfer with materials-only evaluation.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Machine-learned force fields for alloy diffusion",
+        "abstract": "Graph neural networks learn a force field for molecular dynamics of alloy interfaces and defect migration. No drug target is evaluated.",
+        "url": "https://example.invalid/phase34c/transfer-material",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "transfer-clinical",
+      "kind": "synthetic_challenge",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "Clinical ML transfer is plausible but indirect and needs a scope decision.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Patient foundation models for comparative treatment outcomes",
+        "abstract": "A clinical foundation model encodes longitudinal patient and molecular profiles to estimate treatment response. It does not prioritize chemical compounds or test molecular predictions.",
+        "url": "https://example.invalid/phase34c/transfer-clinical",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    },
+    {
+      "id": "transfer-quantum",
+      "kind": "synthetic_challenge",
+      "label": "borderline",
+      "scope_category": "transferable",
+      "rationale": "General molecular modeling with possible transfer, not demonstrated discovery.",
+      "origin": {
+        "note": "New hand-authored contrastive control; not a real paper or scientific evidence."
+      },
+      "paper": {
+        "title": "Uncertainty-aware quantum models of solvent reactions",
+        "abstract": "A learned molecular potential estimates electronic structure and uncertainty for solvent reaction trajectories. Applications concern physical chemistry rather than therapeutic candidates.",
+        "url": "https://example.invalid/phase34c/transfer-quantum",
+        "source": "offline_challenge",
+        "published": "2026-04-06T12:00:00+00:00"
+      }
+    }
+  ]
+}

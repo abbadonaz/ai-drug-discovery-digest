@@ -1,0 +1,1669 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Drug Discovery Digest</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #eef3f5;
+            --bg-accent: #dde9ec;
+            --paper: rgba(255, 255, 255, 0.92);
+            --paper-strong: #ffffff;
+            --ink: #13212b;
+            --muted: #51626f;
+            --line: #cad7de;
+            --teal: #0c6b63;
+            --teal-soft: #dff2ee;
+            --slate: #d9e3ea;
+            --gold: #b8892d;
+            --gold-soft: #f5edd7;
+            --shadow: 0 24px 60px rgba(19, 33, 43, 0.10);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(12, 107, 99, 0.10), transparent 30%),
+                radial-gradient(circle at top right, rgba(184, 137, 45, 0.10), transparent 28%),
+                linear-gradient(180deg, var(--bg) 0%, #f7fafb 100%);
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.65;
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 18px 72px;
+        }
+
+        .hero {
+            background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(248,251,252,0.88));
+            border: 1px solid rgba(202, 215, 222, 0.9);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 34px;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(135deg, rgba(12, 107, 99, 0.12), transparent 45%),
+                linear-gradient(315deg, rgba(184, 137, 45, 0.12), transparent 42%);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            padding: 32px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(2.2rem, 4.6vw, 4rem);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 760px;
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .meta-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+            font-family: "Segoe UI", sans-serif;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .meta-chip {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.82);
+            border: 1px solid var(--line);
+        }
+
+        .profile-card {
+            width: min(280px, 100%);
+            background: rgba(255,255,255,0.84);
+            border: 1px solid rgba(202, 215, 222, 0.95);
+            border-radius: 22px;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .profile-card img {
+            width: 76px;
+            height: 76px;
+            border-radius: 18px;
+            display: block;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 24px rgba(19, 33, 43, 0.18);
+        }
+
+        .profile-card strong {
+            display: block;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1rem;
+        }
+
+        .profile-card span {
+            display: block;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+            margin: 6px 0 14px;
+        }
+
+        .profile-card a {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .profile-card a:hover {
+            text-decoration: none;
+            background: var(--teal);
+        }
+
+        .content-frame {
+            background: var(--paper);
+            border: 1px solid rgba(202, 215, 222, 0.92);
+            border-radius: 26px;
+            box-shadow: var(--shadow);
+            padding: 26px;
+        }
+
+        .digest-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(239,245,247,0.95));
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+        }
+
+        .section-headline, .section-title {
+            font-family: "Segoe UI", sans-serif;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            line-height: 1.15;
+            margin: 0 0 12px;
+            letter-spacing: -0.03em;
+        }
+
+        .section-subtitle {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .footer {
+            margin-top: 28px;
+            padding: 22px 8px 0;
+            border-top: 1px solid var(--line);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+        }
+
+        .paper-card {
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 20px;
+            background: var(--paper-strong);
+            margin-bottom: 18px;
+        }
+
+        .must-read-container {
+            margin-bottom: 32px;
+        }
+
+        .must-read-badge {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--gold-soft);
+            color: #7b5b18;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .must-read-paper, .insights-container, .optional-section {
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: rgba(255,255,255,0.9);
+            padding: 24px;
+        }
+
+        .must-read-paper {
+            background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(248,252,251,0.92));
+        }
+
+        .must-read-title {
+            margin: 12px 0 14px;
+            font-size: clamp(1.7rem, 3vw, 2.4rem);
+            line-height: 1.18;
+        }
+
+        .must-read-meta, .must-read-action {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .must-read-summary, .insights-body, .paper-summary-featured {
+            color: var(--ink);
+        }
+
+        .must-read-summary p, .insights-body p, .paper-summary-featured p {
+            margin: 0 0 12px;
+        }
+
+        .must-read-summary ul, .insights-body ul, .paper-summary-featured ul {
+            margin: 0 0 12px 20px;
+        }
+
+        .topic-badge, .rank-indicator {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.88rem;
+            border: 1px solid var(--line);
+        }
+
+        .topic-badge {
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-weight: 700;
+        }
+
+        .rank-indicator {
+            background: rgba(255,255,255,0.9);
+            color: var(--muted);
+        }
+
+        .btn-primary, .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-family: "Segoe UI", sans-serif;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--teal);
+            border: 1px solid var(--line);
+        }
+
+        .featured-section {
+            margin-top: 34px;
+        }
+
+        .topic-group {
+            margin-top: 28px;
+        }
+
+        .topic-header {
+            margin: 0 0 14px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1.15rem;
+            color: var(--teal);
+        }
+
+        .papers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .paper-card-featured {
+            position: relative;
+            background: rgba(255,255,255,0.94);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 100%;
+        }
+
+        .paper-rank {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--gold-soft);
+            color: #7b5b18;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .paper-title-featured {
+            margin: 0 0 12px;
+            padding-right: 56px;
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+
+        .paper-footer {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .link-read-more {
+            font-weight: 700;
+        }
+
+        .brief-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .brief-topic-title {
+            margin: 0 0 10px;
+            font-family: "Segoe UI", sans-serif;
+            color: var(--teal);
+        }
+
+        .brief-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brief-item:last-child {
+            border-bottom: 0;
+        }
+
+        .brief-link {
+            font-family: "Segoe UI", sans-serif;
+            font-weight: 600;
+        }
+
+        .paper-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .briefing-panel, .comparison-section {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.94);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .briefing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .briefing-block {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 16px;
+        }
+
+        .briefing-block h3 {
+            margin: 0 0 10px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1rem;
+            color: var(--ink);
+        }
+
+        .signal-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 8px;
+        }
+
+        .signal-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 8px;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .signal-list li:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .signal-list span {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .cluster-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .cluster-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 14px;
+            align-items: start;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 16px;
+        }
+
+        .cluster-row h3 {
+            margin: 0 0 6px;
+            color: var(--teal);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1rem;
+        }
+
+        .cluster-row p {
+            margin: 0;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .cluster-row span, .paper-meta-line span {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: #e8ebf6;
+            color: #4d5c91;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .comparison-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.92rem;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+            text-align: left;
+        }
+
+        .comparison-table th {
+            background: #f7fafb;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .paper-meta-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .evidence-box {
+            margin-top: 16px;
+            border-top: 1px solid var(--line);
+            padding-top: 14px;
+        }
+
+        .evidence-box h5 {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .evidence-detail {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            margin-top: 8px;
+            background: #fbfcfc;
+        }
+
+        .evidence-detail summary {
+            cursor: pointer;
+            padding: 10px 12px;
+            font-family: "Segoe UI", sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .evidence-detail ul {
+            margin: 0;
+            padding: 0 12px 12px 28px;
+        }
+
+        .evidence-detail li {
+            margin: 8px 0;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .evidence-detail li span {
+            display: inline-block;
+            margin-right: 8px;
+            color: #9c4558;
+            font-weight: 700;
+        }
+
+        .hero, .content-frame, .must-read-paper, .insights-container, .optional-section, .paper-card, .paper-card-featured, .stat-card {
+            border-radius: 10px;
+        }
+
+        .hero h1, .section-headline, .section-title {
+            letter-spacing: 0;
+        }
+
+        .topic-tabs-section {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.94);
+            padding: 24px;
+            margin-top: 28px;
+        }
+
+        .topic-tabs {
+            display: grid;
+            gap: 18px;
+        }
+
+        .topic-tab-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 14px;
+        }
+
+        .topic-tab-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .topic-tab-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .topic-tab-label strong {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            min-height: 24px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #f1f5f7;
+            color: var(--ink);
+            font-size: 0.78rem;
+        }
+
+        .topic-tab-input:checked + .topic-tab-label {
+            border-color: rgba(12, 107, 99, 0.45);
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .topic-tab-input:focus-visible + .topic-tab-label {
+            outline: 3px solid rgba(12, 107, 99, 0.22);
+            outline-offset: 2px;
+        }
+
+        .topic-tab-panel {
+            display: none;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 18px;
+        }
+
+        .topic-tab-controls:has(#topic-tab-0:checked) ~ .topic-tab-panels #topic-panel-0,
+        .topic-tab-controls:has(#topic-tab-1:checked) ~ .topic-tab-panels #topic-panel-1,
+        .topic-tab-controls:has(#topic-tab-2:checked) ~ .topic-tab-panels #topic-panel-2,
+        .topic-tab-controls:has(#topic-tab-3:checked) ~ .topic-tab-panels #topic-panel-3,
+        .topic-tab-controls:has(#topic-tab-4:checked) ~ .topic-tab-panels #topic-panel-4,
+        .topic-tab-controls:has(#topic-tab-5:checked) ~ .topic-tab-panels #topic-panel-5,
+        .topic-tab-controls:has(#topic-tab-6:checked) ~ .topic-tab-panels #topic-panel-6,
+        .topic-tab-controls:has(#topic-tab-7:checked) ~ .topic-tab-panels #topic-panel-7,
+        .topic-tab-controls:has(#topic-tab-8:checked) ~ .topic-tab-panels #topic-panel-8,
+        .topic-tab-controls:has(#topic-tab-9:checked) ~ .topic-tab-panels #topic-panel-9 {
+            display: block;
+        }
+
+        .topic-panel-header {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 16px;
+            align-items: start;
+            margin-bottom: 18px;
+        }
+
+        .topic-panel-header h3 {
+            margin: 0 0 4px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1.25rem;
+        }
+
+        .topic-panel-header p {
+            margin: 0;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .topic-panel-header > span {
+            display: inline-flex;
+            align-items: center;
+            min-height: 32px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: var(--gold-soft);
+            color: #7b5b18;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .topic-panel-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(260px, 0.38fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .topic-panel-grid h4, .topic-reference-panel h4 {
+            margin: 0 0 12px;
+            font-family: "Segoe UI", sans-serif;
+            color: var(--ink);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .topic-reference-panel {
+            position: sticky;
+            top: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #f9fbfc;
+            padding: 14px;
+        }
+
+        .compact-reference-list {
+            gap: 0;
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .page-shell {
+                padding: 16px 12px 48px;
+            }
+
+            .hero-inner, .content-frame {
+                padding: 18px;
+            }
+
+            .footer {
+                flex-direction: column;
+            }
+
+            .cluster-row {
+                grid-template-columns: 1fr;
+            }
+
+            .signal-list li {
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .topic-panel-header, .topic-panel-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topic-reference-panel {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="eyebrow">Scientific Literature Intelligence</div>
+                    <h1>AI Drug Discovery Digest</h1>
+                    <p>Weekly literature intelligence for drug discovery, cheminformatics, and molecular AI</p>
+                    <div class="meta-strip">
+                        <div class="meta-chip">Published November 07, 2026</div>
+                        <div class="meta-chip">Sources: arXiv, PubMed, ChemRxiv</div>
+                        <div class="meta-chip">Local summarization with Ollama</div>
+                    </div>
+                </div>
+                <aside class="profile-card">
+                    <img src="https://github.com/abbadonaz.png" alt="GitHub avatar for abbadonaz">
+                    <strong>abbadonaz</strong>
+                    <span>Maintainer of this automated digest for drug discovery and molecular AI.</span>
+                    <a href="https://github.com/abbadonaz">View GitHub Profile</a>
+                </aside>
+            </div>
+        </header>
+
+        <main class="content-frame">
+            
+    <div class="digest-stats">
+        <div class="stat-card">
+            <span class="stat-value">9</span>
+            <span class="stat-label">Featured papers</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">13</span>
+            <span class="stat-label">Additional references</span>
+        </div>
+    </div>
+    
+    <section class="briefing-panel">
+        <div>
+            <h2 class="section-headline">Research brief</h2>
+            <p class="section-subtitle">A compact orientation layer for scanning the week before opening individual papers.</p>
+        </div>
+        <div class="briefing-grid">
+            <div class="briefing-block">
+                <h3>Dominant topics</h3>
+                <ul class="signal-list"><li><strong>Structure-Based Modeling &amp; Docking</strong><span>5 paper(s)</span></li><li><strong>Uncertainty Quantification</strong><span>3 paper(s)</span></li><li><strong>Drug Discovery &amp; Cheminformatics</strong><span>3 paper(s)</span></li><li><strong>Generative Chemistry &amp; Molecular Design</strong><span>3 paper(s)</span></li></ul>
+            </div>
+            <div class="briefing-block">
+                <h3>Active clusters</h3>
+                <ul class="signal-list"><li><strong>Molecular Representation Learning</strong><span>11 representative/reference paper(s)</span></li><li><strong>Computational Chemistry</strong><span>5 representative/reference paper(s)</span></li><li><strong>Uncertainty Quantification</strong><span>3 representative/reference paper(s)</span></li><li><strong>Drug Discovery &amp; Cheminformatics</strong><span>2 representative/reference paper(s)</span></li></ul>
+            </div>
+        </div>
+    </section>
+    
+    <section class="comparison-section">
+        <h2 class="section-headline">Weekly literature map</h2>
+        <p class="section-subtitle">Featured papers are selected as representatives of the strongest clusters in this batch.</p>
+        <div class="cluster-grid">
+    
+        <div class="cluster-row">
+            <div>
+                <h3>Computational Chemistry</h3>
+                <p>Computational Chemistry is represented by 18 paper(s) in this batch. Representative work includes: Bicarbonate/carbonic acid equilibria in aqueous solutions: Conformational Dynamics, Ion-Pair Speciation, and Free Energy Landscapes from Ab Initio Molecular Dynamics and Metadynamics; Cholesterol Condensation and Phospholipid Convergence in cis-ssPalmO-phe Bilayers: A Molecular Dynamics Study; SO3LR Tauri: Generally Applicable Force Fields for Reactive (Bio)Molecular Simulations Covering the Periodic Table.</p>
+            </div>
+            <span>2 selected</span>
+        </div>
+        
+        <div class="cluster-row">
+            <div>
+                <h3>Drug Discovery &amp; Cheminformatics</h3>
+                <p>Drug Discovery &amp; Cheminformatics is represented by 5 paper(s) in this batch. Representative work includes: Swapping O for S: Converting Oxetanes into Thietanes and their Oxidized Derivatives; From Boron Flatland to 3D Pharmacophore Space: Tacn-Supported Boronium Cage Cations; Enantio-Complementary Synthesis of Atropisomeric C–N Biaryl Amines via Imine Reductase-Mediated Dynamic Kinetic Resolution.</p>
+            </div>
+            <span>1 selected</span>
+        </div>
+        
+        <div class="cluster-row">
+            <div>
+                <h3>Molecular Representation Learning</h3>
+                <p>Molecular Representation Learning is represented by 19 paper(s) in this batch. Representative work includes: On the limitations of molecular representations; Active Learning for Fragment-Based Kinase Inhibitor Discovery using Docking; Ensemble Molecular Surface Electrostatic Potential Descriptors as Informative Features for Active Learning.</p>
+            </div>
+            <span>3 selected</span>
+        </div>
+        
+        <div class="cluster-row">
+            <div>
+                <h3>Structure-Based Modeling &amp; Docking</h3>
+                <p>Structure-Based Modeling &amp; Docking is represented by 1 paper(s) in this batch. Representative work includes: In Silico Design and Structural Validation ofEpitope-Based Vaccine Candidates Against Feline Calicivirus using Immunoinformatics.</p>
+            </div>
+            <span>1 selected</span>
+        </div>
+        
+        <div class="cluster-row">
+            <div>
+                <h3>Uncertainty Quantification</h3>
+                <p>Uncertainty Quantification is represented by 3 paper(s) in this batch. Representative work includes: Mimetic tissue models for accurate lipid quantitation in fibrotic mouse heart by MALDI-MSI; Sternstunden der Materialien: Cell membrane targeting AIEgens for bioimaging and therapy; The DynaCell Evaluation Suite for Dynamic 3D Virtual Staining of Live Cells.</p>
+            </div>
+            <span>2 selected</span>
+        </div>
+        
+        </div>
+    </section>
+    
+    <section class="comparison-section">
+        <h2 class="section-headline">At-a-glance comparison</h2>
+        <p class="section-subtitle">Use this table to compare topic fit, cluster context, final digest priority, and representative selection strength.</p>
+        <div class="table-wrap">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Paper</th>
+                        <th>Topic</th>
+                        <th>Cluster</th>
+                        <th>Digest score</th>
+                    </tr>
+                </thead>
+                <tbody>
+        <tr>
+            <td>1</td>
+            <td><a href="#on-the-limitations-of-molecular-representations">On the limitations of molecular representations</a></td>
+            <td>Molecular Representation Learning</td>
+            <td>Molecular Representation Learning</td>
+            <td>18.00</td>
+        </tr>
+        
+        <tr>
+            <td>2</td>
+            <td><a href="#ensemble-molecular-surface-electrostatic-potential-descriptors-as-informative-features-for-active-learning">Ensemble Molecular Surface Electrostatic Potential Descriptors as Informative Features for Active Learning</a></td>
+            <td>Bayesian Optimization &amp; Active Learning</td>
+            <td>Molecular Representation Learning</td>
+            <td>16.00</td>
+        </tr>
+        
+        <tr>
+            <td>3</td>
+            <td><a href="#active-learning-for-fragment-based-kinase-inhibitor-discovery-using-docking">Active Learning for Fragment-Based Kinase Inhibitor Discovery using Docking</a></td>
+            <td>Bayesian Optimization &amp; Active Learning</td>
+            <td>Molecular Representation Learning</td>
+            <td>11.00</td>
+        </tr>
+        
+        <tr>
+            <td>4</td>
+            <td><a href="#in-silico-design-and-structural-validation-ofepitope-based-vaccine-candidates-against-feline-calicivirus-using-immunoinformatics">In Silico Design and Structural Validation ofEpitope-Based Vaccine Candidates Against Feline Calicivirus using Immunoinformatics</a></td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>11.00</td>
+        </tr>
+        
+        <tr>
+            <td>5</td>
+            <td><a href="#mimetic-tissue-models-for-accurate-lipid-quantitation-in-fibrotic-mouse-heart-by-maldi-msi">Mimetic tissue models for accurate lipid quantitation in fibrotic mouse heart by MALDI-MSI</a></td>
+            <td>Uncertainty Quantification</td>
+            <td>Uncertainty Quantification</td>
+            <td>8.00</td>
+        </tr>
+        
+        <tr>
+            <td>6</td>
+            <td><a href="#from-boron-flatland-to-3d-pharmacophore-space-tacn-supported-boronium-cage-cations">From Boron Flatland to 3D Pharmacophore Space: Tacn-Supported Boronium Cage Cations</a></td>
+            <td>Drug Discovery &amp; Cheminformatics</td>
+            <td>Drug Discovery &amp; Cheminformatics</td>
+            <td>7.00</td>
+        </tr>
+        
+        <tr>
+            <td>7</td>
+            <td><a href="#data-driven-modeling-of-molten-chloride-corrosion-using-static-test-data">Data-Driven Modeling of Molten Chloride Corrosion Using Static Test Data</a></td>
+            <td>Uncertainty Quantification</td>
+            <td>Uncertainty Quantification</td>
+            <td>6.00</td>
+        </tr>
+        
+        <tr>
+            <td>8</td>
+            <td><a href="#so3lr-tauri-generally-applicable-force-fields-for-reactive-bio-molecular-simulations-covering-the-periodic-table">SO3LR Tauri: Generally Applicable Force Fields for Reactive (Bio)Molecular Simulations Covering the Periodic Table</a></td>
+            <td>Structure-Based Modeling &amp; Docking</td>
+            <td>Computational Chemistry</td>
+            <td>6.00</td>
+        </tr>
+        
+        <tr>
+            <td>9</td>
+            <td><a href="#bicarbonate-carbonic-acid-equilibria-in-aqueous-solutions-conformational-dynamics-ion-pair-speciation-and-free-energy-landscapes-from-ab-initio-molecular-dynamics-and-metadynamics">Bicarbonate/carbonic acid equilibria in aqueous solutions: Conformational Dynamics, Ion-Pair Speciation, and Free Energy Landscapes from Ab Initio Molecular Dynamics and Metadynamics</a></td>
+            <td>Computational Chemistry</td>
+            <td>Computational Chemistry</td>
+            <td>4.00</td>
+        </tr>
+        </tbody>
+            </table>
+        </div>
+    </section>
+    
+    <section class="insights-container">
+        <h2 class="section-headline">Weekly research themes</h2>
+        <p class="section-subtitle">A short editorial synthesis of the strongest scientific directions in this batch.</p>
+        <div class="insights-body">
+            <p>In this week&#x27;s digest, several research themes emerge that underscore the ongoing advancements in molecular AI and computational chemistry, with a focus on improving efficiency and accuracy in drug discovery and related fields.</p>
+<p>Firstly, the recurring theme of molecular representation learning is evident, as researchers continue to investigate and address the limitations of current methods. The findings highlight the need for more robust and unique molecular representations, particularly in large databases like Enamine REAL, to enhance virtual screening processes.</p>
+<p>Secondly, Bayesian optimization and active learning are gaining traction, as demonstrated by two papers this week. These methods are being applied to various tasks, such as feature selection, kinase inhibitor discovery, and fragment recombination, with the aim of reducing computational costs and improving efficiency.</p>
+<p>Thirdly, structure-based modeling and docking are being utilized in diverse</p>
+        </div>
+    </section>
+    
+    <section class="topic-tabs-section">
+        <div class="topic-tabs-header">
+            <h2 class="section-headline">Explore by research category</h2>
+            <p class="section-subtitle">Switch categories to compare expanded summaries, cluster context, and additional references without losing the weekly overview.</p>
+        </div>
+        <div class="topic-tabs">
+            <div class="topic-tab-controls">
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-0" aria-controls="topic-panel-0" checked>
+        <label class="topic-tab-label" for="topic-tab-0">
+            <span>Bayesian Optimization &amp; Active Learning</span>
+            <strong>2 + 0</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-1" aria-controls="topic-panel-1">
+        <label class="topic-tab-label" for="topic-tab-1">
+            <span>Computational Chemistry</span>
+            <strong>1 + 1</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-2" aria-controls="topic-panel-2">
+        <label class="topic-tab-label" for="topic-tab-2">
+            <span>Drug Discovery &amp; Cheminformatics</span>
+            <strong>1 + 2</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-3" aria-controls="topic-panel-3">
+        <label class="topic-tab-label" for="topic-tab-3">
+            <span>Generative Chemistry &amp; Molecular Design</span>
+            <strong>0 + 3</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-4" aria-controls="topic-panel-4">
+        <label class="topic-tab-label" for="topic-tab-4">
+            <span>Molecular Representation Learning</span>
+            <strong>1 + 1</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-5" aria-controls="topic-panel-5">
+        <label class="topic-tab-label" for="topic-tab-5">
+            <span>QSAR &amp; ADMET</span>
+            <strong>0 + 2</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-6" aria-controls="topic-panel-6">
+        <label class="topic-tab-label" for="topic-tab-6">
+            <span>Structure-Based Modeling &amp; Docking</span>
+            <strong>2 + 3</strong>
+        </label>
+        
+        <input class="topic-tab-input" type="radio" name="topic-tabs" id="topic-tab-7" aria-controls="topic-panel-7">
+        <label class="topic-tab-label" for="topic-tab-7">
+            <span>Uncertainty Quantification</span>
+            <strong>2 + 1</strong>
+        </label>
+        </div>
+            <div class="topic-tab-panels">
+        <section class="topic-tab-panel" id="topic-panel-0">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Bayesian Optimization &amp; Active Learning</h3>
+                    <p>2 featured summary paper(s), 0 additional reference(s).</p>
+                </div>
+                <span>2 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="ensemble-molecular-surface-electrostatic-potential-descriptors-as-informative-features-for-active-learning">
+        <div class="paper-rank">#2</div>
+        <h4 class="paper-title-featured">Ensemble Molecular Surface Electrostatic Potential Descriptors as Informative Features for Active Learning</h4>
+        <div class="paper-meta-line">
+            <span>Molecular Representation Learning</span>
+            <span>digest 16.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: Abstract only.</p>
+            <p>This paper addresses the challenge of feature selection for active learning in drug discovery, proposing the use of GIPF (Grid-based Interpolated Point Features) descriptors derived from force-field point charges over conformer ensembles. The descriptors are generated through an automated pipeline starting from SMILES strings, making them scalable and cost-effective. The results demonstrate a significant improvement in uncertainty calibration when using ensemble-based GIPF descriptors. However, the paper does not provide specific benchmarking or experimental findings against other methods, nor does it discuss practical implications for drug discovery or computational chemistry decisions.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This paper addresses the challenge of feature selection for active learning in drug discovery, proposing the use of GIPF (Grid-based Interpolated Point Features) descriptors derived from force-field point charges over conformer ensembles.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>In this work, we compute GIPF descriptors efficiently based on force-field point charges over conformer ensembles via an automated pipeline starting from SMILES strings.</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The descriptors are generated through an automated pipeline starting from SMILES strings, making them scalable and cost-effective.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Additionally, we find that ensemble-based GIPF descriptors improve uncertainty calibration significantly.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011587/v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+    <article class="paper-card-featured" id="active-learning-for-fragment-based-kinase-inhibitor-discovery-using-docking">
+        <div class="paper-rank">#3</div>
+        <h4 class="paper-title-featured">Active Learning for Fragment-Based Kinase Inhibitor Discovery using Docking</h4>
+        <div class="paper-meta-line">
+            <span>Molecular Representation Learning</span>
+            <span>digest 11.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: Abstract only.</p>
+            <p>This paper introduces an active learning framework for discovering kinase inhibitors through fragment recombination, using KinFragLib as a database. The approach combines subpocket-aware recombination, docking, machine learning models, and genetic algorithm-inspired exploration. The results show that this method can efficiently navigate fragment recombination spaces, significantly reducing computational screening costs. Practical implication: This could lead to more efficient and cost-effective kinase inhibitor discovery.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This paper introduces an active learning framework for discovering kinase inhibitors through fragment recombination, using KinFragLib as a database.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Here, we present an active learning framework for navigating kinase-focused fragment recombination spaces derived from KinFragLib.</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The approach combines subpocket-aware recombination, docking, machine learning models, and genetic algorithm-inspired exploration.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>These results demonstrate that active learning can efficiently navigate fragment recombination spaces and substantially reduce computational screening costs.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011770/v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <p class="section-subtitle">No lightweight references for this topic.</p>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-1">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Computational Chemistry</h3>
+                    <p>1 featured summary paper(s), 1 additional reference(s).</p>
+                </div>
+                <span>2 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="bicarbonate-carbonic-acid-equilibria-in-aqueous-solutions-conformational-dynamics-ion-pair-speciation-and-free-energy-landscapes-from-ab-initio-molecular-dynamics-and-metadynamics">
+        <div class="paper-rank">#9</div>
+        <h4 class="paper-title-featured">Bicarbonate/carbonic acid equilibria in aqueous solutions: Conformational Dynamics, Ion-Pair Speciation, and Free Energy Landscapes from Ab Initio Molecular Dynamics and Metadynamics</h4>
+        <div class="paper-meta-line">
+            <span>Computational Chemistry</span>
+            <span>digest 4.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: PDF/full text available (selected passages may be abstract-only).</p>
+            <p>This study explores the dynamics of carbonic acid (H2CO3) in aqueous solutions using ab initio molecular dynamics and metadynamics. The research reveals that C--O cleavage in H2CO3 occurs through the formation of CO2 and OH, with a significant energy release of 9.9 kcal/mol, suggesting a key role in the dissolved CO2 and bicarbonate (HCO3-) equilibria.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This study explores the dynamics of carbonic acid (H2CO3) in aqueous solutions using ab initio molecular dynamics and metadynamics.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>In this work, we combine 0.5 ns of unbiased PBE-D3 molecular dynamics of 1 molar solution of H2CO3 with metadynamics on the O H coordination (H2CO3 = HCO3+ H+) and the C O distance of the leaving hydroxyl (H2CO3 &lt;=&gt; CO2 + H2O).</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The research reveals that C--O cleavage in H2CO3 occurs through the formation of CO2 and OH, with a significant energy release of 9.9 kcal/mol, suggesting a key role in the dissolved CO2 and bicarbonate (HCO3-) equilibria.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Our two-dimensional free energy surface also shows that C--O cleavage proceeds through the CO2 + OHwhich further goes down by 9.9 kcal/mol to product CO2 + H2O.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="http://arxiv.org/abs/2611.04121v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011622/v1" class="brief-link">Cholesterol Condensation and Phospholipid Convergence in cis-ssPalmO-phe Bilayers: A Molecular Dynamics Study</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-2">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Drug Discovery &amp; Cheminformatics</h3>
+                    <p>1 featured summary paper(s), 2 additional reference(s).</p>
+                </div>
+                <span>3 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="from-boron-flatland-to-3d-pharmacophore-space-tacn-supported-boronium-cage-cations">
+        <div class="paper-rank">#6</div>
+        <h4 class="paper-title-featured">From Boron Flatland to 3D Pharmacophore Space: Tacn-Supported Boronium Cage Cations</h4>
+        <div class="paper-meta-line">
+            <span>Drug Discovery &amp; Cheminformatics</span>
+            <span>digest 7.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: Abstract only.</p>
+            <p>This paper addresses the assembly of three-dimensional, electrostatically tunable boronium cage cations using tacn-family ligands, expanding the structural space of organoboron chemistry. The one-pot reaction with Me2 SBHBr2 under ambient conditions yields robust boronium-based cage architectures, demonstrating a general and operationally simple route. The potential utility of these frameworks is suggested in applications where shape and charge distribution are critical, such as molecular recognition and pharmacophore design. However, the practical implications for drug discovery, molecular design, or computational chemistry require further investigation and experimental validation.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This paper addresses the assembly of three-dimensional, electrostatically tunable boronium cage cations using tacn-family ligands, expanding the structural space of organoboron chemistry.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Here we report that tacn-family ligands (1,4,7-triazacyclononane and its N-alkyl derivatives) enable the straightforward assembly of polycyclic boronium(+2) cations through a simple one-pot reaction with Me 2 SBHBr 2 under ambient conditions.</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The one-pot reaction with Me2 SBHBr2 under ambient conditions yields robust boronium-based cage architectures, demonstrating a general and operationally simple route.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>These findings demonstrate that tacn ligands provide a general and operationally simple route to robust boronium-based cage architectures.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011642/v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011490/v1" class="brief-link">ETALON: Verified Execution and Persistent Research Memory for Agentic Computer-Aided Drug Design</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.07653v1" class="brief-link">PharmAgents2: Towards Autonomous End-to-End Drug Discovery</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-3">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Generative Chemistry &amp; Molecular Design</h3>
+                    <p>0 featured summary paper(s), 3 additional reference(s).</p>
+                </div>
+                <span>3 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        <p class="section-subtitle">No expanded summaries for this topic.</p>
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011550/v1" class="brief-link">Swapping O for S: Converting Oxetanes into Thietanes and their Oxidized Derivatives</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.05207v1" class="brief-link">Multi-Objective Generative Optimization via Expected Hypervolume Fine-Tuning</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011431/v1" class="brief-link">Machine learning–driven inverse design of nanofiltration membranes for selective Mg2+/Na+ separation</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-4">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Molecular Representation Learning</h3>
+                    <p>1 featured summary paper(s), 1 additional reference(s).</p>
+                </div>
+                <span>2 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="on-the-limitations-of-molecular-representations">
+        <div class="paper-rank">#1</div>
+        <h4 class="paper-title-featured">On the limitations of molecular representations</h4>
+        <div class="paper-meta-line">
+            <span>Molecular Representation Learning</span>
+            <span>digest 18.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: PDF/full text available (selected passages may be abstract-only).</p>
+            <p>This paper addresses the limitations of current molecular representations in drug discovery, focusing on graph structure, 3D shape, and ADMET endpoint similarity. A systematic investigation reveals that state-of-the-art molecular embedding models perform no better than fingerprints or physicochemical descriptors in these aspects. Notably, it is demonstrated that between 225M and approximately 4B molecules in the Enamine REAL database may have non-unique representations, which could have implications for virtual screening processes.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This paper addresses the limitations of current molecular representations in drug discovery, focusing on graph structure, 3D shape, and ADMET endpoint similarity.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Our findings provide an insight into the current limitations of molecular representations, outlining future research directions for the development of more robust encodings of small molecules.</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>A systematic investigation reveals that state-of-the-art molecular embedding models perform no better than fingerprints or physicochemical descriptors in these aspects.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>For example, we show that depending on the representation, between 225M and $\sim$4B molecules have non-unique representations in the 10.8B Enamine REAL database, with implications for virtual screening.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="http://arxiv.org/abs/2611.08420v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.07410v1" class="brief-link">Spectral symmetry fingerprints in equivariant representations</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-5">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>QSAR &amp; ADMET</h3>
+                    <p>0 featured summary paper(s), 2 additional reference(s).</p>
+                </div>
+                <span>2 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        <p class="section-subtitle">No expanded summaries for this topic.</p>
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.01709v1" class="brief-link">Comparative Strategies for Handling Imbalanced QSAR Regression: A Case Study on hERG Activity Prediction</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011460/v1" class="brief-link">AqSol-Blend: A CPU-Trained Descriptor Ensemble for Aqueous Solubility Prediction</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-6">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Structure-Based Modeling &amp; Docking</h3>
+                    <p>2 featured summary paper(s), 3 additional reference(s).</p>
+                </div>
+                <span>5 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="in-silico-design-and-structural-validation-ofepitope-based-vaccine-candidates-against-feline-calicivirus-using-immunoinformatics">
+        <div class="paper-rank">#4</div>
+        <h4 class="paper-title-featured">In Silico Design and Structural Validation ofEpitope-Based Vaccine Candidates Against Feline Calicivirus using Immunoinformatics</h4>
+        <div class="paper-meta-line">
+            <span>Structure-Based Modeling &amp; Docking</span>
+            <span>digest 11.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: Abstract only.</p>
+            <p>This paper addresses the problem of identifying potential vaccine epitopes against the feline calicivirus (FCV) using immunoinformatics methods. The approach employs a combination of tools such as IEDB, Vaxijen, AllerTOP, ToxinPred, ProtParam, Protein-Sol, SWISS-MODEL, MolProbity, and PDBsum. The strongest evidence presented includes the identification of 4 nucleotide sequences and 5 peptide sequences that exhibit non-antigenic, non-toxic, and non-allergenic properties, which could be valuable for further vaccine design and development in drug discovery. However, it&#x27;s important to note that the practical implications are contingent on further experimental validation.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This paper addresses the problem of identifying potential vaccine epitopes against the feline calicivirus (FCV) using immunoinformatics methods.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>This research aims to utilize bioinformatics methods to identify and analyze potential vaccine epitopes for feline calicivirus (FCV).</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The approach employs a combination of tools such as IEDB, Vaxijen, AllerTOP, ToxinPred, ProtParam, Protein-Sol, SWISS-MODEL, MolProbity, and PDBsum.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>There are 4 identified nucleotide sequences and 5 peptide sequences that show promising attributes of being non-antigenic, non-toxic, and non-allergenic.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011691/v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+    <article class="paper-card-featured" id="so3lr-tauri-generally-applicable-force-fields-for-reactive-bio-molecular-simulations-covering-the-periodic-table">
+        <div class="paper-rank">#8</div>
+        <h4 class="paper-title-featured">SO3LR Tauri: Generally Applicable Force Fields for Reactive (Bio)Molecular Simulations Covering the Periodic Table</h4>
+        <div class="paper-meta-line">
+            <span>Computational Chemistry</span>
+            <span>digest 6.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: PDF/full text available (selected passages may be abstract-only).</p>
+            <p>This paper introduces SO3LR Tauri, a machine-learned force field (MLFF) family designed for reactive molecular simulations, encompassing the entire periodic table. The model combines a swift SO3krates network with explicit, physics-based interaction modules, including pair-specific short-range repulsion, environment-dependent dispersion, and electrostatics, each enhanced beyond their original formulations.</p>
+<p>While the work presents a significant step towards creating a unified model for various (bio)molecules at quantum-mechanical accuracy, it&#x27;s important to note that achieving predictive accuracy for static and dynamic liquid properties, reaction barriers, comprehensive chemical and conformational space coverage, and the necessary sampling and inference speed for biomolecular processes remains a work in progress.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This paper introduces SO3LR Tauri, a machine-learned force field (MLFF) family designed for reactive molecular simulations, encompassing the entire periodic table.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>We present SO3LR Tauri, a family of MLFFs developed toward this goal, coupling a fast SO3krates network to explicit, physics-based interaction modules: pair-specific short-range repulsion, environment-dependent dispersion, and electrostatics, each improved beyond its original formulation.</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The model combines a swift SO3krates network with explicit, physics-based interaction modules, including pair-specific short-range repulsion, environment-dependent dispersion, and electrostatics, each enhanced beyond their original formulations.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Much work remains to be done: achieving predictive accuracy for static and dynamic liquid properties, reaction barriers, coverage of chemical and conformational space, and the sampling and inference speed needed to describe biomolecular processes.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="http://arxiv.org/abs/2611.06237v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.05103v1" class="brief-link">Molecular Prior Networks</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="http://arxiv.org/abs/2611.03379v1" class="brief-link">RangeFinder: Predicting Ligand Property Ranges from Protein Pockets</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011429/v1" class="brief-link">Identification and Experimental Validation of Repurposable Drugs Targeting the Essential ClpP1 Protease of Mycobacterium tuberculosis</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        
+        <section class="topic-tab-panel" id="topic-panel-7">
+            <div class="topic-panel-header">
+                <div>
+                    <h3>Uncertainty Quantification</h3>
+                    <p>2 featured summary paper(s), 1 additional reference(s).</p>
+                </div>
+                <span>3 total</span>
+            </div>
+            <div class="topic-panel-grid">
+                <div>
+                    <h4>Featured analysis</h4>
+                    <div class="papers-grid">
+                        
+    <article class="paper-card-featured" id="mimetic-tissue-models-for-accurate-lipid-quantitation-in-fibrotic-mouse-heart-by-maldi-msi">
+        <div class="paper-rank">#5</div>
+        <h4 class="paper-title-featured">Mimetic tissue models for accurate lipid quantitation in fibrotic mouse heart by MALDI-MSI</h4>
+        <div class="paper-meta-line">
+            <span>Uncertainty Quantification</span>
+            <span>digest 8.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: Abstract only.</p>
+            <p>This paper presents a method for accurate spatial quantitation of lipids in fibrotic mouse heart tissue using MALDI-MSI. The workflow reports absolute spatial quantitation results for 10 lipid classes, identifies 19 regulated lipids aligned with known cellular remodeling events, and demonstrates the ability to capture heterogeneous lipid expressions during disease progression. This could potentially aid in understanding lipid dynamics during fibrosis, contributing to drug discovery and molecular design focused on fibrotic heart diseases. However, the study&#x27;s practical implications are limited by the abstract-only evidence provided.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This paper presents a method for accurate spatial quantitation of lipids in fibrotic mouse heart tissue using MALDI-MSI.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>In this contribution, we present a streamlined and quality-controlled spatial quantitation pipeline for accurate quantitative mass spectrometry imaging (MSI) of lipids.</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The workflow reports absolute spatial quantitation results for 10 lipid classes, identifies 19 regulated lipids aligned with known cellular remodeling events, and demonstrates the ability to capture heterogeneous lipid expressions during disease progression.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Furthermore, we demonstrate the capability to capture heterogenous lipid expressions during disease progression quantitatively by charting lipidomic changes upon myocardial infarction-induced tissue remodeling.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011463/v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+    <article class="paper-card-featured" id="data-driven-modeling-of-molten-chloride-corrosion-using-static-test-data">
+        <div class="paper-rank">#7</div>
+        <h4 class="paper-title-featured">Data-Driven Modeling of Molten Chloride Corrosion Using Static Test Data</h4>
+        <div class="paper-meta-line">
+            <span>Uncertainty Quantification</span>
+            <span>digest 6.00</span>
+            <span>selection n/a</span>
+        </div>
+        <div class="paper-summary-featured">
+            <p class="summary-modes">Summary generation: LLM-generated. Evidence available: PDF/full text available (selected passages may be abstract-only).</p>
+            <p>This study compiles 291 molten chloride corrosion experiments from literature to create a machine-learning framework for predicting corrosion rates. The framework, demonstrated with historical data, shows the potential for quantitative, interpretable, and uncertainty-aware predictions in molten-salt corrosion. Key factors influencing the model predictions include exposure time, temperature, and alloy chemistry, with trends consistent with established molten-chloride corrosion behavior. The research underscores the need for more consistent reporting and targeted experiments to further improve molten-salt corrosion models.</p>
+        </div>
+        
+    <div class="evidence-box">
+        <h5>Candidate source passages</h5>
+        <p>Passages are associated by position and role. Factual support has not been verified.</p>
+        
+        <details class="evidence-detail">
+            <summary>This study compiles 291 molten chloride corrosion experiments from literature to create a machine-learning framework for predicting corrosion rates.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>In this work, 291 static molten chloride corrosion experiments reported in the literature were compiled into a structured dataset and used to develop an interpretable machine-learning framework for corrosion-rate predictions.</li></ul>
+        </details>
+        
+        <details class="evidence-detail">
+            <summary>The framework, demonstrated with historical data, shows the potential for quantitative, interpretable, and uncertainty-aware predictions in molten-salt corrosion.</summary>
+            <p>Support status: Unverified</p>
+            <ul><li><span>abstract</span>Global sensitivity and SHAP analyses further identified exposure time, temperature, and alloy chemistry as important contributors to the model predictions, with several observed trends consistent with the established molten-chloride corrosion behavior.</li></ul>
+        </details>
+        
+    </div>
+    
+        <div class="paper-footer">
+            <a href="http://arxiv.org/abs/2611.07125v1" class="link-read-more">Read paper</a>
+        </div>
+    </article>
+    
+                    </div>
+                </div>
+                <aside class="topic-reference-panel">
+                    <h4>Additional references</h4>
+                    <div class="brief-list compact-reference-list">
+        <div class="brief-item">
+            <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005781/v3" class="brief-link">Dynamic vacancy redistribution shifts Pd nanoparticle coalescence from orientation-gated to defect-enabled on reduced CeO2(110)</a>
+            <p class="summary-modes">Summary generation: Not generated (reference only). Evidence available: Unknown.</p>
+        </div>
+        </div>
+                </aside>
+            </div>
+        </section>
+        </div>
+        </div>
+    </section>
+    
+            <footer class="footer">
+                <div>Curated pipeline for recent literature triage, evidence extraction, and scientific summarization.</div>
+                <div>Built for GitHub Pages and local LLM workflows.</div>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

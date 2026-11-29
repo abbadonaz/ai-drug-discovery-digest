@@ -1,0 +1,251 @@
+{
+  "status": "published",
+  "run_id": "digest-openai-20261116-20261122",
+  "created_at": "2026-11-28T07:49:53.323925+00:00",
+  "metadata": {
+    "retrieval": {
+      "outcome": "partial",
+      "paper_count": 113,
+      "window_start": "2026-11-15T22:59:59.999999+00:00",
+      "window_end": "2026-11-22T22:59:59.999999+00:00",
+      "date_rejected_count": 83,
+      "sources": [
+        {
+          "source": "arXiv",
+          "outcome": "success",
+          "paper_count": 24,
+          "completed": true,
+          "errors": [],
+          "cache_usage": "none",
+          "cache_created_at": null,
+          "date_rejected_count": 51,
+          "date_rejections": {
+            "after_window": 12,
+            "before_window": 39
+          },
+          "validation_rejected_count": 0
+        },
+        {
+          "source": "PubMed",
+          "outcome": "success",
+          "paper_count": 68,
+          "completed": true,
+          "errors": [],
+          "cache_usage": "none",
+          "cache_created_at": null,
+          "date_rejected_count": 32,
+          "date_rejections": {
+            "malformed": 16,
+            "after_window": 16
+          },
+          "validation_rejected_count": 0,
+          "acquisition": {
+            "routes": [
+              {
+                "route": "pubmed",
+                "attempt": 1,
+                "provider_total": 1076,
+                "search_returned_records": 100,
+                "requested_records": 100,
+                "fetched_records": 100,
+                "parsed_records": 100,
+                "accepted_records": 68,
+                "metadata_skips": {},
+                "gate_skips": {},
+                "date_rejections": {
+                  "malformed": 16,
+                  "after_window": 16
+                },
+                "provider_messages": {},
+                "record_limit": 100,
+                "page_limit": 2,
+                "pages_requested": 2,
+                "requests_attempted": 4,
+                "completed": true,
+                "coverage_status": "incomplete",
+                "coverage_reasons": [
+                  "record_limit_reached",
+                  "provider_total_exceeds_returned"
+                ],
+                "search_hits": "nonzero",
+                "empty_reason": null,
+                "coverage_detail": "truncated",
+                "ids_discovered": 100,
+                "unique_records_fetched": 100,
+                "duplicate_ids": 0,
+                "invalid_ids": 0,
+                "duplicate_records": 0,
+                "unrequested_records": 0,
+                "parse_errors": 0,
+                "fetch_batches_requested": 2,
+                "search_positions_requested": 100,
+                "batch_size": 50,
+                "effective_record_limit": 100,
+                "request_limit": 4,
+                "errors_omitted": 0,
+                "termination_reason": "configured_cap"
+              }
+            ],
+            "successful_route": null,
+            "omitted_route_observations": 0
+          }
+        },
+        {
+          "source": "ChemRxiv",
+          "outcome": "partial",
+          "paper_count": 21,
+          "completed": false,
+          "errors": [
+            {
+              "stage": "chemrxiv.rss",
+              "error_type": "HTTPError",
+              "http_status": 403
+            },
+            {
+              "stage": "chemrxiv.crossref",
+              "error_type": "HTTPError",
+              "http_status": 429
+            }
+          ],
+          "cache_usage": "none",
+          "cache_created_at": null,
+          "date_rejected_count": 0,
+          "date_rejections": {},
+          "validation_rejected_count": 0,
+          "acquisition": {
+            "routes": [
+              {
+                "route": "chemrxiv.rss",
+                "attempt": 1,
+                "provider_total": null,
+                "search_returned_records": null,
+                "requested_records": null,
+                "fetched_records": null,
+                "parsed_records": 0,
+                "accepted_records": 0,
+                "metadata_skips": {},
+                "gate_skips": {},
+                "date_rejections": {},
+                "provider_messages": {},
+                "record_limit": null,
+                "page_limit": 1,
+                "pages_requested": 1,
+                "requests_attempted": 1,
+                "completed": false,
+                "coverage_status": "incomplete",
+                "coverage_reasons": [
+                  "provider_total_unavailable",
+                  "acquisition_not_completed"
+                ],
+                "search_hits": "unknown",
+                "empty_reason": "acquisition_incomplete",
+                "metadata_quality": {},
+                "potential_truncation": null
+              },
+              {
+                "route": "chemrxiv.crossref",
+                "attempt": 1,
+                "provider_total": 384,
+                "search_returned_records": 100,
+                "requested_records": 150,
+                "fetched_records": 100,
+                "parsed_records": 21,
+                "accepted_records": 21,
+                "metadata_skips": {},
+                "gate_skips": {
+                  "topic_mismatch": 79
+                },
+                "date_rejections": {},
+                "provider_messages": {},
+                "record_limit": 200,
+                "page_limit": 4,
+                "pages_requested": 3,
+                "requests_attempted": 3,
+                "completed": false,
+                "coverage_status": "incomplete",
+                "coverage_reasons": [
+                  "acquisition_not_completed"
+                ],
+                "search_hits": "nonzero",
+                "empty_reason": null,
+                "metadata_quality": {},
+                "potential_truncation": true,
+                "pagination": {
+                  "method": "offset",
+                  "page_size": 50,
+                  "sort": "published",
+                  "order": "desc",
+                  "stop_reason": "request_failed",
+                  "issues": {},
+                  "duplicate_items": 0,
+                  "unique_items": 100,
+                  "discarded_items": 0,
+                  "normalized_discarded_items": 0,
+                  "unprocessed_items": 0,
+                  "cap_reached": false,
+                  "truncated_by_cap": false,
+                  "incomplete_due_to_failure": true
+                }
+              }
+            ],
+            "successful_route": "chemrxiv.crossref",
+            "omitted_route_observations": 0
+          }
+        }
+      ]
+    },
+    "embedding_backend": "minilm",
+    "generation_policy": "fallback_allowed"
+  },
+  "generation_modes": {
+    "extractive_fallback": 5,
+    "not_generated": 13
+  },
+  "artifacts": [
+    {
+      "path": "..\\data\\raw_papers.json",
+      "role": "state",
+      "sha256": "0fc88b29508f2f345fad06e43664f8903c54ca5e70ed3e07be09b07601ced28c"
+    },
+    {
+      "path": "..\\data\\filtered_papers.json",
+      "role": "state",
+      "sha256": "e6757f830fd4257daa849342ceb932fa77b43d5f88743cb8caecd87d69472d82"
+    },
+    {
+      "path": "..\\data\\clustered_papers.json",
+      "role": "state",
+      "sha256": "c94606e2dbce1d0321b024ac4cff8476ac6c4ed984000a92a7befb3830fec0e3"
+    },
+    {
+      "path": "..\\data\\paper_sentences.json",
+      "role": "state",
+      "sha256": "2bc316e1c76fe60673e368295ea2f3261b6a6f369e375fecdcc6472870e767e3"
+    },
+    {
+      "path": "..\\data\\summaries.json",
+      "role": "summaries",
+      "sha256": "204ed24cf8bfe5faf0d53555dcef3e3bce117104ee2b4418a86ce816c07b15ef"
+    },
+    {
+      "path": "..\\data\\paper_archive.json",
+      "role": "state",
+      "sha256": "bb6a71b018d15d724c4c7467ef7c1ce9be929bdcf1e8047442262ad981a0db1a"
+    },
+    {
+      "path": "posts\\2026-11-28.html",
+      "role": "post",
+      "sha256": "83bc647986e382010bb4156e451b69b7efcd69fde76b7a5cd9ec7005f310f74a"
+    },
+    {
+      "path": "index.html",
+      "role": "index",
+      "sha256": "386df699227dbc285ba9da67034d2ca55eccf41ae500600729af36f11dd22f3b"
+    },
+    {
+      "path": "archive.html",
+      "role": "archive",
+      "sha256": "468d2175c9f3d593eb5ea1738c7c7610cee8160d7e88758e2a6995d568dd1589"
+    }
+  ]
+}

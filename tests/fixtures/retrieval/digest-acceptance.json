@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "Entirely synthetic offline engineering fixtures; not publications or scientific evidence.",
+  "reference_time": "2026-04-07T12:00:00+00:00",
+  "publication_time": "2026-04-07T12:00:00+00:00",
+  "papers": {
+    "A": {
+      "title": "SYNTHETIC A: Graph neural networks for molecular solubility and drug discovery",
+      "dataset": "SolToy-A",
+      "baseline": "1.2",
+      "result": "1.0",
+      "doi": "10.26434/synthetic-acceptance-a.v1"
+    },
+    "B": {
+      "title": "SYNTHETIC B: Molecular ADMET prediction with graph neural networks",
+      "dataset": "AdmetToy-B",
+      "baseline": "2.4",
+      "result": "2.0",
+      "doi": "10.26434/synthetic-acceptance-b.v1"
+    },
+    "C": {
+      "title": "SYNTHETIC C: Active learning for molecular property prediction",
+      "dataset": "DesignToy-C",
+      "baseline": "0.9",
+      "result": "0.8",
+      "doi": "10.26434/synthetic-acceptance-c.v1"
+    }
+  },
+  "scenarios": [
+    "healthy", "all_empty", "all_failed", "date_and_metadata", "arxiv_partial",
+    "rss_crossref_fallback", "cambridge_fallback", "later_crossref_failure", "cap_truncation",
+    "abstract_only", "brief_fallback", "insufficient_evidence", "all_rejected",
+    "duplicate_work", "generation_failure", "unknown_citation", "new_number",
+    "reversed_comparison", "unsafe_links", "unrelated_https_reference", "unsupported_narrative"
+  ],
+  "negative_control_note": "Known unsafe scientific statements and links are injected only as mocked model responses to test real guards. They are not proposed scientific claims."
+}

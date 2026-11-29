@@ -59,6 +59,15 @@ Selected source passages:
 
 NUMBER = r"(?<![\w.])[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?"
 UNITS = r"(?:kcal/mol|kJ/mol|log mol/L|nM|[uµμ]M|mM|mg/L|ng/mL|%|percent\b)"
+CARDINAL_VALUES = {
+    word: str(value)
+    for value, word in enumerate((
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+        "seventeen", "eighteen", "nineteen", "twenty",
+    ))
+}
+CARDINAL_WORD = re.compile(r"(?<![\w-])(?:" + "|".join(CARDINAL_VALUES) + r")(?![\w-])", re.I)
 
 
 def normalized_numeric_text(text: str) -> str:
@@ -69,8 +78,11 @@ def number_value(value: str) -> str:
     return str(Decimal(value.replace(",", "")).normalize())
 
 
-def numbers(text):
-    return {number_value(m.group()) for m in re.finditer(NUMBER, normalized_numeric_text(text))}
+def numbers(text: str) -> set[str]:
+    """Compare digit values and standalone cardinals; never rewrite source text."""
+    values = {number_value(m.group()) for m in re.finditer(NUMBER, normalized_numeric_text(text))}
+    values.update(number_value(CARDINAL_VALUES[m.group().lower()]) for m in CARDINAL_WORD.finditer(text))
+    return values
 
 
 def quantities(text: str) -> set[tuple[str, str]]:
@@ -222,6 +234,29 @@ def extractive_sections(evidence):
     return result
 
 
+def source_bound_sections(sections: dict, evidence: list[dict]) -> tuple[dict, list[dict]]:
+    """Publish whole cited source passages, never model-authored entailment.
+
+    Number/word overlap cannot prove a comparator assignment or distinguish an
+    experiment from speculation. Quote complete passages with their qualifiers
+    instead. This establishes attribution only, not scientific correctness.
+    Already withheld fields stay withheld; no replacement citations are invented.
+    """
+    by_id = {passage["passage_id"]: passage for passage in evidence}
+    result, issues = {}, []
+    for key, entry in sections.items():
+        ids = list(dict.fromkeys(entry["passage_ids"]))
+        if entry["text"] == NOT_ESTABLISHED or not ids:
+            result[key] = {"text": NOT_ESTABLISHED, "passage_ids": []}
+            continue
+        source = " ".join(by_id[pid]["text"] for pid in ids)
+        original = entry["text"].removeprefix("Source passage (unverified): ")
+        if re.sub(r"\s+", " ", original).strip() != re.sub(r"\s+", " ", source).strip():
+            issues.append({"section": key, "reason": "unverified_generated_claim_replaced_with_source"})
+        result[key] = {"text": "Source passage (unverified): " + source, "passage_ids": ids}
+    return result, issues
+
+
 def summarize_scientific(
     paper: dict, chat=chat_with_model_fallbacks, num_predict: int = 900,
 ) -> dict:
@@ -264,6 +299,10 @@ def summarize_scientific(
                 issues.append({"reason": "all_generated_sections_withheld"})
                 generation, model, parameters = "extractive_fallback", None, None
     withheld = sorted({issue["section"] for issue in issues if "section" in issue})
+    sections, replacements = source_bound_sections(sections, evidence)
+    issues.extend(replacements)
+    if replacements:
+        generation, model, parameters = "extractive_fallback", None, None
     for issue in issues:
         logger.warning("scientific_summary_guard", extra={"paper_url": paper.get("url"), "guard_issue": issue})
     text = "\n\n".join(f"### {title}\n{sections[key]['text']}" for key, title in SECTIONS.items())
@@ -274,6 +313,7 @@ def summarize_scientific(
         tldr=text, generation_mode=generation, evidence_mode=paper.get("evidence_mode", "unknown"),
         summary_format="scientific_sections", scientific_sections=sections, model_identity=model,
         generation_parameters=parameters, generation_issues=issues, summary_input_evidence_mode=mode,
+        claim_policy="source_passages_only_v1", replaced_sections=sorted({issue["section"] for issue in replacements}),
         attempted_model_identity=attempted_model, attempted_generation_parameters=attempted_parameters,
         withheld_sections=withheld, scientific_support_status="unverified",
         summary_evidence_mode=referenced_mode,

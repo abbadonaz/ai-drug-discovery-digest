@@ -6,8 +6,10 @@ from digest_core.config import EVIDENCE_PASSAGE_MAX_CHARS
 
 HEADINGS = {
     "abstract": "abstract", "introduction": "introduction", "background": "introduction",
-    "introduction and background": "introduction", "methods": "methods", "methodology": "methods",
+    "introduction and background": "introduction", "method": "methods", "methods": "methods", "methodology": "methods",
     "materials and methods": "methods", "experimental methods": "methods",
+    "material and method": "methods", "experimental method": "methods",
+    "computational methods": "methods", "proposed method": "methods",
     "experimental setup": "experimental_setup", "experimental design": "experimental_setup",
     "datasets": "datasets", "data sets": "datasets", "data": "datasets",
     "model architecture": "model_architecture", "training and validation": "training_validation",
@@ -64,7 +66,7 @@ def extract_document_abstract(document: dict) -> str:
 
 
 def heading(line):
-    cleaned = re.sub(r"^(?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+", "", line.strip())
+    cleaned = re.sub(r"^(?:\d+(?:\.\d+)*\.?|[IVXLCDM]+\.|[A-Z]\.)\s+", "", line.strip())
     cleaned = cleaned.rstrip(":").lower().replace(" & ", " and ")
     return HEADINGS.get(cleaned)
 
