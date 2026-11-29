@@ -1,3 +1,4 @@
+from web.evidence_visuals import render_evidence_coverage
 from collections import defaultdict
 from collections.abc import Iterable
 from html import escape
@@ -297,6 +298,7 @@ def _render_topic_card(paper, rank, anchor):
             {summary_html}
         </div>
         {provenance_html}
+        {render_evidence_coverage(paper)}
         {render_analysis_appendix(paper)}
         {guide}
         <div class="paper-footer">
