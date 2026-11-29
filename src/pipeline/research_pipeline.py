@@ -9,6 +9,7 @@ from triage.filtering import filter_relevant_papers
 from summarization.narrative import generate_weekly_narrative
 from triage.clustering import build_cluster_overviews, cluster_and_select_papers
 from triage.scoring import rank_papers
+from triage.interest_profile import PROFILE_FIELDS, personalize, select_diverse
 from digest_core.logging import NullRunLogger
 from digest_core.models import PipelineRunResult
 
@@ -28,6 +29,7 @@ class ResearchDigestPipeline:
         cluster_selector=cluster_and_select_papers,
         logger=None,
         runtime_metadata=None,
+        interest_profile=None,
     ):
         self.retriever = retriever
         self.evidence_pipeline = evidence_pipeline
@@ -41,6 +43,7 @@ class ResearchDigestPipeline:
         self.cluster_selector = cluster_selector
         self.logger = logger or NullRunLogger()
         self.runtime_metadata = runtime_metadata or {}
+        self.interest_profile = interest_profile
 
     def run(self):
         with publication_lock(Path(self.paths.index).parent / ".publication.lock"):
@@ -97,9 +100,18 @@ class ResearchDigestPipeline:
             cluster_timer.finish(cluster_count=len(cluster_overviews), selected_count=min(len(selection_input), self.settings.max_featured_papers))
             stage_json(clustered, self.paths.clustered_papers)
 
+        if self.interest_profile is not None:
+            selection_input = personalize(selection_input, self.interest_profile)
+            selection_input = select_diverse(selection_input, self.interest_profile, self.settings.max_featured_papers)
+            self.logger.info("personalization", "ranked", count=len(selection_input), profile_version=self.interest_profile.version)
+        selection_metadata = {paper["url"]: paper for paper in selection_input}
         evidence_timer = self.logger.timer("evidence")
         featured, brief = self.evidence_pipeline.prepare(selection_input)
         self._attach_cluster_overviews(featured, cluster_overviews)
+        if self.interest_profile is not None:
+            for paper in featured + brief:
+                original = selection_metadata.get(paper["url"], {})
+                paper.update({key: original[key] for key in PROFILE_FIELDS if key in original})
         evidence_timer.finish(featured_count=len(featured), brief_count=len(brief))
         stage_json(featured, self.paths.paper_sentences)
 
@@ -195,11 +207,19 @@ class ResearchDigestPipeline:
         for summary in summaries:
             original = identity_by_url.get(summary.get("url"), {})
             summary.update({key: original[key] for key in deduplication.IDENTITY_FIELDS if key in original})
-        summaries = self.paper_ranker(summaries)
+        if self.interest_profile is not None:
+            for summary in summaries:
+                original = identity_by_url.get(summary.get("url"), {})
+                summary.update({key: original[key] for key in PROFILE_FIELDS if key in original})
+                summary["score"] = original.get("personal_relevance", 0)
+            order = {paper["url"]: i for i, paper in enumerate(featured)}
+            summaries.sort(key=lambda paper: order.get(paper["url"], len(order)))
+        else:
+            summaries = self.paper_ranker(summaries)
 
         for paper in brief:
             summaries.append({
-                **{key: paper[key] for key in (*deduplication.IDENTITY_FIELDS, "full_text_retrieval", "full_text_fallback_reason", "extraction_diagnostics", "selection_diagnostics") if key in paper},
+                **{key: paper[key] for key in (*deduplication.IDENTITY_FIELDS, *PROFILE_FIELDS, "full_text_retrieval", "full_text_fallback_reason", "extraction_diagnostics", "selection_diagnostics") if key in paper},
                 "title": paper["title"],
                 "url": paper["url"],
                 "topic": paper.get("topic", "Other"),

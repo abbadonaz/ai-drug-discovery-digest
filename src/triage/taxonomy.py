@@ -737,3 +737,13 @@ def build_arxiv_query():
     method_block = " OR ".join(_arxiv_clause(term) for term in ARXIV_METHOD_TERMS)
     context_block = " OR ".join(_arxiv_clause(term) for term in ARXIV_CONTEXT_TERMS)
     return f"(({category_block}) AND (({direct_block}) OR (({method_block}) AND ({context_block}))))"
+
+
+# Discovery-specific vocabulary; generic statistical terms remain context-gated.
+_DISCOVERY_TERMS = ["dna-encoded library","dna-encoded libraries","dna encoded library","dna encoded libraries","screening informatics","matched molecular pairs","free-wilson","activity cliffs","synthesis-aware design","reaction-aware design"]
+for _terms in (FETCH_KEYWORDS, PUBMED_DIRECT_TERMS, ARXIV_DIRECT_TERMS):
+    _terms.extend(term for term in _DISCOVERY_TERMS if term not in _terms)
+FIELD_KEYWORDS.update({term: 5 for term in _DISCOVERY_TERMS})
+TOPIC_KEYWORDS['Drug Discovery & Cheminformatics'].extend(_DISCOVERY_TERMS)
+COMPUTATIONAL_CONTEXT_TERMS.extend(_DISCOVERY_TERMS)
+DOMAIN_SIGNAL_TERMS.extend(_DISCOVERY_TERMS)

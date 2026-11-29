@@ -854,6 +854,16 @@ def render_blog(content_html, publication_date=None, page_title=None, page_tagli
                 position: static;
             }}
         }}
+        /* Editorial overrides: quiet typography and readable scientific prose. */
+        body {{ background: #f8f7f2; color: #203230; }}
+        .hero, .hero-inner, .content-frame, .paper-card, .paper-card-featured, .stat-card, .topic-tab-panel, .insights-container {{ background: transparent; box-shadow: none; border-radius: 0; }}
+        .hero {{ border-top: 5px solid #255e51; }}
+        .hero h1, .section-headline, .paper-title-featured {{ font-family: Georgia, serif; font-weight: 400; letter-spacing: -.025em; }}
+        .paper-summary-featured {{ font-size: 1.06rem; line-height: 1.75; max-width: 76ch; }}
+        .paper-card-featured {{ border: 0; border-top: 1px solid #d6d9d1; padding: 24px 0; }}
+        .topic-panel-grid .papers-grid {{ grid-template-columns: minmax(0,1fr); }}
+        .topic-tab-panel:target {{ display: block; }}
+        .interest-tags {{ color: #255e51; font-size: .9rem; }}
     </style>
 </head>
 <body>
@@ -867,7 +877,7 @@ def render_blog(content_html, publication_date=None, page_title=None, page_tagli
                     <div class="meta-strip">
                         <div class="meta-chip">Published {publication_label}</div>
                         <div class="meta-chip">Sources: arXiv, PubMed, ChemRxiv</div>
-                        <div class="meta-chip">Local summarization with Ollama</div>
+                        <div class="meta-chip">Evidence-aware summarization</div>
                     </div>
                 </div>
                 <aside class="profile-card">

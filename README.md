@@ -40,3 +40,7 @@ uv run --no-sync python -m digest_core.publication --run-id $runId
 ```
 
 The GitHub Actions workflow validates the current run before deploying `docs/` to GitHub Pages. The scheduled workflow uses extractive fallback for generation.
+
+## Personalized pipeline (experimental)
+
+Set `DIGEST_PERSONALIZED=true` before `digest-run` to enable multi-interest ranking and soft diversity selection. `DIGEST_INTEREST_PROFILE` optionally points to a JSON profile (default `config/research_interests.json`). Legacy mode remains the default pending regression and ranking evaluation. Selection uses title/abstract signals, not generated summaries. Scores are preferences, not probabilities or evidence quality. Profile weights are initial hypotheses; evaluate with manually graded relevance labels using `evaluation.personalized.ranking_metrics`. Existing evidence, citation and publication gates remain in place. No deployment credentials or provider settings are changed.

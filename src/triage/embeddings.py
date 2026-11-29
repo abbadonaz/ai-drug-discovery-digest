@@ -1,5 +1,6 @@
 from functools import lru_cache
 import re
+import hashlib
 
 import numpy as np
 
@@ -35,7 +36,7 @@ def _hashed_text_vector(text):
         return vector
 
     for token in tokens:
-        bucket = hash(token) % HASH_DIM
+        bucket = int.from_bytes(hashlib.blake2b(token.encode('utf-8'), digest_size=8).digest(), 'big') % HASH_DIM
         vector[bucket] += 1.0
 
     norm = np.linalg.norm(vector)

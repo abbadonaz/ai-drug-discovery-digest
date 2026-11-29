@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "allocation": {
+    "core": 0.5,
+    "future": 0.35,
+    "emerging": 0.15
+  },
+  "diversity_penalty": 0.2,
+  "topics": [
+    {
+      "group": "core",
+      "name": "Uncertainty & calibration",
+      "weight": 1,
+      "terms": [
+        "uncertainty quantification",
+        "conformal prediction",
+        "predictive uncertainty",
+        "applicability domain",
+        "distribution shift",
+        "calibration"
+      ]
+    },
+    {
+      "group": "core",
+      "name": "Active learning & DMTA",
+      "weight": 1,
+      "terms": [
+        "active learning",
+        "bayesian optimization",
+        "acquisition function",
+        "closed-loop optimization",
+        "multi-fidelity optimization",
+        "design-make-test"
+      ]
+    },
+    {
+      "group": "core",
+      "name": "Generative design & MPO",
+      "weight": 0.95,
+      "terms": [
+        "molecular generation",
+        "de novo molecular design",
+        "reinvent",
+        "multi-objective optimization",
+        "pareto optimization",
+        "hypervolume",
+        "synthesis-aware design",
+        "flow matching"
+      ]
+    },
+    {
+      "group": "core",
+      "name": "Molecular ML & representations",
+      "weight": 0.95,
+      "terms": [
+        "molecular machine learning",
+        "molecular representation",
+        "molecular property prediction",
+        "multitask learning",
+        "tabpfn",
+        "graph neural network",
+        "molecular foundation model"
+      ]
+    },
+    {
+      "group": "core",
+      "name": "QSAR, ADMET & SAR",
+      "weight": 0.9,
+      "terms": [
+        "qsar",
+        "admet",
+        "dmpk",
+        "bioactivity prediction",
+        "matched molecular pairs",
+        "free-wilson",
+        "activity cliffs",
+        "r-group decomposition"
+      ]
+    },
+    {
+      "group": "future",
+      "name": "DEL & screening informatics",
+      "weight": 1,
+      "terms": [
+        "dna-encoded library",
+        "dna-encoded libraries",
+        "dna encoded library",
+        "dna encoded libraries",
+        "del screening",
+        "selection enrichment",
+        "screening informatics",
+        "high-throughput screening",
+        "hit confirmation",
+        "assay interference",
+        "negative binomial"
+      ]
+    },
+    {
+      "group": "future",
+      "name": "Hit-to-lead & medicinal chemistry",
+      "weight": 0.95,
+      "terms": [
+        "hit-to-lead",
+        "hit identification",
+        "lead optimization",
+        "chemical series",
+        "scaffold hopping",
+        "reaction-aware design",
+        "medicinal chemistry"
+      ]
+    },
+    {
+      "group": "future",
+      "name": "Structure-based modeling",
+      "weight": 0.9,
+      "terms": [
+        "molecular docking",
+        "protein-ligand",
+        "free energy perturbation",
+        "molecular dynamics",
+        "binding pose",
+        "binding affinity",
+        "co-folding"
+      ]
+    },
+    {
+      "group": "future",
+      "name": "Statistical modeling & safety",
+      "weight": 0.85,
+      "terms": [
+        "hierarchical model",
+        "censored data",
+        "bayesian inference",
+        "predictive toxicology",
+        "predictive safety",
+        "pharmacokinetic prediction",
+        "pk/pd"
+      ]
+    },
+    {
+      "group": "emerging",
+      "name": "Emerging discovery technologies",
+      "weight": 0.85,
+      "terms": [
+        "autonomous drug discovery",
+        "self-driving laboratory",
+        "scientific ai agent",
+        "biomolecular foundation model",
+        "phenotypic screening",
+        "target identification",
+        "chemogenomics"
+      ]
+    }
+  ]
+}

@@ -277,6 +277,8 @@ def _render_topic_card(paper, rank, anchor):
     scientific_html = render_scientific_summary(paper, render_markdown)
     summary_html = scientific_html if scientific_html is not None else render_markdown(paper.get("tldr", ""))
     provenance_html = "" if scientific_html is not None else _render_provenance(paper)
+    tags = ', '.join(paper.get('interest_tags', []))
+    interest_html = f'<p class="interest-tags">Research interests: {escape(tags)}</p>' if tags else ''
     return f"""
     <article class="paper-card-featured" id="{anchor}">
         <div class="paper-rank">#{rank}</div>
@@ -287,6 +289,7 @@ def _render_topic_card(paper, rank, anchor):
             <span>selection {_paper_metric(paper, 'selection_score')}</span>
         </div>
         <div class="paper-summary-featured">
+            {interest_html}
             {_render_summary_modes(paper)}
             {summary_html}
         </div>

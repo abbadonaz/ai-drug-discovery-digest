@@ -34,6 +34,7 @@ from summarization.narrative import generate_weekly_narrative
 from web.publishing import DigestPublisher
 import os
 from triage.embeddings import get_embedding_model
+from triage.interest_profile import load_profile
 from digest_core.atomic import PublicationRollbackError
 from digest_core.config import FULL_TEXT_FIRST, ABSTRACT_FALLBACK_POLICY
 from evidence.full_text import retrieve_full_text
@@ -179,6 +180,10 @@ def build_pipeline():
         max_brief_papers=settings.max_brief_papers,
     )
 
+    interest_profile = load_profile(os.getenv("DIGEST_INTEREST_PROFILE", "config/research_interests.json")) if os.getenv("DIGEST_PERSONALIZED", "false").lower() == "true" else None
+    if interest_profile is not None:
+        runtime_metadata["interest_profile_version"] = interest_profile.version
+
     return ResearchDigestPipeline(
         retriever=retriever,
         evidence_pipeline=evidence_pipeline,
@@ -189,6 +194,7 @@ def build_pipeline():
         narrative_generator=generate_weekly_narrative,
         logger=logger,
         runtime_metadata=runtime_metadata,
+        interest_profile=interest_profile,
     )
 
 
