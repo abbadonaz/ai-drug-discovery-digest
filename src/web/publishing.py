@@ -40,10 +40,13 @@ class DigestPublisher:
         library_link = '<a href="library.html" class="btn-secondary">Research library</a>' if library_enabled else ''
 
         featured_links = ""
+        lead = ""
         visible_featured = featured[:12]
         anchors = featured_anchors(paper["title"] for paper in visible_featured)
         for idx, (paper, anchor) in enumerate(zip(visible_featured, anchors, strict=True), start=1):
             cluster = paper.get("cluster_label") or paper.get("topic", "Other")
+            if idx == 1:
+                lead = f'<article class="editorial-lead"><p class="editorial-kicker">Lead research spotlight · {escape(cluster)}</p><h2><a href="posts/{escape(latest_post_name)}#{anchor}">{escape(paper["title"])}</a></h2><p class="editorial-meta">Highest-ranked featured paper in this issue, not an independent assessment of scientific quality.</p><a href="posts/{escape(latest_post_name)}#{anchor}">Read the analysis</a></article>'
             featured_links += f"""
             <div class="paper-card">
                 <div class="paper-title">#{idx} {escape(paper["title"])}</div>
@@ -76,10 +79,10 @@ class DigestPublisher:
             </div>
 
             <section class="must-read-container">
-                <div class="must-read-badge">Navigation Hub</div>
+                <div class="editorial-kicker">Current issue</div>
                 <article class="must-read-paper">
-                    <h2 class="must-read-title">Choose where to start</h2>
-                    <p class="section-subtitle">Use this homepage as the mother index for the current weekly batch. Open the full digest, jump to a featured paper summary, or browse the archive.</p>
+                    <h2 class="must-read-title">This week in computational discovery</h2>
+                    <p class="section-subtitle">Explore the latest selected research, source-bound analysis and literature references.</p>
                     <div class="must-read-action">
                         <a href="posts/{latest_post_name}" class="btn-primary">Open latest digest</a>
                         <a href="archive.html" class="btn-secondary">Browse archive</a>
@@ -88,10 +91,11 @@ class DigestPublisher:
                 </article>
             </section>
 
+            {lead}
             <section class="featured-section">
                 <h2 class="section-headline">Featured summaries</h2>
                 <p class="section-subtitle">Direct links into the latest digest for the current featured papers.</p>
-                <div class="papers-grid">
+                <div class="editorial-list">
                     {featured_links or '<p>No featured summaries are available for this run.</p>'}
                 </div>
             </section>
@@ -105,8 +109,9 @@ class DigestPublisher:
             </section>
             """,
             publication_date=date.today(),
-            page_title="AI Drug Discovery Digest",
-            page_tagline="A navigation hub for the latest weekly summaries, paper links, and archive pages.",
+            page_title="Molecular Intelligence",
+            page_tagline="Perspectives in computational drug discovery, molecular design and scientific machine learning.",
+            library_enabled=library_enabled,
         )
 
     def rebuild_archive(self):
@@ -142,7 +147,7 @@ class DigestPublisher:
 
             {links}
             """,
-            page_title="AI Drug Discovery Digest Archive",
+            page_title="Molecular Intelligence | Issue archive",
             page_tagline="An index of weekly digests focused on drug discovery, computational chemistry, and molecular machine learning.",
         )
 
@@ -161,8 +166,8 @@ class DigestPublisher:
             raise ValueError("Cannot publish failure placeholders as summaries")
         filename = f"{self.paths.posts_dir}/{date.today().isoformat()}.html"
         content_html = generate_digest_html(summaries, narrative)
-        page = render_blog(content_html, publication_date=date.today())
         library_enabled = bool((metadata or {}).get('interest_profile_version'))
+        page = render_blog(content_html, publication_date=date.today(), root_prefix="../", library_enabled=library_enabled)
         navigation = self.build_navigation_index(summaries, filename, library_enabled=True) if library_enabled else self.build_navigation_index(summaries, filename)
         archive = self.build_archive(filename)
         if f"posts/{Path(filename).name}" not in navigation or f"posts/{Path(filename).name}" not in archive:

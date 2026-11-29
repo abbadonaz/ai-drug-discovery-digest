@@ -95,7 +95,7 @@ def _cluster_name(paper):
 
 
 def _paper_metric(paper, key):
-    return _score_label(paper.get(key))
+    return escape(_score_label(paper.get(key)))
 
 
 def _render_research_brief(featured, brief):
@@ -153,7 +153,7 @@ def _render_cluster_map(featured):
     html = """
     <section class="comparison-section">
         <h2 class="section-headline">Weekly literature map</h2>
-        <p class="section-subtitle">Featured papers are selected as representatives of the strongest clusters in this batch.</p>
+        <p class="section-subtitle">Cluster context for the featured selection; ranking may also incorporate research interests.</p>
         <div class="cluster-grid">
     """
 
@@ -195,7 +195,7 @@ def _render_comparison_table(featured, anchors):
     return f"""
     <section class="comparison-section">
         <h2 class="section-headline">At-a-glance comparison</h2>
-        <p class="section-subtitle">Use this table to compare topic fit, cluster context, final digest priority, and representative selection strength.</p>
+        <p class="section-subtitle">Compare topic fit and ranking order. Scores are selection preferences, not scientific quality measures.</p>
         <div class="table-wrap">
             <table class="comparison-table">
                 <thead>
@@ -411,7 +411,7 @@ def generate_digest_html(summaries, narrative):
     html += f"""
     <section class="insights-container">
         <h2 class="section-headline">Weekly research themes</h2>
-        <p class="section-subtitle">A short editorial synthesis of the strongest scientific directions in this batch.</p>
+        <p class="section-subtitle">Editorial orientation to the selected literature; consult recorded source passages for scientific claims.</p>
         <div class="insights-body">
             {render_markdown(narrative)}
         </div>
