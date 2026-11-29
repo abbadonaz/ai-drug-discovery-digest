@@ -64,32 +64,47 @@ def merge_library(previous, summaries, issue):
 def render_library(library):
     rows = []
     papers = sorted(library["papers"].values(), key=lambda p: (p["issues"][-1], p["title"]), reverse=True)
+    topics = sorted({tag for paper in papers for tag in paper["tags"]})
+    dates = sorted({issue for paper in papers for issue in paper["issues"]}, reverse=True)
     for paper in papers:
         issues = " · ".join(f'<a href="posts/{escape(issue)}.html">{escape(issue)}</a>' for issue in paper["issues"])
         tags = escape(" · ".join(paper["tags"]))
         kind = "Featured at least once" if paper["featured"] else "Reference"
-        rows.append(f'<article class="library-entry"><h3><a href="{escape(paper["url"], quote=True)}">{escape(paper["title"])}</a></h3>'
+        rows.append(f'<article class="library-entry" data-topics="{escape(json.dumps(paper["tags"]), quote=True)}" data-issues="{escape(json.dumps(paper["issues"]), quote=True)}"><h3><a href="{escape(paper["url"], quote=True)}">{escape(paper["title"])}</a></h3>'
                     f'<p>{tags}</p><p class="summary-modes">{kind} · Issues: {issues}</p></article>')
     content = '<h2>Research library</h2><p>Published references indexed by topic and issue. Coverage starts with the first library-enabled publication.</p>'
-    content += '<label for="library-query">Search titles and research topics</label><input id="library-query" type="search">'
+    topic_options = "".join(f'<option value="{escape(t, quote=True)}">{escape(t)}</option>' for t in topics)
+    date_options = "".join(f'<option value="{escape(d, quote=True)}">{escape(d)}</option>' for d in dates)
+    content += ('<div class="library-filters"><div><label for="library-query">Search titles and topics</label>'
+                '<input id="library-query" type="search"></div>'
+                '<div><label for="library-topic">Research topic</label><select id="library-topic"><option value="">All topics</option>'
+                + topic_options + '</select></div><div><label for="library-issue">Issue date</label>'
+                '<select id="library-issue"><option value="">All issues</option>' + date_options + '</select></div></div>')
     content += '<p id="library-count" aria-live="polite"></p><div>' + "".join(rows) + '</div>'
     content += """<script>
 (function () {
   const input = document.getElementById('library-query');
+  const topic = document.getElementById('library-topic');
+  const issue = document.getElementById('library-issue');
   const entries = Array.from(document.querySelectorAll('.library-entry'));
   const count = document.getElementById('library-count');
   function filter() {
     const query = input.value.trim().toLowerCase();
     let shown = 0;
     for (const entry of entries) {
-      entry.hidden = !entry.textContent.toLowerCase().includes(query);
+      const topics = JSON.parse(entry.dataset.topics);
+      const issues = JSON.parse(entry.dataset.issues);
+      entry.hidden = !(entry.textContent.toLowerCase().includes(query) &&
+        (!topic.value || topics.includes(topic.value)) && (!issue.value || issues.includes(issue.value)));
       if (!entry.hidden) shown++;
     }
     count.textContent = shown + ' of ' + entries.length + ' references';
   }
   input.addEventListener('input', filter);
+  topic.addEventListener('change', filter);
+  issue.addEventListener('change', filter);
   filter();
 })();
 </script>"""
     return render_blog(content, page_title="Molecular Intelligence | Research library",
-                       page_tagline="A cumulative index of computational drug discovery literature")
+                       page_tagline="A cumulative index of computational drug discovery literature", library_enabled=True)
