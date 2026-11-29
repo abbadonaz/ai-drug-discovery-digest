@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "allocation": {
     "core": 0.5,
     "future": 0.35,
@@ -155,7 +155,7 @@
   "ranking": {
     "scientific_weight": 0.65,
     "hashed_semantic_weight": 0.15,
-    "diversity_window": 0.12,
+    "diversity_window": 0.08,
     "transfer_multiplier": 0.65
   },
   "publication": {

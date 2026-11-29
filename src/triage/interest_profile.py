@@ -7,6 +7,7 @@ import re
 
 from triage.embeddings import encode_texts, cosine_similarity
 from triage import embeddings
+from triage.methodological_contribution import assess_contribution
 
 DEFAULT_PROFILE = Path("config/research_interests.json")
 PROFILE_FIELDS = ("interest_scores", "interest_tags", "interest_group", "personal_relevance", "interest_profile_version", "scientific_relevance", "hybrid_relevance", "scope_class", "ranking_version")
@@ -124,7 +125,7 @@ def scope_class(paper):
     return "transfer" if any(matches(t, text) for t in TRANSFER_METHODS) else "uncertain"
 
 
-def personalize(papers, profile, *, encoder=encode_texts, backend=None):
+def personalize_v2(papers, profile, *, encoder=encode_texts, backend=None):
     """Rank eligible papers without interpreting topical scores as evidence quality."""
     if not papers:
         return []
@@ -184,3 +185,22 @@ def select_diverse(papers, profile, limit):
         group = best.get("interest_group")
         counts[group] = counts.get(group, 0)+1
     return chosen + sorted(remaining, key=lambda p: (-score(p), p.get("url", "")))
+
+
+def personalize(papers, profile, *, encoder=encode_texts, backend=None):
+    """Method-first ranking; keep V2 available for historical comparison."""
+    enriched = personalize_v2(papers, profile, encoder=encoder, backend=backend)
+    if profile.version < 3:
+        return enriched
+    for paper in enriched:
+        assessment = assess_contribution(paper)
+        score = (.20 * paper["scientific_relevance"] +
+                 .25 * paper["personal_relevance"] +
+                 .35 * assessment["methodological_score"] +
+                 .20 * assessment["transferability_score"])
+        if paper["scope_class"] != "direct":
+            score *= profile.transfer_multiplier if paper["scope_class"] == "transfer" else profile.transfer_multiplier**2
+        if assessment["contribution_type"] == "routine_application":
+            score *= .45
+        paper.update(assessment, hybrid_relevance=round(score, 6), ranking_version=3)
+    return sorted(enriched, key=lambda p: (-p["hybrid_relevance"], p.get("url", "")))
