@@ -30,6 +30,8 @@ class Profile:
     hashed_semantic_weight: float = .15
     diversity_window: float = .12
     transfer_multiplier: float = .65
+    max_featured_papers: int = 5
+    max_brief_papers: int = 15
 
 
 def load_profile(path=DEFAULT_PROFILE):
@@ -43,10 +45,12 @@ def load_profile(path=DEFAULT_PROFILE):
         raise ValueError("Invalid interest profile")
     if any(t.group not in allocation or not 0 < t.weight <= 1 or not t.name or not t.terms or any(not isinstance(term, str) or not term.strip() for term in t.terms) for t in topics):
         raise ValueError("Invalid interest topic")
-    profile = Profile(int(raw["version"]), allocation, penalty, topics, **raw.get("ranking", {}))
+    profile = Profile(int(raw["version"]), allocation, penalty, topics, **raw.get("ranking", {}), **raw.get("publication", {}))
     for value in (profile.scientific_weight, profile.hashed_semantic_weight, profile.diversity_window, profile.transfer_multiplier):
         if not math.isfinite(value) or not 0 <= value <= 1:
             raise ValueError("Invalid ranking weight")
+    if type(profile.max_featured_papers) is not int or profile.max_featured_papers < 1 or type(profile.max_brief_papers) is not int or profile.max_brief_papers < 0:
+        raise ValueError("Invalid publication budget")
     return profile
 
 

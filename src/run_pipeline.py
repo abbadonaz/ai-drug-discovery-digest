@@ -1,3 +1,4 @@
+from dataclasses import replace
 from digest_core.cache import JsonSourceCache
 from digest_core.config import (
     INCLUDE_SEEN_PAPERS,
@@ -108,6 +109,11 @@ def _default_settings():
 def build_pipeline():
     paths = _default_paths()
     settings = _default_settings()
+    interest_profile = load_profile(os.getenv("DIGEST_INTEREST_PROFILE", "config/research_interests.json")) if os.getenv("DIGEST_PERSONALIZED", "false").lower() == "true" else None
+    if interest_profile is not None:
+        settings = replace(settings,
+            max_featured_papers=int(os.getenv("MAX_FEATURED_PAPERS", str(interest_profile.max_featured_papers))),
+            max_brief_papers=int(os.getenv("MAX_BRIEF_PAPERS", str(interest_profile.max_brief_papers))))
     reference_time = None
     if reference_value := os.getenv("LITERATURE_REFERENCE_TIME"):
         reference_time, error = parse_publication_date(reference_value)
@@ -180,7 +186,6 @@ def build_pipeline():
         max_brief_papers=settings.max_brief_papers,
     )
 
-    interest_profile = load_profile(os.getenv("DIGEST_INTEREST_PROFILE", "config/research_interests.json")) if os.getenv("DIGEST_PERSONALIZED", "false").lower() == "true" else None
     if interest_profile is not None:
         runtime_metadata["interest_profile_version"] = interest_profile.version
 

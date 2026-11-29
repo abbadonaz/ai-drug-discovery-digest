@@ -219,7 +219,7 @@ class ResearchDigestPipeline:
             for summary in summaries:
                 original = identity_by_url.get(summary.get("url"), {})
                 summary.update({key: original[key] for key in PROFILE_FIELDS if key in original})
-                summary["score"] = original.get("personal_relevance", 0)
+                summary["score"] = original.get("hybrid_relevance", original.get("personal_relevance", 0))
                 if original.get('analysis_depth') and summary.get('summary_format') == 'scientific_sections':
                     summary['analysis_depth'] = original['analysis_depth']
                 if "selection_score" in original:
