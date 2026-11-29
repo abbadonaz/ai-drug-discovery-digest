@@ -747,3 +747,12 @@ FIELD_KEYWORDS.update({term: 5 for term in _DISCOVERY_TERMS})
 TOPIC_KEYWORDS['Drug Discovery & Cheminformatics'].extend(term for term in _DISCOVERY_TERMS if term not in TOPIC_KEYWORDS['Drug Discovery & Cheminformatics'])
 COMPUTATIONAL_CONTEXT_TERMS.extend(_DISCOVERY_TERMS)
 DOMAIN_SIGNAL_TERMS.extend(_DISCOVERY_TERMS)
+
+
+# Public methodology vocabulary. Context-gate generic ML terms.
+_METHOD_ADVANCE_TERMS = ["joint embedding predictive architecture", "jepa", "self-supervised learning",
+    "molecular pretraining", "molecular foundation model", "representation learning",
+    "out-of-distribution generalization", "activity cliffs", "scaffold split",
+    "temporal split", "data leakage", "multi-fidelity learning", "multi-objective optimization"]
+for _terms in (METHOD_KEYWORDS, PUBMED_METHOD_TERMS, ARXIV_METHOD_TERMS):
+    _terms.extend(term for term in _METHOD_ADVANCE_TERMS if term not in _terms)

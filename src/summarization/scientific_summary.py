@@ -27,8 +27,10 @@ Return complete JSON within a strict short output budget: use one sentence per f
 except quantitative_findings may use two. Maximum words: research_question 15,
 methodology 25, quantitative_findings 40, validation 25, limitations 25, relevance 15.
 Use at most TWO relevant passage IDs per field, not a list of every supplied ID.
-Question states the objective; methodology describes the method, not its results;
-validation describes the evaluation protocol. Do not repeat findings in relevance.
+Write for a general scientific readership, not a particular person or organization.
+Use no personal, employer, project, or conversational context. Never personalize published prose.
+Question states the methodological gap; methodology describes the new technical contribution, distinguishing it from routine use of established methods;
+validation describes the evaluation protocol and generalization tests. Relevance describes only source-supported implications for generic computational molecular discovery workflows; do not infer adoption or transferability without evidence. Do not repeat findings in relevance.
 Preserve values, units, dataset names, baselines, splitting procedures and qualifications.
 In quantitative_findings, include the important supplied numerical comparisons, with
 their metric, dataset, comparator and direction. Do not replace effect sizes with praise.

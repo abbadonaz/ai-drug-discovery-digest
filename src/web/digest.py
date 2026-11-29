@@ -279,9 +279,9 @@ def _render_topic_card(paper, rank, anchor):
     scientific_html = render_scientific_summary(paper, render_markdown)
     summary_html = scientific_html if scientific_html is not None else render_markdown(paper.get("tldr", ""))
     provenance_html = "" if scientific_html is not None else _render_provenance(paper)
-    tags = ', '.join(paper.get('interest_tags', []))
-    interest_html = f'<p class="interest-tags">Research interests: {escape(tags)}</p>' if tags else ''
-    questions = reading_questions(paper.get('interest_tags', []))
+    tags = str(paper.get('topic') or '')
+    interest_html = f'<p class="interest-tags">Research category: {escape(tags)}</p>' if tags else ''
+    questions = reading_questions([paper.get('topic', '')])
     guide = ('<aside class="reading-guide"><h5>Questions for critical reading</h5><p>Editorial prompts, not findings of this paper.</p><ul>' + ''.join(f'<li>{escape(q)}</li>' for q in questions) + '</ul></aside>') if questions else ''
     return f"""
     <article class="paper-card-featured" id="{anchor}">

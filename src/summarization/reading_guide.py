@@ -15,4 +15,12 @@ QUESTIONS = {
 
 
 def reading_questions(tags):
-    return [QUESTIONS[tag] for tag in dict.fromkeys(tags) if tag in QUESTIONS][:3]
+    aliases = {"Uncertainty Quantification": "Uncertainty & calibration",
+               "Bayesian Optimization & Active Learning": "Active learning & DMTA",
+               "Molecular Representation Learning": "Molecular ML & representations",
+               "Generative Chemistry & Molecular Design": "Generative design & MPO",
+               "QSAR & ADMET": "QSAR, ADMET & SAR",
+               "Structure-Based Modeling & Docking": "Structure-based modeling",
+               "Drug Discovery & Cheminformatics": "Hit-to-lead & medicinal chemistry"}
+    selected = [QUESTIONS[aliases.get(tag, tag)] for tag in dict.fromkeys(tags) if aliases.get(tag, tag) in QUESTIONS]
+    return (selected + ["Assess whether the method can generalize across chemical series, targets or datasets; distinguish demonstrated transfer from prospective workflow integration."])[:3]

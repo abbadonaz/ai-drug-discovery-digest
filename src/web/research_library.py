@@ -54,7 +54,7 @@ def merge_library(previous, summaries, issue):
         aliases = records.pop("url:" + url, {}) if doi else {}
         records[key] = {
             "title": str(paper["title"]), "url": url, "doi": doi,
-            "tags": sorted(set(old.get("tags", [])) | set(aliases.get("tags", [])) | set(paper.get("interest_tags") or [paper.get("topic") or "Other"])),
+            "tags": sorted(set(old.get("tags", [])) | set(aliases.get("tags", [])) | set([paper.get("topic") or "Other"])),
             "issues": sorted(set(old.get("issues", [])) | set(aliases.get("issues", [])) | {issue}),
             "featured": bool(old.get("featured") or aliases.get("featured") or not paper.get("brief")),
         }

@@ -31,7 +31,8 @@ Based on the paper summaries below, identify the main research themes emerging t
 Focus on:
 - recurring methods or technologies
 - important trends in molecular AI or computational chemistry
-- why these developments matter for industrial R&D
+- source-supported methodological advances, evaluation protocols and generic workflow implications
+- address an independent scientific readership; never refer to a particular reader, employer, conversation or private workflow
 
 Write 3-4 concise sentences that read like an editorial introduction to the digest.
 
