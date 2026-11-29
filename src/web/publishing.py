@@ -37,80 +37,60 @@ class DigestPublisher:
         featured = [paper for paper in summaries if not paper.get("brief", False)]
         brief = [paper for paper in summaries if paper.get("brief", False)]
         latest_post_name = os.path.basename(latest_post_filename)
-        library_link = '<a href="library.html" class="btn-secondary">Research library</a>' if library_enabled else ''
-
-        featured_links = ""
+        issue_url = "posts/" + escape(latest_post_name, quote=True)
+        anchors = featured_anchors(paper["title"] for paper in featured)
         lead = ""
-        visible_featured = featured[:12]
-        anchors = featured_anchors(paper["title"] for paper in visible_featured)
-        for idx, (paper, anchor) in enumerate(zip(visible_featured, anchors, strict=True), start=1):
-            cluster = paper.get("cluster_label") or paper.get("topic", "Other")
+        other = []
+        for idx, (paper, anchor) in enumerate(zip(featured, anchors, strict=True), start=1):
+            topic = escape(paper.get("topic") or "Other")
+            title = escape(paper["title"])
+            href = f"{issue_url}#{anchor}"
             if idx == 1:
-                lead = f'<article class="editorial-lead"><p class="editorial-kicker">Lead research spotlight · {escape(cluster)}</p><h2><a href="posts/{escape(latest_post_name)}#{anchor}">{escape(paper["title"])}</a></h2><p class="editorial-meta">Highest-ranked featured paper in this issue, not an independent assessment of scientific quality.</p><a href="posts/{escape(latest_post_name)}#{anchor}">Read the analysis</a></article>'
-            featured_links += f"""
-            <div class="paper-card">
-                <div class="paper-title">#{idx} {escape(paper["title"])}</div>
-                <div class="section-subtitle">{escape(cluster)}</div>
-                <a href="posts/{latest_post_name}#{anchor}">Open summary</a>
-            </div>
-            """
-
-        brief_links = ""
-        for paper in brief[:20]:
-            brief_links += f"""
-            <div class="paper-card">
-                <div class="paper-title">{escape(paper["title"])}</div>
-                <div class="section-subtitle">{escape(paper.get("cluster_label") or paper.get("topic", "Other"))}</div>
-                <a href="{escape(paper["url"])}">Open source paper</a>
-            </div>
-            """
-
+                lead = (f'<article class="editorial-lead"><p class="editorial-kicker">Lead research spotlight</p>'
+                        f'<p class="editorial-meta">{topic}</p><h2><a href="{href}">{title}</a></h2>'
+                        f'<a class="editorial-link" href="{href}">Read the analysis</a></article>')
+            else:
+                other.append(f'<article class="spotlight-row"><span class="spotlight-number">{idx:02d}</span>'
+                             f'<div><p class="editorial-meta">{topic}</p><h3><a href="{href}">{title}</a></h3>'
+                             f'<a class="editorial-link" href="{href}">Open summary</a></div></article>')
+        groups = {}
+        for paper in brief:
+            groups.setdefault(paper.get("topic") or "Other", []).append(paper)
+        radar = []
+        for topic, papers in sorted(groups.items()):
+            links = "".join(f'<li><a href="{escape(p["url"], quote=True)}">{escape(p["title"])}</a></li>' for p in papers)
+            radar.append(f'<section class="radar-group"><h3>{escape(topic)} <span>{len(papers)}</span></h3><ul>{links}</ul></section>')
+        counts = Counter(p.get("topic") or "Other" for p in summaries)
+        topic_rows = "".join(
+            f'<li><span>{escape(topic)}</span><span class="coverage-track" aria-hidden="true"><span class="coverage-fill" style="width:{100*n/max(1,len(summaries)):.4f}%"></span></span><span>{n}</span></li>'
+            for topic, n in sorted(counts.items(), key=lambda item: (-item[1], item[0])))
+        coverage = ('<figure class="evidence-coverage issue-coverage"><figcaption>Research in this issue</figcaption>'
+                    '<p>Counts of selected papers by recorded category, not literature-wide trends.</p><ul>' +
+                    topic_rows + '</ul></figure>') if counts else ''
         return render_blog(
             f"""
-            <div class="digest-stats">
-                <div class="stat-card">
-                    <span class="stat-value">{len(featured)}</span>
-                    <span class="stat-label">Featured summaries</span>
+            <section class="issue-strip" aria-label="Current issue">
+                <div><p class="editorial-kicker">Current issue</p><p class="issue-count">{len(featured)} featured analyses · {len(brief)} references</p></div>
+                <a href="{issue_url}" class="btn-primary">Open latest digest</a>
+            </section>
+            <div class="homepage-layout">
+                <div class="spotlights">
+                    {lead}
+                    <section class="featured-section"><h2 class="section-headline">More research spotlights</h2>
+                        {"".join(other) or '<p>No further featured summaries in this issue.</p>'}
+                    </section>
                 </div>
-                <div class="stat-card">
-                    <span class="stat-value">{len(brief)}</span>
-                    <span class="stat-label">Additional references</span>
-                </div>
+                <aside class="issue-sidebar">{coverage}<p class="editorial-meta">Selection priority is not an assessment of scientific quality.</p></aside>
             </div>
-
-            <section class="must-read-container">
-                <div class="editorial-kicker">Current issue</div>
-                <article class="must-read-paper">
-                    <h2 class="must-read-title">This week in computational discovery</h2>
-                    <p class="section-subtitle">Explore the latest selected research, source-bound analysis and literature references.</p>
-                    <div class="must-read-action">
-                        <a href="posts/{latest_post_name}" class="btn-primary">Open latest digest</a>
-                        <a href="archive.html" class="btn-secondary">Browse archive</a>
-                        {library_link}
-                    </div>
-                </article>
-            </section>
-
-            {lead}
-            <section class="featured-section">
-                <h2 class="section-headline">Featured summaries</h2>
-                <p class="section-subtitle">Direct links into the latest digest for the current featured papers.</p>
-                <div class="editorial-list">
-                    {featured_links or '<p>No featured summaries are available for this run.</p>'}
-                </div>
-            </section>
-
-            <section class="optional-section">
-                <h2 class="section-headline">Additional references</h2>
-                <p class="section-subtitle">Relevant papers kept as lightweight references in the current run.</p>
-                <div class="papers-grid">
-                    {brief_links or '<p>No additional references were included in this run.</p>'}
-                </div>
+            <section class="literature-radar">
+                <h2 class="section-headline">Literature radar</h2>
+                <p class="section-subtitle">Additional references organized by scientific category.</p>
+                <div class="radar-grid">{"".join(radar) or '<p>No additional references in this issue.</p>'}</div>
             </section>
             """,
             publication_date=date.today(),
             page_title="Molecular Intelligence",
-            page_tagline="Perspectives in computational drug discovery, molecular design and scientific machine learning.",
+            page_tagline="Methodological advances in computational molecular discovery.",
             library_enabled=library_enabled,
         )
 
